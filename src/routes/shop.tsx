@@ -1,16 +1,19 @@
+import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Check, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
-import { CATEGORIES, getCategoryById, PRODUCTS, type CategoryId } from "@/data/catalog";
+import { Check, ChevronDown, Filter, Search, SlidersHorizontal, X } from "lucide-react";
+import { getCategoryById, PRODUCTS, type CategoryId } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
+import { ALL_CATEGORY_IDS } from "@/config/store-config";
 import { filterProducts, type SortOption } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { ProductCard } from "@/components/ProductCard";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-const VALID_CATEGORIES = new Set<string>(["birds", "cages", "food", "accessories", "care"]);
+const VALID_CATEGORIES = new Set<string>(ALL_CATEGORY_IDS);
 const VALID_SORTS = new Set<string>(["featured", "price-asc", "price-desc", "rating"]);
 
 export interface ShopSearch {
@@ -46,16 +49,16 @@ export const Route = createFileRoute("/shop")({
   validateSearch: validateShopSearch,
   head: () => ({
     meta: [
-      { title: "Shop Catalog — Bird Lovers (هواة الببغاء)" },
+      { title: "Shop All Products — Clean Pet Store Catalog" },
       {
         name: "description",
         content:
-          "Filter and shop parrots, bird cages, organic pellets, perches, and avian care supplies in SAR at Bird Lovers Al Hofuf.",
+          "Filter and shop pet essentials across cats, dogs, birds, aquatics, small pets, nutrition, toys, cages, and grooming.",
       },
-      { property: "og:title", content: "Shop Catalog — Bird Lovers (هواة الببغاء)" },
+      { property: "og:title", content: "Shop All Products — Pet Store Catalog" },
       {
         property: "og:description",
-        content: "Search and filter birds, cages, nutrition, and accessories with SAR pricing.",
+        content: "Search and filter multi-pet supplies across enabled store categories.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -67,8 +70,10 @@ export const Route = createFileRoute("/shop")({
 function ShopPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/shop" });
-  const { locale, formatPrice } = useStore();
+  const { locale, isRtl, enabledCategories, formatPrice } = useStore();
+  const isAr = locale === "ar";
   const t = COPY[locale];
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const updateSearch = (patch: Partial<Record<keyof ShopSearch, unknown>>) => {
     const merged: Record<string, unknown> = { ...search, ...patch };
@@ -78,6 +83,7 @@ function ShopPage() {
 
   const filtered = filterProducts(PRODUCTS, {
     category: search.category ?? "all",
+    enabledCategories: enabledCategories.map((c) => c.id),
     ...(search.q ? { query: search.q } : {}),
     ...(search.sort ? { sort: search.sort } : {}),
     ...(search.inStock ? { inStockOnly: true } : {}),
@@ -110,9 +116,20 @@ function ShopPage() {
             {activeCategoryObj ? activeCategoryObj.subtitle[locale] : t.shop.subtitle}
           </p>
         </div>
-        <p aria-live="polite" className="tabular-nums text-sm font-medium text-muted-foreground">
-          {filtered.length} {t.shop.resultsCount}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setMobileFiltersOpen(true)}
+            className="h-10 bg-card md:hidden"
+          >
+            <Filter className="h-4 w-4" aria-hidden="true" />
+            <span>{isAr ? "تصفية وترتيب" : "Filter & Sort"}</span>
+          </Button>
+          <p aria-live="polite" className="tabular-nums text-sm font-medium text-muted-foreground">
+            {filtered.length} {t.shop.resultsCount}
+          </p>
+        </div>
       </div>
 
       {/* Category Segmented Tabs */}
@@ -130,7 +147,7 @@ function ShopPage() {
         >
           {t.shop.allCategories}
         </button>
-        {CATEGORIES.map((cat) => {
+        {enabledCategories.map((cat) => {
           const active = search.category === cat.id;
           return (
             <button
@@ -151,8 +168,8 @@ function ShopPage() {
         })}
       </div>
 
-      {/* Filter & Sort Toolbar */}
-      <div className="mt-4 grid gap-3 rounded-xl border border-border bg-surface p-4 md:grid-cols-12 md:items-center">
+      {/* Desktop Filter & Sort Toolbar */}
+      <div className="mt-4 hidden gap-3 rounded-xl border border-border bg-surface p-4 md:grid md:grid-cols-12 md:items-center">
         <div className="relative md:col-span-4">
           <Search
             className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -239,6 +256,103 @@ function ShopPage() {
           </button>
         </div>
       </div>
+
+      {/* Mobile Search Quick Input */}
+      <div className="relative mt-4 md:hidden">
+        <Search
+          className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          type="search"
+          value={search.q ?? ""}
+          onChange={(e) => updateSearch({ q: e.target.value })}
+          placeholder={t.nav.searchPlaceholder}
+          aria-label={t.shop.searchLabel}
+          className="h-11 bg-surface ps-9"
+        />
+      </div>
+
+      {/* Mobile Filter Drawer */}
+      <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+        <SheetContent side={isRtl ? "right" : "left"} className="w-80 max-w-[85vw]">
+          <SheetHeader className="border-b border-border pb-3 text-start">
+            <SheetTitle>{isAr ? "تصفية المنتجات" : "Filter & Sort Products"}</SheetTitle>
+          </SheetHeader>
+          <div className="mt-5 space-y-5">
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-foreground">{t.shop.maxPrice}</label>
+              <select
+                value={search.maxPrice ?? ""}
+                onChange={(e) =>
+                  updateSearch({ maxPrice: e.target.value ? Number(e.target.value) : undefined })
+                }
+                className="h-11 w-full rounded-md border border-input bg-surface px-3 text-sm"
+              >
+                <option value="">{t.shop.anyPrice}</option>
+                <option value="200">
+                  {t.shop.underAmount.replace("{amount}", formatPrice(200))}
+                </option>
+                <option value="500">
+                  {t.shop.underAmount.replace("{amount}", formatPrice(500))}
+                </option>
+                <option value="1500">
+                  {t.shop.underAmount.replace("{amount}", formatPrice(1500))}
+                </option>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-foreground">{t.shop.sortLabel}</label>
+              <select
+                value={search.sort ?? "featured"}
+                onChange={(e) => updateSearch({ sort: e.target.value })}
+                className="h-11 w-full rounded-md border border-input bg-surface px-3 text-sm"
+              >
+                <option value="featured">{t.shop.sortFeatured}</option>
+                <option value="price-asc">{t.shop.sortPriceAsc}</option>
+                <option value="price-desc">{t.shop.sortPriceDesc}</option>
+                <option value="rating">{t.shop.sortRating}</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => updateSearch({ inStock: search.inStock ? undefined : true })}
+              className={cn(
+                "flex h-11 w-full cursor-pointer items-center justify-between rounded-md border px-3.5 text-sm font-medium",
+                search.inStock
+                  ? "border-primary bg-secondary text-primary"
+                  : "border-input bg-surface text-foreground",
+              )}
+            >
+              <span>{t.shop.inStockOnly}</span>
+              {search.inStock && <Check className="h-4 w-4" aria-hidden="true" />}
+            </button>
+
+            <div className="flex gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  void navigate({ search: {}, replace: true });
+                  setMobileFiltersOpen(false);
+                }}
+                className="h-11 flex-1"
+              >
+                {t.shop.clearFilters}
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                className="h-11 flex-1 bg-primary text-primary-foreground hover:bg-primary-hover"
+              >
+                {isAr ? "تطبيق" : "Done"}
+              </Button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Active Filter Summary */}
       {hasFilters && (

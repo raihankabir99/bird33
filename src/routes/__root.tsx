@@ -18,7 +18,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { CartDrawer } from "@/components/CartDrawer";
 import { WhatsAppShortcut } from "@/components/WhatsAppShortcut";
 import { Toaster } from "@/components/ui/sonner";
-import { COPY, STORE_INFO } from "@/data/store-copy";
+import { DEFAULT_STORE_CONFIG } from "@/config/store-config";
+import { COPY } from "@/data/store-copy";
 
 function NotFoundComponent() {
   return (
@@ -91,20 +92,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 const STORE_JSON_LD = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "PetStore",
-  name: "Bird Lovers (هواة الببغاء)",
-  description:
-    "Modern bird and pet supplies boutique in Al Hofuf, Al-Ahsa, Saudi Arabia. Hand-raised parrots, architectural cages, organic pellets, and avian accessories.",
-  telephone: STORE_INFO.phone,
-  email: STORE_INFO.email,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "King Abdullah Road",
-    addressLocality: "Al Hofuf",
-    addressRegion: "Al-Ahsa",
-    postalCode: "36361",
-    addressCountry: "SA",
-  },
-  priceRange: "SAR 120 - SAR 4,200",
+  name: `${DEFAULT_STORE_CONFIG.identity.name.en} (${DEFAULT_STORE_CONFIG.identity.name.ar})`,
+  description: DEFAULT_STORE_CONFIG.identity.description.en,
+  priceRange: "SAR 65 - SAR 4,200",
 });
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -112,33 +102,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Bird Lovers (هواة الببغاء) — Al Hofuf Bird & Pet Supplies" },
+      {
+        title: `${DEFAULT_STORE_CONFIG.identity.name.en} (${DEFAULT_STORE_CONFIG.identity.name.ar})`,
+      },
       {
         name: "description",
-        content:
-          "Modern minimalist bird and pet supplies store in Al Hofuf, Saudi Arabia. Hand-raised parrots, architectural cages, organic pellets, and avian accessories.",
+        content: DEFAULT_STORE_CONFIG.identity.description.en,
       },
-      { property: "og:site_name", content: "Bird Lovers (هواة الببغاء)" },
+      { property: "og:site_name", content: DEFAULT_STORE_CONFIG.identity.name.en },
       {
         property: "og:title",
-        content: "Bird Lovers (هواة الببغاء) — Al Hofuf Bird & Pet Supplies",
+        content: `${DEFAULT_STORE_CONFIG.identity.name.en} (${DEFAULT_STORE_CONFIG.identity.name.ar})`,
       },
       {
         property: "og:description",
-        content:
-          "Modern minimalist bird and pet supplies store in Al Hofuf, Saudi Arabia. Parrots, cages, organic nutrition, and accessories with SAR pricing.",
+        content: DEFAULT_STORE_CONFIG.identity.description.en,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      {
-        name: "twitter:title",
-        content: "Bird Lovers (هواة الببغاء) — Al Hofuf Bird & Pet Supplies",
-      },
-      {
-        name: "twitter:description",
-        content:
-          "Hand-raised parrots, architectural cages, organic nutrition, and avian accessories in Al Hofuf with SAR pricing.",
-      },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -151,7 +132,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      {
+        rel: "icon",
+        href: DEFAULT_STORE_CONFIG.identity.faviconUrl,
+        type: "image/png",
+      },
+      {
+        rel: "apple-touch-icon",
+        href: DEFAULT_STORE_CONFIG.identity.faviconUrl,
+      },
     ],
     scripts: [
       {

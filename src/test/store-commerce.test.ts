@@ -3,23 +3,27 @@ import { PRODUCTS } from "@/data/catalog";
 import {
   calculateShippingSar,
   filterProducts,
+  formatCurrencyAmount,
   formatSar,
   FREE_SHIPPING_THRESHOLD_SAR,
   STANDARD_SHIPPING_SAR,
   updateCartLine,
 } from "@/lib/commerce";
 
-describe("Bird Lovers commerce rules", () => {
-  it("formats SAR currency cleanly for English and Arabic locales", () => {
+describe("White-label pet store commerce rules", () => {
+  it("formats SAR, AED, and USD currency cleanly for English and Arabic locales", () => {
     expect(formatSar(3850, "en")).toBe("SAR 3,850");
     expect(formatSar(3850, "ar")).toBe("3,850 ر.س");
+    expect(formatCurrencyAmount(100, "en", "AED")).toBe("AED 98");
+    expect(formatCurrencyAmount(100, "en", "USD")).toBe("$27");
   });
 
-  it("applies Al Hofuf free shipping threshold at SAR 300", () => {
+  it("applies configurable free shipping thresholds", () => {
     expect(calculateShippingSar(0)).toBe(0);
     expect(calculateShippingSar(FREE_SHIPPING_THRESHOLD_SAR - 1)).toBe(STANDARD_SHIPPING_SAR);
     expect(calculateShippingSar(FREE_SHIPPING_THRESHOLD_SAR)).toBe(0);
-    expect(calculateShippingSar(890)).toBe(0);
+    expect(calculateShippingSar(400, 500, 30)).toBe(30);
+    expect(calculateShippingSar(500, 500, 30)).toBe(0);
   });
 
   it("adds, increments, and removes cart lines safely", () => {
@@ -33,10 +37,14 @@ describe("Bird Lovers commerce rules", () => {
     expect(removed).toEqual([]);
   });
 
-  it("filters catalog by category, bilingual search query, max price, and sort", () => {
-    const birds = filterProducts(PRODUCTS, { category: "birds" });
-    expect(birds.length).toBeGreaterThan(0);
-    expect(birds.every((p) => p.category === "birds")).toBe(true);
+  it("filters catalog by multi-pet category, enabledCategories, search query, max price, and sort", () => {
+    const cats = filterProducts(PRODUCTS, { category: "cats" });
+    expect(cats.length).toBeGreaterThan(0);
+    expect(cats.every((p) => p.category === "cats")).toBe(true);
+
+    const enabledOnly = filterProducts(PRODUCTS, { enabledCategories: ["cats", "dogs"] });
+    expect(enabledOnly.length).toBeGreaterThan(0);
+    expect(enabledOnly.every((p) => p.category === "cats" || p.category === "dogs")).toBe(true);
 
     const arabicSearch = filterProducts(PRODUCTS, { query: "كاسكو" });
     expect(arabicSearch.some((p) => p.slug === "congo-african-grey-parrot")).toBe(true);

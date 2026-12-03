@@ -12,19 +12,22 @@ import {
   Truck,
 } from "lucide-react";
 import { STORE_MEDIA } from "@/data/catalog";
-import { COPY, DEMO_REVIEWS, STORE_BENEFITS, STORE_INFO } from "@/data/store-copy";
+import { COPY, DEMO_REVIEWS, STORE_BENEFITS } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { StoreImage } from "@/components/StoreImage";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const BENEFIT_ICONS = [Truck, ShieldCheck, MessageCircle, RotateCcw];
 
 export function HomeShowcaseSections() {
-  const { locale } = useStore();
+  const { locale, storeConfig } = useStore();
   const t = COPY[locale];
   const isAr = locale === "ar";
+  const { business } = storeConfig;
+
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [contactMessage, setContactMessage] = useState("");
@@ -51,7 +54,7 @@ export function HomeShowcaseSections() {
 
   return (
     <>
-      {/* Store Standards & Benefits */}
+      {/* Why Shop With Us */}
       <section className="border-t border-border bg-surface py-14 lg:py-20">
         <div className="container-store">
           <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -78,17 +81,28 @@ export function HomeShowcaseSections() {
         </div>
       </section>
 
-      {/* About Bird Lovers */}
-      <section id="about" className="border-t border-border py-16 lg:py-22">
+      {/* About Store & Promotional Customization Showcase */}
+      <section id="about" className="border-t border-border py-16 lg:py-20">
         <div className="container-store grid items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="overflow-hidden rounded-2xl border border-border bg-surface-strong lg:col-span-6">
             <StoreImage
               src={STORE_MEDIA.aboutStore}
-              alt={t.sections.aboutTitle}
+              alt={storeConfig.identity.name[locale]}
               className="aspect-[11/10] h-full w-full object-cover"
             />
           </div>
           <div className="flex flex-col justify-center space-y-5 lg:col-span-6 lg:ps-4">
+            <div className="flex items-center gap-3">
+              <BrandLogo size="lg" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {storeConfig.identity.name[locale]}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {storeConfig.identity.tagline[locale]}
+                </p>
+              </div>
+            </div>
             <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl [text-wrap:balance]">
               {t.sections.aboutTitle}
             </h2>
@@ -104,12 +118,10 @@ export function HomeShowcaseSections() {
                 size="lg"
                 className="h-12 bg-primary px-7 text-primary-foreground hover:bg-primary-hover"
               >
-                <Link to="/about">{isAr ? "اقرأ قصة المتجر" : "About Sanctuary"}</Link>
+                <Link to="/store-settings">{storeConfig.appearance.promoCta[locale]}</Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-12 px-7">
-                <Link to="/shop" search={{}}>
-                  {t.sections.aboutCta}
-                </Link>
+                <Link to="/about">{isAr ? "عن المتجر" : "About Store"}</Link>
               </Button>
             </div>
           </div>
@@ -142,7 +154,7 @@ export function HomeShowcaseSections() {
                       ))}
                     </div>
                     <span className="text-[11px] text-muted-foreground">
-                      {isAr ? "نموذج معاينة" : "Preview"}
+                      {isAr ? "نموذج معاينة" : "Sample Preview"}
                     </span>
                   </div>
                   <p className="text-sm leading-relaxed text-foreground">
@@ -168,8 +180,8 @@ export function HomeShowcaseSections() {
             <div className="max-w-xl space-y-1.5">
               <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
                 {isAr
-                  ? "نشرات العناية وتحديثات المتجر (معاينة واجهة)"
-                  : "Avian Care Updates & Store News (Preview)"}
+                  ? "نشرة العروض ونصائح العناية (معاينة واجهة)"
+                  : "Store Updates & Pet Care Notes (Preview)"}
               </h2>
               <p className="text-sm text-muted-foreground">
                 {isAr
@@ -223,48 +235,60 @@ export function HomeShowcaseSections() {
               </p>
             </div>
 
-            <div className="space-y-4 text-sm">
-              <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <div>
-                  <p className="font-medium text-foreground">{t.contact.addressLabel}</p>
-                  <p className="text-muted-foreground">{STORE_INFO.address[locale]}</p>
+            {business.showContactDetails ? (
+              <div className="space-y-4 text-sm">
+                <div className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <div>
+                    <p className="font-medium text-foreground">{t.contact.addressLabel}</p>
+                    <p className="text-muted-foreground">{business.address[locale]}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <div>
-                  <p className="font-medium text-foreground">{t.contact.hoursLabel}</p>
-                  <p className="text-muted-foreground">{STORE_INFO.hours[locale]}</p>
+                <div className="flex items-start gap-3">
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <div>
+                    <p className="font-medium text-foreground">{t.contact.hoursLabel}</p>
+                    <p className="text-muted-foreground">{business.hours[locale]}</p>
+                  </div>
                 </div>
+                {business.phone && (
+                  <div className="flex items-start gap-3">
+                    <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <div>
+                      <p className="font-medium text-foreground">{t.contact.phoneLabel}</p>
+                      <a
+                        href={`tel:${business.phone.replace(/\s+/g, "")}`}
+                        dir="ltr"
+                        className="inline-block font-medium text-primary underline-offset-4 hover:underline"
+                      >
+                        {business.phone}
+                      </a>
+                    </div>
+                  </div>
+                )}
+                {business.email && (
+                  <div className="flex items-start gap-3">
+                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <div>
+                      <p className="font-medium text-foreground">{t.contact.emailLabel}</p>
+                      <a
+                        href={`mailto:${business.email}`}
+                        dir="ltr"
+                        className="inline-block text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      >
+                        {business.email}
+                      </a>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <div>
-                  <p className="font-medium text-foreground">{t.contact.phoneLabel}</p>
-                  <a
-                    href={`tel:${STORE_INFO.phone.replace(/\s+/g, "")}`}
-                    dir="ltr"
-                    className="inline-block font-medium text-primary underline-offset-4 hover:underline"
-                  >
-                    {STORE_INFO.phone}
-                  </a>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <div>
-                  <p className="font-medium text-foreground">{t.contact.emailLabel}</p>
-                  <a
-                    href={`mailto:${STORE_INFO.email}`}
-                    dir="ltr"
-                    className="inline-block text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                  >
-                    {STORE_INFO.email}
-                  </a>
-                </div>
-              </div>
-            </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {isAr
+                  ? "تفاصيل التواصل مخفية حالياً عبر إعدادات المتجر."
+                  : "Contact information is currently hidden via Store Settings."}
+              </p>
+            )}
           </div>
 
           <form
@@ -328,8 +352,8 @@ export function HomeShowcaseSections() {
             {contactPreviewSent && (
               <p className="text-xs text-primary">
                 {isAr
-                  ? "معاينة فقط: لم يتم إرسال الرسالة لخادم فعلي. للتواصل المباشر استخدم صفحة اتصل بنا أو الهاتف الموضح."
-                  : "Preview only: message was not transmitted to a server. Use the verified phone/email listed for contact."}
+                  ? "معاينة فقط: لم يتم إرسال الرسالة لخادم فعلي."
+                  : "Preview only: message was not transmitted to a server."}
               </p>
             )}
           </form>

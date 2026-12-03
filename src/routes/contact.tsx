@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Clock, Info, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock, ExternalLink, Info, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { toast } from "sonner";
-import { COPY, STORE_INFO } from "@/data/store-copy";
+import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,20 +13,16 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact & Visit Al Hofuf Store — Bird Lovers (هواة الببغاء)" },
+      { title: "Contact Store — Clean Pet Store Template" },
       {
         name: "description",
         content:
-          "Visit Bird Lovers on King Abdullah Road in Al Hofuf, view showroom hours, or preview a store inquiry.",
+          "View configurable store hours, phone, WhatsApp, email, map link, and preview the frontend contact inquiry form.",
       },
-      {
-        property: "og:title",
-        content: "Contact & Visit Al Hofuf Store — Bird Lovers (هواة الببغاء)",
-      },
+      { property: "og:title", content: "Contact Store — Clean Pet Store Template" },
       {
         property: "og:description",
-        content:
-          "Reach our Al Hofuf avian boutique for companion bird guidance, cage sizing, and local delivery details.",
+        content: "Reach the configured store team or preview contact details.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -35,9 +32,10 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
-  const { locale } = useStore();
+  const { locale, storeConfig } = useStore();
   const isAr = locale === "ar";
   const t = COPY[locale];
+  const { business } = storeConfig;
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -73,10 +71,18 @@ function ContactPage() {
         items={[{ label: t.nav.home, to: "/" }, { label: isAr ? "تواصل معنا" : "Contact" }]}
       />
 
-      <header className="space-y-3 border-b border-border pb-8">
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-          {STORE_INFO.city[locale]}
-        </p>
+      <header className="space-y-4 border-b border-border pb-8">
+        <div className="flex items-center gap-3">
+          <BrandLogo size="lg" />
+          <div>
+            <p className="text-sm font-semibold text-foreground">
+              {storeConfig.identity.name[locale]}
+            </p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+              {business.city[locale]}
+            </p>
+          </div>
+        </div>
         <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           {t.sections.contactTitle}
         </h1>
@@ -86,64 +92,111 @@ function ContactPage() {
       </header>
 
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">
-        {/* Store Info Cards */}
+        {/* Configurable Store Info Cards */}
         <div className="space-y-4 lg:col-span-5">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
-              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-              <div className="space-y-1 text-sm">
-                <p className="font-semibold text-foreground">{t.contact.addressLabel}</p>
-                <p className="text-muted-foreground">{STORE_INFO.address[locale]}</p>
+          {business.showContactDetails ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <div className="space-y-1 text-sm">
+                  <p className="font-semibold text-foreground">{t.contact.addressLabel}</p>
+                  <p className="text-muted-foreground">{business.address[locale]}</p>
+                  {business.googleMapsUrl && (
+                    <a
+                      href={business.googleMapsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 pt-1 text-xs font-medium text-primary hover:underline"
+                    >
+                      <span>{isAr ? "فتح في خرائط جوجل" : "Open in Google Maps"}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
 
-            <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-              <div className="space-y-1 text-sm">
-                <p className="font-semibold text-foreground">{t.contact.hoursLabel}</p>
-                <p className="text-muted-foreground">{STORE_INFO.hours[locale]}</p>
+              <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                <div className="space-y-1 text-sm">
+                  <p className="font-semibold text-foreground">{t.contact.hoursLabel}</p>
+                  <p className="text-muted-foreground">{business.hours[locale]}</p>
+                </div>
               </div>
-            </div>
 
-            <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
-              <Phone className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-              <div className="space-y-1 text-sm">
-                <p className="font-semibold text-foreground">{t.contact.phoneLabel}</p>
-                <a
-                  href={`tel:${STORE_INFO.phone.replace(/\s+/g, "")}`}
-                  dir="ltr"
-                  className="inline-block font-medium text-primary hover:underline"
-                >
-                  {STORE_INFO.phone}
-                </a>
-              </div>
-            </div>
+              {business.phone && (
+                <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
+                  <Phone className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                  <div className="space-y-1 text-sm">
+                    <p className="font-semibold text-foreground">{t.contact.phoneLabel}</p>
+                    <a
+                      href={`tel:${business.phone.replace(/\s+/g, "")}`}
+                      dir="ltr"
+                      className="inline-block font-medium text-primary hover:underline"
+                    >
+                      {business.phone}
+                    </a>
+                  </div>
+                </div>
+              )}
 
-            <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
-              <Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-              <div className="space-y-1 text-sm">
-                <p className="font-semibold text-foreground">{t.contact.emailLabel}</p>
-                <a
-                  href={`mailto:${STORE_INFO.email}`}
-                  dir="ltr"
-                  className="inline-block font-medium text-primary hover:underline"
-                >
-                  {STORE_INFO.email}
-                </a>
-              </div>
+              {business.email && (
+                <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
+                  <Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                  <div className="space-y-1 text-sm">
+                    <p className="font-semibold text-foreground">{t.contact.emailLabel}</p>
+                    <a
+                      href={`mailto:${business.email}`}
+                      dir="ltr"
+                      className="inline-block font-medium text-primary hover:underline"
+                    >
+                      {business.email}
+                    </a>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
+          ) : (
+            <div className="rounded-2xl border border-border bg-surface p-6 text-sm text-muted-foreground">
+              {isAr
+                ? "تم إخفاء بيانات التواصل من إعدادات المتجر. استخدم نموذج الاستفسار أو أظهر البيانات من صفحة التخصيص."
+                : "Contact details are currently hidden via Store Settings."}
+            </div>
+          )}
 
           <div className="rounded-2xl border border-border bg-surface p-5 text-sm">
             <div className="flex items-center gap-2 font-semibold text-foreground">
               <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>{isAr ? "الاستفسار السريع وواتساب" : "Direct Phone & WhatsApp Note"}</span>
+              <span>{isAr ? "واتساب ووسائل التواصل" : "WhatsApp & Social Links"}</span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               {isAr
-                ? "للاستفسار عن توفر الطيور أو مقاسات الأقفاص في فرع الهفوف، استخدم الرقم المعتمد أعلاه. سيتم تفعيل رابط واتساب الرسمي عند الربط التجاري المباشر."
-                : "Call our Al Hofuf showroom number above for availability and cage guidance. Direct WhatsApp Business deep-linking will activate upon live store integration."}
+                ? "يتم تحديث رقم واتساب وروابط التواصل الاجتماعي مباشرة من إعدادات المتجر لكل عميل."
+                : "WhatsApp number and social URLs are controlled dynamically from Store Configuration."}
             </p>
+            {(business.instagramUrl || business.xUrl) && (
+              <div className="mt-3 flex flex-wrap gap-3 text-xs font-medium text-primary">
+                {business.instagramUrl && (
+                  <a
+                    href={business.instagramUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:underline"
+                  >
+                    Instagram
+                  </a>
+                )}
+                {business.xUrl && (
+                  <a
+                    href={business.xUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:underline"
+                  >
+                    X / Twitter
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -211,7 +264,7 @@ function ContactPage() {
                   id="contact-subject"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder={isAr ? "توفر طائر / استشارة قفص" : "Bird availability / Cage sizing"}
+                  placeholder={isAr ? "توفر منتج / استشارة" : "Availability / Grooming inquiry"}
                   className="h-11 bg-background"
                 />
               </div>

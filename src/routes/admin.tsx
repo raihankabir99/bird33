@@ -23,9 +23,10 @@ import {
 import { toast } from "sonner";
 import { BIRD_PROFILES, getBirdProducts, JOURNAL_ARTICLES } from "@/data/avian-care";
 import { CATEGORIES, PRODUCTS } from "@/data/catalog";
-import { COPY, DEMO_REVIEWS, STORE_INFO } from "@/data/store-copy";
+import { COPY, DEMO_REVIEWS } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -43,13 +44,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin Dashboard Preview — Bird Lovers (هواة الببغاء)" },
+      { title: "Admin Dashboard Preview — Clean Pet Store Template" },
       {
         name: "description",
         content:
-          "Frontend-only admin workspace preview for products, birds, orders, care journal articles, and store settings using demo data.",
+          "Frontend-only admin workspace preview for products, categories, orders, care journal articles, and store settings using demo data.",
       },
-      { property: "og:title", content: "Admin Dashboard Preview — Bird Lovers (هواة الببغاء)" },
+      { property: "og:title", content: "Admin Dashboard Preview — Clean Pet Store Template" },
       {
         property: "og:description",
         content: "Responsive frontend admin interface preview with demo storefront data.",
@@ -77,7 +78,7 @@ type AdminSection =
   | "settings";
 
 function AdminDashboardPage() {
-  const { locale, isRtl, demoOrders, formatPrice } = useStore();
+  const { locale, isRtl, demoOrders, formatPrice, storeConfig } = useStore();
   const isAr = locale === "ar";
   const t = COPY[locale];
 
@@ -192,21 +193,31 @@ function AdminDashboardPage() {
               : "Frontend UI Preview — Demo Data Only (No Authentication or Database Connected)."}
           </p>
         </div>
-        <Button asChild variant="outline" size="sm" className="bg-background">
-          <Link to="/">{isAr ? "العودة للمتجر" : "Back to Storefront"}</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm" className="bg-background">
+            <Link to="/store-settings">
+              {isAr ? "فتح أداة تخصيص المتجر" : "Open Store Customizer"}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="bg-background">
+            <Link to="/">{isAr ? "العودة للمتجر" : "Back to Storefront"}</Link>
+          </Button>
+        </div>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-12">
         {/* Desktop Sidebar */}
         <aside className="hidden rounded-2xl border border-border bg-card p-3 lg:col-span-3 lg:block">
-          <div className="mb-3 border-b border-border px-3 pb-3">
-            <p className="font-display text-base font-semibold text-foreground">
-              {STORE_INFO.brand[locale]}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {isAr ? "مساحة عمل الإدارة (معاينة)" : "Admin Workspace Preview"}
-            </p>
+          <div className="mb-3 flex items-center gap-2.5 border-b border-border px-2 pb-3">
+            <BrandLogo size="sm" />
+            <div className="min-w-0">
+              <p className="truncate font-display text-base font-semibold text-foreground">
+                {storeConfig.identity.name[locale]}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {isAr ? "مساحة عمل الإدارة (معاينة)" : "Admin Workspace Preview"}
+              </p>
+            </div>
           </div>
           {SidebarList}
         </aside>
@@ -215,7 +226,10 @@ function AdminDashboardPage() {
         <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
           <SheetContent side={isRtl ? "right" : "left"} className="w-72">
             <SheetHeader className="border-b border-border pb-3 text-start">
-              <SheetTitle>{isAr ? "أقسام لوحة الإدارة" : "Admin Navigation"}</SheetTitle>
+              <SheetTitle className="flex items-center gap-2.5">
+                <BrandLogo size="sm" />
+                <span className="truncate">{storeConfig.identity.name[locale]}</span>
+              </SheetTitle>
             </SheetHeader>
             <div className="mt-4">{SidebarList}</div>
           </SheetContent>
@@ -552,7 +566,7 @@ function AdminDashboardPage() {
               {section === "customers" && (
                 <div className="rounded-2xl border border-border bg-card p-6 text-sm">
                   <p className="font-semibold text-foreground">{t.account.customerName}</p>
-                  <p className="mt-1 text-muted-foreground">{STORE_INFO.city[locale]}</p>
+                  <p className="mt-1 text-muted-foreground">{storeConfig.business.city[locale]}</p>
                   <p className="mt-3 text-xs text-muted-foreground">
                     {isAr
                       ? "سجل عميل تجريبي واحد في المتصفح — تعدد العملاء يتطلب ربط المصادقة وقاعدة البيانات."
@@ -635,23 +649,34 @@ function AdminDashboardPage() {
               {/* Settings */}
               {section === "settings" && (
                 <div className="space-y-4 rounded-2xl border border-border bg-card p-6 text-sm">
-                  <h2 className="font-semibold text-foreground">
-                    {isAr ? "بيانات المتجر المعتمدة" : "Configured Store Details"}
-                  </h2>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="font-semibold text-foreground">
+                      {isAr ? "بيانات المتجر المعتمدة" : "Configured Store Details"}
+                    </h2>
+                    <Button asChild size="sm" className="bg-primary text-primary-foreground">
+                      <Link to="/store-settings">
+                        {isAr ? "تعديل في أداة التخصيص" : "Edit in Store Customizer"}
+                      </Link>
+                    </Button>
+                  </div>
                   <dl className="divide-y divide-border">
                     <div className="flex justify-between py-2.5">
                       <dt className="text-muted-foreground">{isAr ? "العلامة" : "Brand"}</dt>
-                      <dd className="font-medium">{STORE_INFO.brand[locale]}</dd>
+                      <dd className="font-medium">{storeConfig.identity.name[locale]}</dd>
                     </div>
                     <div className="flex justify-between py-2.5">
                       <dt className="text-muted-foreground">{isAr ? "العنوان" : "Address"}</dt>
-                      <dd className="font-medium">{STORE_INFO.address[locale]}</dd>
+                      <dd className="font-medium">{storeConfig.business.address[locale]}</dd>
                     </div>
                     <div className="flex justify-between py-2.5">
                       <dt className="text-muted-foreground">{isAr ? "الهاتف" : "Phone"}</dt>
                       <dd dir="ltr" className="font-medium">
-                        {STORE_INFO.phone}
+                        {storeConfig.business.phone}
                       </dd>
+                    </div>
+                    <div className="flex justify-between py-2.5">
+                      <dt className="text-muted-foreground">{isAr ? "العملة" : "Currency"}</dt>
+                      <dd className="font-medium">{storeConfig.localization.currency}</dd>
                     </div>
                   </dl>
                 </div>

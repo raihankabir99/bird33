@@ -3,26 +3,27 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark, Eye, Globe, Heart, MapPin, Package, Settings, User } from "lucide-react";
 import { JOURNAL_ARTICLES } from "@/data/avian-care";
 import { getProductById } from "@/data/catalog";
-import { COPY, STORE_INFO } from "@/data/store-copy";
+import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { ProductCard } from "@/components/ProductCard";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "Demo Account — Bird Lovers (هواة الببغاء)" },
+      { title: "Demo Account — Clean Pet Store Template" },
       {
         name: "description",
         content:
-          "Demo customer account preview with saved guides, wishlist items, recently viewed products, Al Hofuf address, and local order history.",
+          "Demo customer account preview with saved guides, wishlist items, recently viewed products, configured address, and local order history.",
       },
-      { property: "og:title", content: "Demo Account — Bird Lovers (هواة الببغاء)" },
+      { property: "og:title", content: "Demo Account — Clean Pet Store Template" },
       {
         property: "og:description",
-        content: "Review demo orders, saved guides, wishlist items, and Al Hofuf shipping details.",
+        content: "Review demo orders, saved guides, wishlist items, and shipping details.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,6 +38,7 @@ function AccountPage() {
   const {
     locale,
     toggleLocale,
+    storeConfig,
     demoOrders,
     wishlist,
     savedGuideSlugs,
@@ -81,14 +83,17 @@ function AccountPage() {
       <PageBreadcrumb items={[{ label: t.nav.home, to: "/" }, { label: t.account.title }]} />
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              {t.account.title}
-            </h1>
-            <span className="text-xs font-medium text-primary">· {t.account.demoBadge}</span>
+        <div className="flex items-start gap-3.5">
+          <BrandLogo size="lg" className="mt-0.5" />
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-baseline gap-3">
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                {t.account.title}
+              </h1>
+              <span className="text-xs font-medium text-primary">· {t.account.demoBadge}</span>
+            </div>
+            <p className="text-sm text-muted-foreground">{t.account.demoNote}</p>
           </div>
-          <p className="text-sm text-muted-foreground">{t.account.demoNote}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" className="h-10 bg-card">
@@ -144,7 +149,7 @@ function AccountPage() {
                 <div className="space-y-1 text-sm">
                   <p className="font-medium text-foreground">{t.account.customerName}</p>
                   <p dir="ltr" className="inline-block text-muted-foreground">
-                    {STORE_INFO.email}
+                    {storeConfig.business.email}
                   </p>
                 </div>
               </section>
@@ -155,10 +160,10 @@ function AccountPage() {
                   <h2 className="text-base font-semibold">{t.account.addressTitle}</h2>
                 </div>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  {STORE_INFO.address[locale]}
+                  {storeConfig.business.address[locale]}
                 </p>
                 <p dir="ltr" className="inline-block text-sm text-muted-foreground">
-                  {STORE_INFO.phone}
+                  {storeConfig.business.phone}
                 </p>
               </section>
             </div>
@@ -170,9 +175,17 @@ function AccountPage() {
               activeTab === "overview" ? "lg:col-span-8" : "lg:col-span-12",
             )}
           >
-            <div className="flex items-center gap-2.5 text-foreground">
-              <Package className="h-4 w-4 text-primary" aria-hidden="true" />
-              <h2 className="text-base font-semibold">{t.account.ordersTitle}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-foreground">
+              <div className="flex items-center gap-2.5">
+                <Package className="h-4 w-4 text-primary" aria-hidden="true" />
+                <h2 className="text-base font-semibold">{t.account.ordersTitle}</h2>
+              </div>
+              <Link
+                to="/order-tracking"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                {isAr ? "تتبع الطلب (معاينة)" : "Track Order"}
+              </Link>
             </div>
 
             {demoOrders.length === 0 ? (

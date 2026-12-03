@@ -1,33 +1,37 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Check, Compass, Ruler, Utensils } from "lucide-react";
-import { CATEGORIES, PRODUCTS, STORE_MEDIA } from "@/data/catalog";
+import { ArrowRight, BookOpen, Check, Compass, Ruler, Sliders, Utensils } from "lucide-react";
+import { PRODUCTS, SAMPLE_BRANDS, STORE_MEDIA } from "@/data/catalog";
 import { JOURNAL_ARTICLES } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
+import { DEFAULT_STORE_CONFIG } from "@/config/store-config";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/ProductCard";
-import { BirdCard } from "@/components/BirdCard";
 import { HomeShowcaseSections } from "@/components/HomeShowcaseSections";
 import { StoreImage } from "@/components/StoreImage";
+import { BrandLogo } from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
 
-type CollectionTab = "bestsellers" | "birds" | "accessories";
+type CollectionTab = "featured" | "bestseller" | "new-arrival" | "special-offer";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "هواة الببغاء (Bird Lovers) — متجر الطيور ومستلزماتها في الهفوف" },
+      {
+        title: `${DEFAULT_STORE_CONFIG.identity.name.ar} (${DEFAULT_STORE_CONFIG.identity.name.en})`,
+      },
       {
         name: "description",
-        content:
-          "تصفح الببغاوات الأليفة والأقفاص المعمارية والتغذية العضوية وأدلة العناية بالطيور في الهفوف، المملكة العربية السعودية.",
+        content: DEFAULT_STORE_CONFIG.identity.description.en,
       },
-      { property: "og:title", content: "Bird Lovers (هواة الببغاء) — Al Hofuf Bird Store" },
+      {
+        property: "og:title",
+        content: `${DEFAULT_STORE_CONFIG.identity.name.en} — Clean White-Label Pet Store`,
+      },
       {
         property: "og:description",
-        content:
-          "Thoughtful avian care, companion parrots, architectural cages, and organic bird nutrition in Al Hofuf.",
+        content: DEFAULT_STORE_CONFIG.identity.description.en,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,50 +41,62 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { locale } = useStore();
+  const { locale, storeConfig, enabledCategories } = useStore();
   const t = COPY[locale];
   const isAr = locale === "ar";
-  const [activeTab, setActiveTab] = useState<CollectionTab>("bestsellers");
+  const [activeTab, setActiveTab] = useState<CollectionTab>("featured");
 
-  const bestSellers = PRODUCTS.filter((p) => p.tags.includes("bestseller")).slice(0, 4);
-  const popularBirds = PRODUCTS.filter((p) => p.tags.includes("popular-bird")).slice(0, 4);
-  const featuredAccessories = PRODUCTS.filter((p) => p.tags.includes("featured-accessory")).slice(
-    0,
-    4,
+  const enabledSet = useMemo(
+    () => new Set(enabledCategories.map((c) => c.id)),
+    [enabledCategories],
   );
 
-  const tabMeta: Record<
-    CollectionTab,
-    {
-      label: string;
-      subtitle: string;
-      items: typeof PRODUCTS;
-      viewTo: "/shop" | "/birds";
-      category?: "accessories";
-    }
-  > = {
-    bestsellers: {
-      label: t.sections.bestSellersTitle,
-      subtitle: t.sections.bestSellersSub,
-      items: bestSellers,
-      viewTo: "/shop",
-    },
-    birds: {
-      label: t.sections.popularBirdsTitle,
-      subtitle: t.sections.popularBirdsSub,
-      items: popularBirds,
-      viewTo: "/birds",
-    },
-    accessories: {
-      label: t.sections.accessoriesTitle,
-      subtitle: t.sections.accessoriesSub,
-      items: featuredAccessories,
-      viewTo: "/shop",
-      category: "accessories",
-    },
-  };
+  const visibleProducts = useMemo(
+    () => PRODUCTS.filter((p) => enabledSet.has(p.category)),
+    [enabledSet],
+  );
 
-  const currentTab = tabMeta[activeTab];
+  const tabProducts = useMemo(() => {
+    const pick = (tag: CollectionTab) => {
+      const matched = visibleProducts.filter((p) => p.tags.includes(tag));
+      if (matched.length >= 4) return matched.slice(0, 4);
+      const rest = visibleProducts.filter((p) => !matched.some((m) => m.id === p.id));
+      return [...matched, ...rest].slice(0, 4);
+    };
+
+    return {
+      featured: {
+        label: isAr ? "مختارة لك" : "Featured",
+        subtitle: isAr
+          ? "أبرز المنتجات المختارة من الأقسام المفعّلة في المتجر."
+          : "Highlighted picks tailored from your enabled store categories.",
+        items: pick("featured"),
+      },
+      bestseller: {
+        label: t.sections.bestSellersTitle,
+        subtitle: t.sections.bestSellersSub,
+        items: pick("bestseller"),
+      },
+      "new-arrival": {
+        label: isAr ? "وصل حديثاً" : "New Arrivals",
+        subtitle: isAr
+          ? "أحدث الإضافات للقطط والكلاب والحيوانات الصغيرة والأسماك."
+          : "Newest additions across cats, dogs, aquatics, and small pets.",
+        items: pick("new-arrival"),
+      },
+      "special-offer": {
+        label: isAr ? "عروض خاصة" : "Special Offers",
+        subtitle: isAr
+          ? "منتجات بأسعار مخفضة للتجربة والعرض."
+          : "Sample discounted offers with clear compare-at pricing.",
+        items: pick("special-offer"),
+      },
+    };
+  }, [visibleProducts, isAr, t.sections.bestSellersSub, t.sections.bestSellersTitle]);
+
+  const currentTab = tabProducts[activeTab];
+  const heroImage =
+    storeConfig.presetId === "bird-specialist" ? STORE_MEDIA.heroParrot : STORE_MEDIA.heroBoutique;
 
   const careResources = [
     {
@@ -88,7 +104,7 @@ function Index() {
       icon: Compass,
       title: isAr ? "دليل الأنواع والسلالات" : "Species & Breed Guide",
       desc: isAr
-        ? "تعرف على طباع الببغاوات واحتياجاتها البيئية."
+        ? "تعرف على طباع الحيوانات واحتياجاتها."
         : "Compare temperaments, habitats, and care levels.",
     },
     {
@@ -102,15 +118,15 @@ function Index() {
     {
       to: "/cage-guide",
       icon: Ruler,
-      title: isAr ? "حاسبة مقاس القفص" : "Cage Size Guide",
+      title: isAr ? "دليل مقاسات المساكن" : "Habitat Size Guide",
       desc: isAr
         ? "تقديرات مرجعية للأبعاد ومسافة القضبان الآمنة."
-        : "Preview minimum cage dimensions and bar spacing.",
+        : "Preview minimum cage dimensions and safe spacing.",
     },
     {
       to: "/journal",
       icon: BookOpen,
-      title: isAr ? "مجلة العناية بالطيور" : "Avian Care Journal",
+      title: isAr ? "مجلة العناية" : "Pet Care Journal",
       desc: isAr
         ? "مقالات إرشادية حول التحفيز اليومي والنظافة."
         : "Sample guides on enrichment, hygiene, and setup.",
@@ -123,12 +139,22 @@ function Index() {
       <section className="border-b border-border bg-surface">
         <div className="container-store grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-12 lg:gap-14 lg:py-16">
           <div className="space-y-6 lg:col-span-6">
-            <p className="text-sm font-medium text-primary">{t.hero.eyebrow}</p>
-            <h1 className="font-display text-[clamp(2.25rem,4.2vw,3.65rem)] leading-[1.1] font-semibold tracking-tight text-foreground [text-wrap:balance]">
-              {t.hero.title}
+            <div className="flex items-center gap-3">
+              <BrandLogo size="lg" />
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-foreground">
+                  {storeConfig.identity.name[locale]}
+                </p>
+                <p className="text-xs font-medium text-primary">
+                  {storeConfig.appearance.heroEyebrow[locale]}
+                </p>
+              </div>
+            </div>
+            <h1 className="font-display text-[clamp(2.15rem,4vw,3.5rem)] leading-[1.12] font-semibold tracking-tight text-foreground [text-wrap:balance]">
+              {storeConfig.appearance.heroTitle[locale]}
             </h1>
             <p className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {t.hero.subtitle}
+              {storeConfig.appearance.heroSubtitle[locale]}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -137,8 +163,8 @@ function Index() {
                 size="lg"
                 className="h-12 rounded-lg bg-primary px-7 text-sm font-medium text-primary-foreground hover:bg-primary-hover whitespace-nowrap"
               >
-                <Link to="/birds">
-                  <span>{t.hero.secondaryCta}</span>
+                <Link to="/shop" search={{}}>
+                  <span>{storeConfig.appearance.heroPrimaryCta[locale]}</span>
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </Link>
               </Button>
@@ -148,8 +174,9 @@ function Index() {
                 variant="outline"
                 className="h-12 rounded-lg bg-background px-7 text-sm font-medium whitespace-nowrap"
               >
-                <Link to="/shop" search={{}}>
-                  {t.hero.primaryCta}
+                <Link to="/store-settings">
+                  <Sliders className="h-4 w-4" aria-hidden="true" />
+                  <span>{storeConfig.appearance.heroSecondaryCta[locale]}</span>
                 </Link>
               </Button>
             </div>
@@ -167,21 +194,17 @@ function Index() {
           <div className="lg:col-span-6">
             <div className="overflow-hidden rounded-2xl border border-border bg-surface-strong">
               <StoreImage
-                src={STORE_MEDIA.heroParrot}
+                src={heroImage}
                 priority
-                alt={
-                  isAr
-                    ? "ببغاء أمازوني أخضر على غصن بلوط طبيعي"
-                    : "Emerald green Amazon parrot perched on a natural oak branch"
-                }
-                className="aspect-[4/4.2] w-full object-cover object-[center_20%]"
+                alt={storeConfig.identity.name[locale]}
+                className="aspect-[16/11] w-full object-cover lg:aspect-[4/3.6]"
               />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Category Discovery */}
+      {/* Configurable Shop by Category */}
       <section className="py-14 lg:py-20">
         <div className="container-store">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -201,15 +224,15 @@ function Index() {
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
-            {CATEGORIES.map((category) => (
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {enabledCategories.map((category) => (
               <Link
                 key={category.id}
-                to={(category.id === "birds" ? "/birds" : "/shop") as never}
-                {...(category.id === "birds" ? {} : { search: { category: category.id } as never })}
+                to="/shop"
+                search={{ category: category.id }}
                 className="card-product group overflow-hidden rounded-xl border border-border bg-card"
               >
-                <div className="aspect-[4/4.3] overflow-hidden bg-surface">
+                <div className="aspect-[4/3.6] overflow-hidden bg-surface">
                   <StoreImage
                     src={category.image}
                     alt={category.name[locale]}
@@ -220,8 +243,10 @@ function Index() {
                     )}
                   />
                 </div>
-                <div className="space-y-0.5 p-3.5 sm:p-4">
-                  <h3 className="text-sm font-semibold text-foreground">{category.name[locale]}</h3>
+                <div className="space-y-0.5 p-3.5">
+                  <h3 className="truncate text-sm font-semibold text-foreground">
+                    {category.name[locale]}
+                  </h3>
                   <p className="line-clamp-1 text-xs text-muted-foreground">
                     {category.subtitle[locale]}
                   </p>
@@ -232,7 +257,7 @@ function Index() {
         </div>
       </section>
 
-      {/* Curated Collection Showcase */}
+      {/* Curated Products Showcase (Featured, Best Sellers, New Arrivals, Special Offers) */}
       <section className="border-t border-border bg-surface py-14 lg:py-20">
         <div className="container-store">
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
@@ -247,39 +272,35 @@ function Index() {
               <div
                 role="tablist"
                 aria-label={t.sections.collectionTitle}
-                className="inline-flex rounded-xl border border-border bg-background p-1"
+                className="inline-flex flex-wrap rounded-xl border border-border bg-background p-1"
               >
-                {(["bestsellers", "birds", "accessories"] as const).map((tabKey) => {
-                  const selected = activeTab === tabKey;
-                  return (
-                    <button
-                      key={tabKey}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setActiveTab(tabKey)}
-                      className={cn(
-                        "h-9 cursor-pointer rounded-lg px-3.5 text-xs font-medium transition-colors whitespace-nowrap sm:px-4 sm:text-sm",
-                        selected
-                          ? "bg-primary text-primary-foreground shadow-xs"
-                          : "text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {tabMeta[tabKey].label}
-                    </button>
-                  );
-                })}
+                {(["featured", "bestseller", "new-arrival", "special-offer"] as const).map(
+                  (tabKey) => {
+                    const selected = activeTab === tabKey;
+                    return (
+                      <button
+                        key={tabKey}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => setActiveTab(tabKey)}
+                        className={cn(
+                          "h-9 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors whitespace-nowrap sm:px-3.5 sm:text-sm",
+                          selected
+                            ? "bg-primary text-primary-foreground shadow-xs"
+                            : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {tabProducts[tabKey].label}
+                      </button>
+                    );
+                  },
+                )}
               </div>
 
               <Link
-                to={currentTab.viewTo as never}
-                {...(currentTab.viewTo === "/shop"
-                  ? {
-                      search: (currentTab.category
-                        ? { category: currentTab.category }
-                        : {}) as never,
-                    }
-                  : {})}
+                to="/shop"
+                search={{}}
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline whitespace-nowrap"
               >
                 <span>{t.sections.viewAll}</span>
@@ -289,29 +310,84 @@ function Index() {
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {currentTab.items.map((product) =>
-              activeTab === "birds" ? (
-                <BirdCard key={product.id} bird={product} />
-              ) : (
-                <ProductCard key={product.id} product={product} />
-              ),
-            )}
+            {currentTab.items.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Avian Care & Education Hub */}
+      {/* Promotional Client Customization Banner */}
+      <section className="border-t border-border py-12 lg:py-16">
+        <div className="container-store">
+          <div className="flex flex-col justify-between gap-6 rounded-2xl border border-border bg-card p-6 sm:p-10 lg:flex-row lg:items-center">
+            <div className="flex max-w-2xl items-start gap-4">
+              <BrandLogo size="xl" className="hidden sm:inline-flex" />
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  {isAr ? "نموذج عرض واجهة العميل" : "White-Label Store Demo"}
+                </p>
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                  {storeConfig.appearance.promoTitle[locale]}
+                </h2>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  {storeConfig.appearance.promoBody[locale]}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Button
+                asChild
+                size="lg"
+                className="h-12 bg-primary px-6 text-primary-foreground hover:bg-primary-hover"
+              >
+                <Link to="/store-settings">
+                  <Sliders className="h-4 w-4" aria-hidden="true" />
+                  <span>{storeConfig.appearance.promoCta[locale]}</span>
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Popular Sample Brands */}
+      <section className="border-t border-border bg-surface py-12 lg:py-14">
+        <div className="container-store space-y-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
+              {isAr ? "علامات تجارية تجريبية مختارة" : "Featured Brands (Demo Placeholders)"}
+            </h2>
+            <span className="text-xs text-muted-foreground">
+              {isAr ? "قابلة للاستبدال بعلامات العميل" : "Customizable per client catalog"}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {SAMPLE_BRANDS.map((brand) => (
+              <div
+                key={brand.id}
+                className="flex flex-col justify-center rounded-xl border border-border bg-card px-4 py-4 text-center"
+              >
+                <p className="font-display text-base font-semibold text-foreground">{brand.name}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{brand.focus[locale]}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Care & Education Journal Hub */}
       <section className="border-t border-border py-14 lg:py-20">
         <div className="container-store space-y-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-xl space-y-1.5">
               <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                {isAr ? "مركز العناية والمعرفة للطيور" : "Avian Care & Education Hub"}
+                {isAr ? "أدلة العناية والمعرفة" : "Pet Care Guides & Journal"}
               </h2>
               <p className="text-sm text-muted-foreground">
                 {isAr
-                  ? "أدلة إرشادية عامة في التغذية واختيار القفص والصحة الوقائية."
-                  : "General educational resources covering nutrition, cage sizing, species care, and wellness."}
+                  ? "مقالات وأدلة إرشادية عامة تدعم رعاية الحيوانات الأليفة واختيار المساكن."
+                  : "Sample educational articles and sizing helpers for thoughtful pet care."}
               </p>
             </div>
             <Link
@@ -383,7 +459,7 @@ function Index() {
         </div>
       </section>
 
-      {/* Brand Trust, Story, Reviews & Contact */}
+      {/* Why Shop With Us, Story, Reviews, Newsletter & Contact */}
       <HomeShowcaseSections />
     </div>
   );

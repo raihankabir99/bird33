@@ -1,6 +1,18 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Expand, Heart, Minus, Plus, ShoppingBag, Star, Truck } from "lucide-react";
+import {
+  Check,
+  Expand,
+  Heart,
+  MessageCircle,
+  Minus,
+  Plus,
+  RotateCcw,
+  ShoppingBag,
+  Star,
+  Truck,
+} from "lucide-react";
+import { toast } from "sonner";
 import { getCategoryById, getProductBySlug, PRODUCTS } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -20,11 +32,11 @@ export const Route = createFileRoute("/product/$slug")({
   head: ({ loaderData }) => {
     const product = loaderData?.product;
     const title = product
-      ? `${product.name.en} — Bird Lovers (هواة الببغاء)`
-      : "Product Unavailable — Bird Lovers";
+      ? `${product.name.en} — Pet Store Product`
+      : "Product Unavailable — Pet Store";
     const description = product
-      ? `${product.shortDescription.en} SAR ${product.priceSar} at Bird Lovers Al Hofuf.`
-      : "Explore birds, cages, nutrition, and accessories at Bird Lovers Al Hofuf.";
+      ? `${product.shortDescription.en}`
+      : "Explore curated pet food, beds, cages, grooming, and accessories.";
 
     const productSchema = product
       ? JSON.stringify({
@@ -51,8 +63,6 @@ export const Route = createFileRoute("/product/$slug")({
         { property: "og:description", content: description },
         { property: "og:type", content: "product" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: description },
       ],
       ...(productSchema
         ? {
@@ -71,8 +81,16 @@ export const Route = createFileRoute("/product/$slug")({
 
 function ProductDetailPage() {
   const { product } = Route.useLoaderData();
-  const { locale, addToCart, isWishlisted, toggleWishlist, recordRecentlyViewed, formatPrice } =
-    useStore();
+  const {
+    locale,
+    storeConfig,
+    addToCart,
+    isWishlisted,
+    toggleWishlist,
+    recordRecentlyViewed,
+    formatPrice,
+  } = useStore();
+  const isAr = locale === "ar";
   const t = COPY[locale];
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -85,6 +103,7 @@ function ProductDetailPage() {
     if (product?.id) {
       recordRecentlyViewed(product.id);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id]);
 
   if (!product) {
@@ -108,6 +127,26 @@ function ProductDetailPage() {
   const category = getCategoryById(product.category);
   const activeImage = product.images[selectedImageIdx] ?? product.images[0] ?? "";
   const wishlisted = isWishlisted(product.id);
+  const isSale = Boolean(product.compareAtSar && product.compareAtSar > product.priceSar);
+
+  const handleWhatsAppEnquiry = () => {
+    const num = storeConfig.business.whatsappNumber.replace(/[^\d]/g, "");
+    if (!num || num === "966500000000") {
+      toast.info(
+        isAr
+          ? "معاينة زر واتساب: أضف رقم واتساب حقيقي في صفحة إعدادات المتجر لتفعيل المحادثة المباشرة."
+          : "WhatsApp enquiry preview: configure a live WhatsApp number in Store Settings to enable direct chat.",
+      );
+      return;
+    }
+    const text = encodeURIComponent(
+      isAr
+        ? `مرحباً، أود الاستفسار عن المنتج: ${product.name.ar}`
+        : `Hello, I would like to enquire about: ${product.name.en}`,
+    );
+    window.location.href = `https://wa.me/${num}?text=${text}`;
+  };
+
   const related = PRODUCTS.filter(
     (item) => item.id !== product.id && item.category === product.category,
   ).slice(0, 4);
@@ -141,7 +180,7 @@ function ProductDetailPage() {
       />
 
       <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
-        {/* Interactive Sticky Image Gallery */}
+        {/* Sticky Image Gallery */}
         <div className="space-y-4 lg:sticky lg:top-24 lg:col-span-6">
           <div className="group relative overflow-hidden rounded-2xl border border-border bg-surface">
             <StoreImage
@@ -150,7 +189,7 @@ function ProductDetailPage() {
               alt={product.name[locale]}
               fallbackLabel={product.name[locale]}
               className={cn(
-                "aspect-[4/4.6] w-full object-cover",
+                "aspect-[4/4.3] w-full object-cover",
                 product.category === "birds" ? "object-[center_22%]" : "object-center",
               )}
             />
@@ -212,6 +251,14 @@ function ProductDetailPage() {
                   ({product.reviewCount} {t.product.reviewsLabel})
                 </span>
               </span>
+              {isSale && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-semibold text-sale">
+                    {isAr ? "عرض خاص" : "Special Offer"}
+                  </span>
+                </>
+              )}
             </div>
 
             <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl [text-wrap:balance]">
@@ -219,7 +266,12 @@ function ProductDetailPage() {
             </h1>
 
             <div className="flex items-baseline gap-3 pt-1">
-              <span className="tabular-nums text-2xl font-semibold text-foreground">
+              <span
+                className={cn(
+                  "tabular-nums text-2xl font-semibold",
+                  isSale ? "text-sale" : "text-foreground",
+                )}
+              >
                 {formatPrice(product.priceSar)}
               </span>
               {product.compareAtSar && (
@@ -239,8 +291,8 @@ function ProductDetailPage() {
             {product.description[locale]}
           </p>
 
-          {/* Quantity + Add to Cart + Wishlist */}
-          <div className="space-y-4">
+          {/* Quantity + Cart + Wishlist + WhatsApp Enquiry */}
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex h-12 items-center rounded-lg border border-border bg-card">
                 <button
@@ -293,13 +345,32 @@ function ProductDetailPage() {
               </Button>
             </div>
 
-            <div className="flex items-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-xs text-muted-foreground sm:text-sm">
-              <Truck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>{t.product.deliveryNote}</span>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleWhatsAppEnquiry}
+              className="h-11 w-full bg-card text-sm font-medium"
+            >
+              <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>
+                {isAr ? "استفسار سريع عبر واتساب (معاينة)" : "WhatsApp Enquiry (Preview)"}
+              </span>
+            </Button>
+
+            {/* Configurable Shipping & Return Policy Summary */}
+            <div className="space-y-2 rounded-xl border border-border bg-surface p-4 text-xs leading-relaxed text-muted-foreground">
+              <div className="flex items-start gap-2.5">
+                <Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>{storeConfig.policies.shipping[locale]}</span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>{storeConfig.policies.returns[locale]}</span>
+              </div>
             </div>
           </div>
 
-          {/* Real Specifications from Product Data */}
+          {/* Specifications */}
           {product.specs.length > 0 && (
             <div className="space-y-3 border-t border-border pt-6">
               <h2 className="text-sm font-semibold text-foreground">{t.product.specsTitle}</h2>

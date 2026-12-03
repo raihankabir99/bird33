@@ -30,6 +30,13 @@ describe("App routing", () => {
       "/cart",
       "/wishlist",
       "/account",
+      "/store-settings",
+      "/faq",
+      "/order-tracking",
+      "/shipping-policy",
+      "/returns-policy",
+      "/privacy-policy",
+      "/terms",
     ];
 
     for (const path of paths) {

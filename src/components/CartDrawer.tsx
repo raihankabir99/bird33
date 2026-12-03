@@ -7,6 +7,7 @@ import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { StoreImage } from "@/components/StoreImage";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function CartDrawer() {
   const {
@@ -35,8 +36,9 @@ export function CartDrawer() {
         className="flex w-full flex-col gap-0 p-0 sm:max-w-md"
       >
         <SheetHeader className="border-b border-border px-6 py-5 text-start">
-          <SheetTitle className="font-display text-xl font-semibold">
-            {t.cart.title}{" "}
+          <SheetTitle className="flex items-center gap-2.5 font-display text-xl font-semibold">
+            <BrandLogo size="sm" />
+            <span>{t.cart.title}</span>
             {cartCount > 0 && (
               <span className="tabular-nums font-sans text-sm font-normal text-muted-foreground">
                 ({cartCount})

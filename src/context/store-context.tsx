@@ -1,8 +1,20 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { getProductById, type Locale } from "@/data/catalog";
+import {
+  CATEGORIES,
+  getProductById,
+  type CategoryId,
+  type CategoryItem,
+  type Locale,
+} from "@/data/catalog";
 import { COPY, INITIAL_DEMO_ORDERS, type DemoOrder } from "@/data/store-copy";
-import { calculateShippingSar, formatSar, updateCartLine, type CartLine } from "@/lib/commerce";
+import { DEFAULT_STORE_CONFIG, STORE_PRESETS, type StoreConfig } from "@/config/store-config";
+import {
+  calculateShippingSar,
+  formatCurrencyAmount,
+  updateCartLine,
+  type CartLine,
+} from "@/lib/commerce";
 
 const STORAGE_KEYS = {
   locale: "birdlovers_locale_v1",
@@ -12,6 +24,7 @@ const STORAGE_KEYS = {
   compare: "birdlovers_compare_v1",
   savedGuides: "birdlovers_saved_guides_v1",
   recentlyViewed: "birdlovers_recent_v1",
+  storeConfig: "birdlovers_store_config_v1",
 };
 
 interface StoreContextValue {
@@ -19,6 +32,11 @@ interface StoreContextValue {
   isRtl: boolean;
   setLocale: (next: Locale) => void;
   toggleLocale: () => void;
+  storeConfig: StoreConfig;
+  enabledCategories: CategoryItem[];
+  updateStoreConfig: (updater: (prev: StoreConfig) => StoreConfig) => void;
+  applyStorePreset: (presetId: string) => void;
+  resetStoreConfig: () => void;
   cart: CartLine[];
   cartCount: number;
   cartSubtotal: number;
@@ -58,8 +76,37 @@ function safeParseJson<T>(raw: string | null, fallback: T): T {
   }
 }
 
+function mergeWithDefaultConfig(partial: Partial<StoreConfig> | null): StoreConfig {
+  if (!partial) return DEFAULT_STORE_CONFIG;
+  const mergedIdentity = {
+    ...DEFAULT_STORE_CONFIG.identity,
+    ...(partial.identity ?? {}),
+  };
+  if (!mergedIdentity.logoImageUrl && mergedIdentity.logoMode !== "icon") {
+    mergedIdentity.logoImageUrl = DEFAULT_STORE_CONFIG.identity.logoImageUrl;
+  }
+  return {
+    presetId: partial.presetId ?? DEFAULT_STORE_CONFIG.presetId,
+    identity: mergedIdentity,
+    business: { ...DEFAULT_STORE_CONFIG.business, ...(partial.business ?? {}) },
+    localization: { ...DEFAULT_STORE_CONFIG.localization, ...(partial.localization ?? {}) },
+    appearance: {
+      ...DEFAULT_STORE_CONFIG.appearance,
+      ...(partial.appearance ?? {}),
+      paymentMethods: {
+        ...DEFAULT_STORE_CONFIG.appearance.paymentMethods,
+        ...(partial.appearance?.paymentMethods ?? {}),
+      },
+    },
+    policies: { ...DEFAULT_STORE_CONFIG.policies, ...(partial.policies ?? {}) },
+  };
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("ar");
+  const [storeConfig, setStoreConfig] = useState<StoreConfig>(DEFAULT_STORE_CONFIG);
+  const [locale, setLocaleState] = useState<Locale>(
+    DEFAULT_STORE_CONFIG.localization.defaultLanguage,
+  );
   const [cart, setCart] = useState<CartLine[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [compareIds, setCompareIds] = useState<string[]>([]);
@@ -70,10 +117,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    const savedConfig = safeParseJson<Partial<StoreConfig> | null>(
+      window.localStorage.getItem(STORAGE_KEYS.storeConfig),
+      null,
+    );
+    const mergedConfig = mergeWithDefaultConfig(savedConfig);
+    setStoreConfig(mergedConfig);
+
     const savedLocale = window.localStorage.getItem(STORAGE_KEYS.locale);
     if (savedLocale === "ar" || savedLocale === "en") {
       setLocaleState(savedLocale);
+    } else {
+      setLocaleState(mergedConfig.localization.defaultLanguage);
     }
+
     setCart(safeParseJson<CartLine[]>(window.localStorage.getItem(STORAGE_KEYS.cart), []));
     setWishlist(safeParseJson<string[]>(window.localStorage.getItem(STORAGE_KEYS.wishlist), []));
     setCompareIds(safeParseJson<string[]>(window.localStorage.getItem(STORAGE_KEYS.compare), []));
@@ -97,6 +154,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       window.localStorage.setItem(STORAGE_KEYS.locale, locale);
     }
   }, [locale, hydrated]);
+
+  // Apply live white-label theme overrides cleanly onto CSS custom properties
+  useEffect(() => {
+    const root = document.documentElement;
+    if (storeConfig.identity.primaryColor) {
+      root.style.setProperty("--primary", storeConfig.identity.primaryColor);
+      root.style.setProperty("--ring", storeConfig.identity.primaryColor);
+    }
+    if (storeConfig.identity.secondaryBgColor) {
+      root.style.setProperty("--surface", storeConfig.identity.secondaryBgColor);
+    }
+    if (storeConfig.identity.accentColor) {
+      root.style.setProperty("--accent-gold", storeConfig.identity.accentColor);
+    }
+    if (storeConfig.identity.saleColor) {
+      root.style.setProperty("--sale", storeConfig.identity.saleColor);
+    }
+    if (hydrated) {
+      window.localStorage.setItem(STORAGE_KEYS.storeConfig, JSON.stringify(storeConfig));
+    }
+  }, [storeConfig, hydrated]);
 
   useEffect(() => {
     if (hydrated) window.localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
@@ -126,6 +204,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (hydrated) window.localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(demoOrders));
   }, [demoOrders, hydrated]);
 
+  const enabledCategories = useMemo(() => {
+    const allowed = new Set<CategoryId>(storeConfig.appearance.enabledCategories);
+    const list = CATEGORIES.filter((cat) => allowed.has(cat.id));
+    return list.length > 0 ? list : CATEGORIES;
+  }, [storeConfig.appearance.enabledCategories]);
+
+  const updateStoreConfig = (updater: (prev: StoreConfig) => StoreConfig) => {
+    setStoreConfig((prev) => updater(prev));
+  };
+
+  const applyStorePreset = (presetId: string) => {
+    const preset = STORE_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
+    setStoreConfig((prev) => ({
+      ...prev,
+      presetId: preset.id,
+      identity: { ...prev.identity, ...(preset.patch.identity ?? {}) },
+      appearance: { ...prev.appearance, ...(preset.patch.appearance ?? {}) },
+    }));
+    toast.success(
+      locale === "ar" ? `تم تطبيق قالب: ${preset.label.ar}` : `Applied preset: ${preset.label.en}`,
+    );
+  };
+
+  const resetStoreConfig = () => {
+    setStoreConfig(DEFAULT_STORE_CONFIG);
+    toast.info(
+      locale === "ar"
+        ? "تمت استعادة الإعدادات الافتراضية للقالب."
+        : "Store configuration reset to default template.",
+    );
+  };
+
   const cartCount = useMemo(() => cart.reduce((sum, line) => sum + line.quantity, 0), [cart]);
 
   const cartSubtotal = useMemo(
@@ -137,7 +248,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [cart],
   );
 
-  const shippingSar = useMemo(() => calculateShippingSar(cartSubtotal), [cartSubtotal]);
+  const shippingSar = useMemo(
+    () =>
+      calculateShippingSar(
+        cartSubtotal,
+        storeConfig.localization.freeShippingThreshold,
+        storeConfig.localization.standardShippingFee,
+      ),
+    [
+      cartSubtotal,
+      storeConfig.localization.freeShippingThreshold,
+      storeConfig.localization.standardShippingFee,
+    ],
+  );
+
   const cartTotal = cartSubtotal + shippingSar;
 
   const addToCart = (productId: string, quantity = 1) => {
@@ -213,7 +337,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const newOrder: DemoOrder = {
       id: code,
       date: now.toISOString().slice(0, 10),
-      status: { en: "Confirmed (Demo)", ar: "تم التأكيد (تجريبي)" },
+      status: { en: "Demo Preview Saved", ar: "محفوظ للمعاينة (تجريبي)" },
       totalSar: cartTotal,
       itemCount: cartCount,
     };
@@ -228,6 +352,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     isRtl: locale === "ar",
     setLocale: setLocaleState,
     toggleLocale: () => setLocaleState((prev) => (prev === "en" ? "ar" : "en")),
+    storeConfig,
+    enabledCategories,
+    updateStoreConfig,
+    applyStorePreset,
+    resetStoreConfig,
     cart,
     cartCount,
     cartSubtotal,
@@ -253,7 +382,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     recordRecentlyViewed,
     demoOrders,
     placeDemoOrder,
-    formatPrice: (sar: number) => formatSar(sar, locale),
+    formatPrice: (sar: number) =>
+      formatCurrencyAmount(sar, locale, storeConfig.localization.currency),
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

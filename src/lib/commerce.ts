@@ -1,4 +1,5 @@
 import type { CategoryId, Locale, Product } from "@/data/catalog";
+import type { CurrencyCode } from "@/config/store-config";
 
 export const FREE_SHIPPING_THRESHOLD_SAR = 300;
 export const STANDARD_SHIPPING_SAR = 25;
@@ -12,22 +13,49 @@ export type SortOption = "featured" | "price-asc" | "price-desc" | "rating";
 
 export interface ProductFilterOptions {
   category?: CategoryId | "all";
+  enabledCategories?: CategoryId[];
   query?: string;
   sort?: SortOption;
   inStockOnly?: boolean;
   maxPrice?: number;
 }
 
-export function formatSar(amount: number, locale: Locale): string {
+const CURRENCY_MULTIPLIER: Record<CurrencyCode, number> = {
+  SAR: 1,
+  AED: 0.98,
+  USD: 0.27,
+};
+
+export function formatCurrencyAmount(
+  amountSar: number,
+  locale: Locale,
+  currency: CurrencyCode = "SAR",
+): string {
+  const converted = Math.round(amountSar * (CURRENCY_MULTIPLIER[currency] ?? 1));
   const formatted = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(converted);
+
+  if (currency === "USD") {
+    return `$${formatted}`;
+  }
+  if (currency === "AED") {
+    return locale === "ar" ? `${formatted} د.إ` : `AED ${formatted}`;
+  }
   return locale === "ar" ? `${formatted} ر.س` : `SAR ${formatted}`;
 }
 
-export function calculateShippingSar(subtotal: number): number {
+export function formatSar(amount: number, locale: Locale): string {
+  return formatCurrencyAmount(amount, locale, "SAR");
+}
+
+export function calculateShippingSar(
+  subtotal: number,
+  freeThreshold = FREE_SHIPPING_THRESHOLD_SAR,
+  standardFee = STANDARD_SHIPPING_SAR,
+): number {
   if (subtotal <= 0) return 0;
-  return subtotal >= FREE_SHIPPING_THRESHOLD_SAR ? 0 : STANDARD_SHIPPING_SAR;
+  return subtotal >= freeThreshold ? 0 : standardFee;
 }
 
 export function updateCartLine(
@@ -50,7 +78,15 @@ export function updateCartLine(
 
 export function filterProducts(products: Product[], options: ProductFilterOptions): Product[] {
   const normalizedQuery = (options.query ?? "").trim().toLowerCase();
+  const allowedSet =
+    options.enabledCategories && options.enabledCategories.length > 0
+      ? new Set(options.enabledCategories)
+      : null;
+
   let result = products.filter((product) => {
+    if (allowedSet && !allowedSet.has(product.category)) {
+      return false;
+    }
     if (options.category && options.category !== "all" && product.category !== options.category) {
       return false;
     }

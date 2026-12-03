@@ -13,14 +13,16 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { locale, addToCart, isWishlisted, toggleWishlist, formatPrice } = useStore();
+  const isAr = locale === "ar";
   const t = COPY[locale];
   const category = getCategoryById(product.category);
   const wishlisted = isWishlisted(product.id);
   const primaryImage = product.images[0] ?? "";
+  const isSale = Boolean(product.compareAtSar && product.compareAtSar > product.priceSar);
 
   return (
     <article className="card-product group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card">
-      <div className="relative aspect-[4/5] overflow-hidden bg-surface">
+      <div className="relative aspect-[4/4.3] overflow-hidden bg-surface">
         <Link
           to="/product/$slug"
           params={{ slug: product.slug }}
@@ -53,13 +55,20 @@ export function ProductCard({ product }: ProductCardProps) {
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            {category && <span className="truncate font-medium">{category.name[locale]}</span>}
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums inline-flex shrink-0 items-center gap-1 text-foreground/80">
-              <Star className="h-3 w-3 fill-accent-gold text-accent-gold" aria-hidden="true" />
-              {product.rating.toFixed(1)}
-            </span>
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-1.5">
+              {category && <span className="truncate font-medium">{category.name[locale]}</span>}
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums inline-flex shrink-0 items-center gap-1 text-foreground/80">
+                <Star className="h-3 w-3 fill-accent-gold text-accent-gold" aria-hidden="true" />
+                {product.rating.toFixed(1)}
+              </span>
+            </div>
+            {isSale && (
+              <span className="shrink-0 text-xs font-semibold text-sale">
+                {isAr ? "عرض خاص" : "Offer"}
+              </span>
+            )}
           </div>
 
           <Link
@@ -73,7 +82,12 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-2 pt-1">
           <div className="flex items-baseline gap-2">
-            <span className="tabular-nums text-base font-semibold tracking-tight text-foreground">
+            <span
+              className={cn(
+                "tabular-nums text-base font-semibold tracking-tight",
+                isSale ? "text-sale" : "text-foreground",
+              )}
+            >
               {formatPrice(product.priceSar)}
             </span>
             {product.compareAtSar && (

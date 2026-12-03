@@ -2,17 +2,18 @@ import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   ChevronDown,
-  GitCompareArrows,
   Globe,
   Heart,
   Menu,
   Search,
   ShoppingBag,
+  Sliders,
   User,
   X,
 } from "lucide-react";
-import { COPY, STORE_INFO } from "@/data/store-copy";
+import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -25,7 +26,16 @@ import {
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
-  const { locale, isRtl, toggleLocale, cartCount, wishlist, compareIds, setCartOpen } = useStore();
+  const {
+    locale,
+    isRtl,
+    toggleLocale,
+    storeConfig,
+    enabledCategories,
+    cartCount,
+    wishlist,
+    setCartOpen,
+  } = useStore();
   const t = COPY[locale];
   const isAr = locale === "ar";
   const navigate = useNavigate();
@@ -61,7 +71,7 @@ export function SiteHeader() {
     <>
       <div className="bg-primary text-primary-foreground">
         <div className="container-store flex min-h-9 items-center justify-between gap-4 py-1.5 text-xs">
-          <p className="truncate font-medium">{t.announcement}</p>
+          <p className="truncate font-medium">{storeConfig.appearance.announcement[locale]}</p>
           <button
             type="button"
             onClick={toggleLocale}
@@ -74,8 +84,8 @@ export function SiteHeader() {
       </div>
 
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
-        <div className="container-store flex h-16 items-center justify-between gap-4 lg:gap-6">
-          <div className="flex items-center gap-2 sm:gap-3">
+        <div className="container-store flex h-16 items-center justify-between gap-4 lg:gap-8">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Button
               type="button"
               variant="ghost"
@@ -88,9 +98,12 @@ export function SiteHeader() {
             </Button>
             <Link
               to="/"
-              className="font-display text-xl font-semibold tracking-tight text-foreground whitespace-nowrap shrink-0 sm:text-2xl"
+              className="inline-flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-foreground whitespace-nowrap shrink-0 sm:text-xl"
             >
-              {STORE_INFO.brand[locale]}
+              <BrandLogo size="md" />
+              <span className="truncate max-w-[10.5rem] sm:max-w-none">
+                {storeConfig.identity.name[locale]}
+              </span>
             </Link>
           </div>
 
@@ -109,29 +122,41 @@ export function SiteHeader() {
             >
               {t.nav.home}
             </Link>
-            <Link
-              to="/birds"
-              className={cn(
-                "py-1 whitespace-nowrap shrink-0 transition-colors",
-                location.pathname.startsWith("/birds")
-                  ? "font-semibold text-primary"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t.nav.birds}
-            </Link>
-            <Link
-              to="/shop"
-              search={{}}
-              className={cn(
-                "py-1 whitespace-nowrap shrink-0 transition-colors",
-                location.pathname === "/shop"
-                  ? "font-semibold text-primary"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t.nav.shop}
-            </Link>
+
+            <DropdownMenu dir={isRtl ? "rtl" : "ltr"}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors",
+                    location.pathname === "/shop"
+                      ? "font-semibold text-primary"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <span>{t.nav.shop}</span>
+                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-56">
+                <DropdownMenuItem asChild>
+                  <Link to="/shop" search={{}} className="w-full cursor-pointer font-medium">
+                    {t.shop.allCategories}
+                  </Link>
+                </DropdownMenuItem>
+                {enabledCategories.map((cat) => (
+                  <DropdownMenuItem key={cat.id} asChild>
+                    <Link
+                      to="/shop"
+                      search={{ category: cat.id }}
+                      className="w-full cursor-pointer"
+                    >
+                      {cat.name[locale]}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
 
             <DropdownMenu dir={isRtl ? "rtl" : "ltr"}>
               <DropdownMenuTrigger asChild>
@@ -144,7 +169,7 @@ export function SiteHeader() {
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <span>{isAr ? "العناية بالطيور" : "Bird Care"}</span>
+                  <span>{t.nav.care}</span>
                   <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </DropdownMenuTrigger>
@@ -158,23 +183,6 @@ export function SiteHeader() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-
-            <Link
-              to="/bird-compare"
-              className={cn(
-                "inline-flex items-center gap-1.5 py-1 whitespace-nowrap shrink-0 transition-colors",
-                location.pathname === "/bird-compare"
-                  ? "font-semibold text-primary"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <span>{isAr ? "مقارنة" : "Compare"}</span>
-              {compareIds.length > 0 && (
-                <span className="tabular-nums rounded-md bg-secondary px-1.5 py-0.5 text-[11px] font-semibold text-primary">
-                  {compareIds.length}
-                </span>
-              )}
-            </Link>
 
             <Link
               to="/about"
@@ -199,6 +207,19 @@ export function SiteHeader() {
             >
               {isAr ? "تواصل" : "Contact"}
             </Link>
+
+            <Link
+              to="/store-settings"
+              className={cn(
+                "inline-flex items-center gap-1.5 py-1 whitespace-nowrap shrink-0 transition-colors",
+                location.pathname === "/store-settings" || location.pathname === "/admin"
+                  ? "font-semibold text-primary"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isAr ? "تخصيص القالب" : "Customize"}</span>
+            </Link>
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -216,25 +237,6 @@ export function SiteHeader() {
               ) : (
                 <Search className="h-5 w-5" aria-hidden="true" />
               )}
-            </Button>
-
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              aria-label={
-                isAr ? `المقارنة (${compareIds.length})` : `Compare (${compareIds.length})`
-              }
-              className="relative h-10 w-10 lg:hidden"
-            >
-              <Link to="/bird-compare">
-                <GitCompareArrows className="h-5 w-5" aria-hidden="true" />
-                {compareIds.length > 0 && (
-                  <span className="tabular-nums absolute top-0.5 end-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                    {compareIds.length}
-                  </span>
-                )}
-              </Link>
             </Button>
 
             <Button
@@ -265,7 +267,7 @@ export function SiteHeader() {
               variant="ghost"
               size="icon"
               aria-label={t.nav.account}
-              className="h-10 w-10"
+              className="h-10 w-10 hidden sm:inline-flex"
             >
               <Link to="/account">
                 <User
@@ -323,11 +325,14 @@ export function SiteHeader() {
         )}
 
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-          <SheetContent side={isRtl ? "right" : "left"} className="flex w-80 flex-col">
+          <SheetContent side={isRtl ? "right" : "left"} className="flex w-80 max-w-[85vw] flex-col">
             <SheetHeader className="border-b border-border pb-4 text-start">
-              <SheetTitle className="font-display text-xl">{STORE_INFO.brand[locale]}</SheetTitle>
+              <SheetTitle className="flex items-center gap-2.5 font-display text-lg">
+                <BrandLogo size="sm" />
+                <span className="truncate">{storeConfig.identity.name[locale]}</span>
+              </SheetTitle>
             </SheetHeader>
-            <div className="mt-5 flex flex-1 flex-col gap-5 overflow-y-auto pb-4">
+            <div className="mt-4 flex flex-1 flex-col gap-4 overflow-y-auto pb-4">
               <form onSubmit={handleSearch} className="relative">
                 <Search
                   className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -355,13 +360,6 @@ export function SiteHeader() {
                   {t.nav.home}
                 </Link>
                 <Link
-                  to="/birds"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2.5 hover:bg-surface"
-                >
-                  {t.nav.birds}
-                </Link>
-                <Link
                   to="/shop"
                   search={{}}
                   onClick={() => setMobileMenuOpen(false)}
@@ -369,26 +367,31 @@ export function SiteHeader() {
                 >
                   {t.nav.shop}
                 </Link>
-                <Link
-                  to="/bird-compare"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between rounded-lg px-3 py-2.5 hover:bg-surface"
-                >
-                  <span>{isAr ? "مقارنة الطيور" : "Bird Compare"}</span>
-                  {compareIds.length > 0 && (
-                    <span className="tabular-nums text-xs text-primary">{compareIds.length}</span>
-                  )}
-                </Link>
+
+                <p className="mt-2 px-3 text-xs font-semibold text-muted-foreground">
+                  {t.sections.categoriesTitle}
+                </p>
+                {enabledCategories.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    to="/shop"
+                    search={{ category: cat.id }}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg px-3 py-2 text-muted-foreground hover:bg-surface hover:text-foreground"
+                  >
+                    {cat.name[locale]}
+                  </Link>
+                ))}
 
                 <p className="mt-3 px-3 text-xs font-semibold text-muted-foreground">
-                  {isAr ? "دليل العناية والمعرفة" : "Bird Care & Guides"}
+                  {t.nav.care}
                 </p>
                 {careRoutes.map((item) => (
                   <Link
                     key={item.to}
                     to={item.to as never}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-lg px-3 py-2 hover:bg-surface"
+                    className="rounded-lg px-3 py-2 text-muted-foreground hover:bg-surface hover:text-foreground"
                   >
                     {item.label}
                   </Link>
@@ -396,11 +399,25 @@ export function SiteHeader() {
 
                 <div className="my-2 border-t border-border" />
                 <Link
+                  to="/store-settings"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg px-3 py-2 font-semibold text-primary hover:bg-surface"
+                >
+                  {isAr ? "تخصيص المتجر (واجهة العرض)" : "Customize Storefront"}
+                </Link>
+                <Link
+                  to="/order-tracking"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg px-3 py-2 hover:bg-surface"
+                >
+                  {isAr ? "تتبع الطلب (معاينة)" : "Order Tracking (Demo)"}
+                </Link>
+                <Link
                   to="/about"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-lg px-3 py-2 hover:bg-surface"
                 >
-                  {isAr ? "عن المتجر" : "About Sanctuary"}
+                  {isAr ? "عن المتجر" : "About Store"}
                 </Link>
                 <Link
                   to="/contact"
@@ -408,13 +425,6 @@ export function SiteHeader() {
                   className="rounded-lg px-3 py-2 hover:bg-surface"
                 >
                   {isAr ? "تواصل معنا" : "Contact"}
-                </Link>
-                <Link
-                  to="/wishlist"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 hover:bg-surface"
-                >
-                  {t.nav.wishlist}
                 </Link>
                 <Link
                   to="/account"

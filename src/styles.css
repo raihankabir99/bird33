@@ -1,33 +1,11 @@
 /*
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
  */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
-
-/*
- * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- */
 
 @theme inline {
   --font-sans: "DM Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
@@ -58,6 +36,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-gold: var(--accent-gold);
   --color-accent-gold-soft: var(--accent-gold-soft);
+  --color-sale: var(--sale);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
@@ -83,88 +62,90 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.996 0.003 95);
-  --foreground: oklch(0.185 0.016 155);
-  --surface: oklch(0.966 0.006 95);
-  --surface-strong: oklch(0.936 0.009 95);
+  --background: oklch(1 0 0); /* #FFFFFF */
+  --foreground: oklch(0.278 0.015 138); /* #252A24 */
+  --surface: oklch(0.972 0.008 106); /* #F7F7F2 */
+  --surface-strong: oklch(0.944 0.01 106);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.185 0.016 155);
+  --card-foreground: oklch(0.278 0.015 138);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.185 0.016 155);
-  --primary: oklch(0.305 0.068 154);
-  --primary-hover: oklch(0.255 0.062 154);
-  --primary-foreground: oklch(0.99 0.002 120);
-  --secondary: oklch(0.955 0.01 148);
-  --secondary-foreground: oklch(0.24 0.048 154);
-  --muted: oklch(0.962 0.005 95);
-  --muted-foreground: oklch(0.44 0.015 150);
-  --accent: oklch(0.945 0.012 150);
-  --accent-foreground: oklch(0.25 0.056 154);
-  --accent-gold: oklch(0.68 0.115 80);
-  --accent-gold-soft: oklch(0.95 0.025 85);
-  --success: oklch(0.45 0.12 152);
-  --warning: oklch(0.66 0.14 75);
-  --destructive: oklch(0.55 0.21 26);
-  --destructive-foreground: oklch(0.99 0.002 120);
-  --border: oklch(0.908 0.007 100);
-  --input: oklch(0.875 0.008 100);
-  --ring: oklch(0.305 0.068 154);
-  --chart-1: oklch(0.305 0.068 154);
-  --chart-2: oklch(0.52 0.075 154);
-  --chart-3: oklch(0.68 0.045 140);
-  --chart-4: oklch(0.75 0.035 110);
-  --chart-5: oklch(0.42 0.02 150);
-  --sidebar: oklch(0.975 0.003 120);
-  --sidebar-foreground: oklch(0.185 0.016 155);
-  --sidebar-primary: oklch(0.305 0.068 154);
-  --sidebar-primary-foreground: oklch(0.99 0.002 120);
-  --sidebar-accent: oklch(0.945 0.012 150);
-  --sidebar-accent-foreground: oklch(0.25 0.056 154);
-  --sidebar-border: oklch(0.908 0.007 100);
-  --sidebar-ring: oklch(0.305 0.068 154);
+  --popover-foreground: oklch(0.278 0.015 138);
+  --primary: oklch(0.51 0.045 138); /* Sage brand tone (~#5A6F55, WCAG AA with white) */
+  --primary-hover: oklch(0.44 0.045 138);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0.012 130);
+  --secondary-foreground: oklch(0.278 0.015 138);
+  --muted: oklch(0.972 0.008 106);
+  --muted-foreground: oklch(0.535 0.014 134); /* ~#6B7169 accessible contrast */
+  --accent: oklch(0.835 0.052 84); /* #D9C9A5 warm accent */
+  --accent-foreground: oklch(0.278 0.015 138);
+  --accent-gold: oklch(0.835 0.052 84); /* #D9C9A5 */
+  --accent-gold-soft: oklch(0.955 0.02 85);
+  --sale: oklch(0.585 0.125 32); /* #C96D57 sale indicator */
+  --success: oklch(0.49 0.1 148);
+  --warning: oklch(0.68 0.12 75);
+  --destructive: oklch(0.55 0.18 28);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.932 0.008 106); /* #E9EAE4 */
+  --input: oklch(0.9 0.008 106);
+  --ring: oklch(0.51 0.045 138);
+  --chart-1: oklch(0.51 0.045 138);
+  --chart-2: oklch(0.61 0.042 138);
+  --chart-3: oklch(0.835 0.052 84);
+  --chart-4: oklch(0.585 0.125 32);
+  --chart-5: oklch(0.535 0.014 134);
+  --sidebar: oklch(0.972 0.008 106);
+  --sidebar-foreground: oklch(0.278 0.015 138);
+  --sidebar-primary: oklch(0.51 0.045 138);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.944 0.01 106);
+  --sidebar-accent-foreground: oklch(0.278 0.015 138);
+  --sidebar-border: oklch(0.932 0.008 106);
+  --sidebar-ring: oklch(0.51 0.045 138);
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.15 0.012 155);
-  --foreground: oklch(0.97 0.004 120);
-  --surface: oklch(0.2 0.012 155);
-  --surface-strong: oklch(0.24 0.014 155);
-  --card: oklch(0.18 0.012 155);
-  --card-foreground: oklch(0.97 0.004 120);
-  --popover: oklch(0.18 0.012 155);
-  --popover-foreground: oklch(0.97 0.004 120);
-  --primary: oklch(0.48 0.085 154);
-  --primary-hover: oklch(0.54 0.09 154);
-  --primary-foreground: oklch(0.99 0.002 120);
-  --secondary: oklch(0.24 0.018 154);
-  --secondary-foreground: oklch(0.96 0.004 120);
-  --muted: oklch(0.24 0.012 155);
-  --muted-foreground: oklch(0.72 0.012 150);
-  --accent: oklch(0.25 0.022 154);
-  --accent-foreground: oklch(0.97 0.004 120);
-  --accent-gold: oklch(0.76 0.115 80);
-  --accent-gold-soft: oklch(0.26 0.03 80);
-  --success: oklch(0.62 0.12 152);
-  --warning: oklch(0.76 0.14 75);
-  --destructive: oklch(0.66 0.19 25);
-  --destructive-foreground: oklch(0.99 0.002 120);
+  --background: oklch(0.16 0.01 138);
+  --foreground: oklch(0.97 0.004 106);
+  --surface: oklch(0.21 0.01 138);
+  --surface-strong: oklch(0.25 0.012 138);
+  --card: oklch(0.19 0.01 138);
+  --card-foreground: oklch(0.97 0.004 106);
+  --popover: oklch(0.19 0.01 138);
+  --popover-foreground: oklch(0.97 0.004 106);
+  --primary: oklch(0.62 0.055 138);
+  --primary-hover: oklch(0.68 0.055 138);
+  --primary-foreground: oklch(0.15 0.01 138);
+  --secondary: oklch(0.25 0.015 138);
+  --secondary-foreground: oklch(0.96 0.004 106);
+  --muted: oklch(0.24 0.01 138);
+  --muted-foreground: oklch(0.73 0.012 134);
+  --accent: oklch(0.32 0.03 84);
+  --accent-foreground: oklch(0.97 0.004 106);
+  --accent-gold: oklch(0.8 0.06 84);
+  --accent-gold-soft: oklch(0.27 0.03 84);
+  --sale: oklch(0.66 0.13 32);
+  --success: oklch(0.62 0.1 148);
+  --warning: oklch(0.76 0.12 75);
+  --destructive: oklch(0.66 0.18 28);
+  --destructive-foreground: oklch(1 0 0);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.48 0.085 154);
-  --chart-1: oklch(0.48 0.085 154);
-  --chart-2: oklch(0.62 0.08 154);
-  --chart-3: oklch(0.72 0.05 140);
-  --chart-4: oklch(0.78 0.04 110);
-  --chart-5: oklch(0.55 0.02 150);
-  --sidebar: oklch(0.18 0.012 155);
-  --sidebar-foreground: oklch(0.97 0.004 120);
-  --sidebar-primary: oklch(0.48 0.085 154);
-  --sidebar-primary-foreground: oklch(0.99 0.002 120);
-  --sidebar-accent: oklch(0.25 0.022 154);
-  --sidebar-accent-foreground: oklch(0.97 0.004 120);
+  --ring: oklch(0.62 0.055 138);
+  --chart-1: oklch(0.62 0.055 138);
+  --chart-2: oklch(0.7 0.05 138);
+  --chart-3: oklch(0.8 0.06 84);
+  --chart-4: oklch(0.66 0.13 32);
+  --chart-5: oklch(0.73 0.012 134);
+  --sidebar: oklch(0.19 0.01 138);
+  --sidebar-foreground: oklch(0.97 0.004 106);
+  --sidebar-primary: oklch(0.62 0.055 138);
+  --sidebar-primary-foreground: oklch(0.15 0.01 138);
+  --sidebar-accent: oklch(0.25 0.015 138);
+  --sidebar-accent-foreground: oklch(0.97 0.004 106);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.48 0.085 154);
+  --sidebar-ring: oklch(0.62 0.055 138);
 }
 
 @utility container-store {
@@ -188,7 +169,7 @@
     border-color 180ms ease;
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px -14px oklch(0.18 0.02 155 / 14%);
+    box-shadow: 0 12px 26px -14px oklch(0.25 0.02 138 / 12%);
   }
 }
 
