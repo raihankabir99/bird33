@@ -16,6 +16,7 @@ import { StoreProvider, useStore } from "@/context/store-context";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CartDrawer } from "@/components/CartDrawer";
+import { WhatsAppShortcut } from "@/components/WhatsAppShortcut";
 import { Toaster } from "@/components/ui/sonner";
 import { COPY, STORE_INFO } from "@/data/store-copy";
 
@@ -167,7 +168,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -197,6 +198,7 @@ function AppLayout() {
       </main>
       <SiteFooter />
       <CartDrawer />
+      <WhatsAppShortcut />
     </div>
   );
 }

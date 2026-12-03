@@ -7,11 +7,12 @@ import { useStore } from "@/context/store-context";
 export function SiteFooter() {
   const { locale, toggleLocale } = useStore();
   const t = COPY[locale];
+  const isAr = locale === "ar";
 
   return (
     <footer className="border-t border-border bg-surface">
       <div className="container-store py-14 lg:py-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
             <Link
               to="/"
@@ -34,7 +35,17 @@ export function SiteFooter() {
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-foreground">{t.footer.shopCol}</h3>
             <ul className="space-y-2.5 text-sm text-muted-foreground">
-              {CATEGORIES.map((cat) => (
+              <li>
+                <Link to="/birds" className="transition-colors hover:text-foreground">
+                  {t.nav.birds}
+                </Link>
+              </li>
+              <li>
+                <Link to="/bird-compare" className="transition-colors hover:text-foreground">
+                  {isAr ? "مقارنة الطيور" : "Bird Compare"}
+                </Link>
+              </li>
+              {CATEGORIES.filter((c) => c.id !== "birds").map((cat) => (
                 <li key={cat.id}>
                   <Link
                     to="/shop"
@@ -49,26 +60,38 @@ export function SiteFooter() {
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-foreground">{t.footer.storeCol}</h3>
+            <h3 className="text-sm font-semibold text-foreground">
+              {isAr ? "العناية والمعرفة" : "Avian Care"}
+            </h3>
             <ul className="space-y-2.5 text-sm text-muted-foreground">
               <li>
-                <Link to="/shop" search={{}} className="transition-colors hover:text-foreground">
-                  {t.nav.shop}
+                <Link to="/species-guide" className="transition-colors hover:text-foreground">
+                  {isAr ? "دليل الأنواع" : "Species Guide"}
                 </Link>
               </li>
               <li>
-                <Link to="/wishlist" className="transition-colors hover:text-foreground">
-                  {t.nav.wishlist}
+                <Link to="/feeding-guide" className="transition-colors hover:text-foreground">
+                  {isAr ? "دليل التغذية" : "Feeding Guide"}
                 </Link>
               </li>
               <li>
-                <Link to="/cart" className="transition-colors hover:text-foreground">
-                  {t.nav.cart}
+                <Link to="/cage-guide" className="transition-colors hover:text-foreground">
+                  {isAr ? "مقاسات الأقفاص" : "Cage Size Guide"}
                 </Link>
               </li>
               <li>
-                <Link to="/account" className="transition-colors hover:text-foreground">
-                  {t.nav.account}
+                <Link to="/bird-health" className="transition-colors hover:text-foreground">
+                  {isAr ? "صحة الطيور" : "Bird Health"}
+                </Link>
+              </li>
+              <li>
+                <Link to="/journal" className="transition-colors hover:text-foreground">
+                  {isAr ? "مجلة العناية" : "Care Journal"}
+                </Link>
+              </li>
+              <li>
+                <Link to="/veterinary-clinics" className="transition-colors hover:text-foreground">
+                  {isAr ? "العيادات البيطرية" : "Veterinary Clinics"}
                 </Link>
               </li>
             </ul>
@@ -102,6 +125,20 @@ export function SiteFooter() {
                   <span>{STORE_INFO.email}</span>
                 </a>
               </p>
+              <div className="flex flex-wrap gap-3 pt-1 text-xs">
+                <Link to="/about" className="hover:text-foreground hover:underline">
+                  {isAr ? "عن المتجر" : "About"}
+                </Link>
+                <Link to="/contact" className="hover:text-foreground hover:underline">
+                  {isAr ? "تواصل" : "Contact"}
+                </Link>
+                <Link to="/account" className="hover:text-foreground hover:underline">
+                  {t.nav.account}
+                </Link>
+                <Link to="/admin" className="hover:text-foreground hover:underline">
+                  {isAr ? "لوحة الإدارة" : "Admin UI"}
+                </Link>
+              </div>
             </div>
           </div>
         </div>

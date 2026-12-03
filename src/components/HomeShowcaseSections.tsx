@@ -11,7 +11,6 @@ import {
   Star,
   Truck,
 } from "lucide-react";
-import { toast } from "sonner";
 import { STORE_MEDIA } from "@/data/catalog";
 import { COPY, DEMO_REVIEWS, STORE_BENEFITS, STORE_INFO } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -25,23 +24,35 @@ const BENEFIT_ICONS = [Truck, ShieldCheck, MessageCircle, RotateCcw];
 export function HomeShowcaseSections() {
   const { locale } = useStore();
   const t = COPY[locale];
+  const isAr = locale === "ar";
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [contactMessage, setContactMessage] = useState("");
+  const [contactPreviewSent, setContactPreviewSent] = useState(false);
+
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterPreview, setNewsletterPreview] = useState(false);
 
   const handleInquiry = (e: FormEvent) => {
     e.preventDefault();
     if (!contactName.trim() || !contactMessage.trim()) return;
-    toast.success(t.contact.sentToast);
+    setContactPreviewSent(true);
     setContactName("");
     setContactPhone("");
     setContactMessage("");
   };
 
+  const handleNewsletter = (e: FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    setNewsletterPreview(true);
+    setNewsletterEmail("");
+  };
+
   return (
     <>
       {/* Store Standards & Benefits */}
-      <section className="border-t border-border py-14 lg:py-20">
+      <section className="border-t border-border bg-surface py-14 lg:py-20">
         <div className="container-store">
           <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {t.sections.benefitsTitle}
@@ -68,7 +79,7 @@ export function HomeShowcaseSections() {
       </section>
 
       {/* About Bird Lovers */}
-      <section id="about" className="border-t border-border bg-surface py-16 lg:py-22">
+      <section id="about" className="border-t border-border py-16 lg:py-22">
         <div className="container-store grid items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="overflow-hidden rounded-2xl border border-border bg-surface-strong lg:col-span-6">
             <StoreImage
@@ -87,12 +98,15 @@ export function HomeShowcaseSections() {
             <p className="text-base leading-relaxed text-muted-foreground">
               {t.sections.aboutBody2}
             </p>
-            <div className="pt-2">
+            <div className="flex flex-wrap gap-3 pt-2">
               <Button
                 asChild
                 size="lg"
                 className="h-12 bg-primary px-7 text-primary-foreground hover:bg-primary-hover"
               >
+                <Link to="/about">{isAr ? "اقرأ قصة المتجر" : "About Sanctuary"}</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="h-12 px-7">
                 <Link to="/shop" search={{}}>
                   {t.sections.aboutCta}
                 </Link>
@@ -102,8 +116,8 @@ export function HomeShowcaseSections() {
         </div>
       </section>
 
-      {/* Customer Reviews (Sample Demo Feedback) */}
-      <section className="border-t border-border py-16 lg:py-20">
+      {/* Customer Reviews (Sample Preview Feedback) */}
+      <section className="border-t border-border bg-surface py-16 lg:py-20">
         <div className="container-store">
           <div className="max-w-xl space-y-1.5">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -118,13 +132,18 @@ export function HomeShowcaseSections() {
                 className="flex flex-col justify-between gap-5 rounded-xl border border-border bg-card p-6"
               >
                 <div className="space-y-3">
-                  <div
-                    className="flex items-center gap-0.5 text-accent-gold"
-                    aria-label={`${review.rating} / 5`}
-                  >
-                    {Array.from({ length: review.rating }).map((_, idx) => (
-                      <Star key={idx} className="h-4 w-4 fill-current" aria-hidden="true" />
-                    ))}
+                  <div className="flex items-center justify-between gap-2">
+                    <div
+                      className="flex items-center gap-0.5 text-accent-gold"
+                      aria-label={`${review.rating} / 5`}
+                    >
+                      {Array.from({ length: review.rating }).map((_, idx) => (
+                        <Star key={idx} className="h-4 w-4 fill-current" aria-hidden="true" />
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-muted-foreground">
+                      {isAr ? "نموذج معاينة" : "Preview"}
+                    </span>
                   </div>
                   <p className="text-sm leading-relaxed text-foreground">
                     “{review.quote[locale]}”
@@ -138,6 +157,55 @@ export function HomeShowcaseSections() {
                 </div>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Newsletter Preview */}
+      <section className="border-t border-border py-14 lg:py-16">
+        <div className="container-store">
+          <div className="flex flex-col justify-between gap-6 rounded-2xl border border-border bg-card p-6 sm:p-10 lg:flex-row lg:items-center">
+            <div className="max-w-xl space-y-1.5">
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+                {isAr
+                  ? "نشرات العناية وتحديثات المتجر (معاينة واجهة)"
+                  : "Avian Care Updates & Store News (Preview)"}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {isAr
+                  ? "نموذج واجهة أمامية فقط — لن يتم حفظ البريد الإلكتروني حتى ربط خدمة النشرة في المرحلة القادمة."
+                  : "Frontend preview only — email subscriptions are not connected until backend integration exists."}
+              </p>
+            </div>
+            <form onSubmit={handleNewsletter} className="w-full max-w-md space-y-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <label htmlFor="newsletter-email" className="sr-only">
+                  {isAr ? "البريد الإلكتروني" : "Email address"}
+                </label>
+                <Input
+                  id="newsletter-email"
+                  type="email"
+                  required
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder={isAr ? "name@example.com" : "you@example.com"}
+                  className="h-11 bg-surface"
+                />
+                <Button
+                  type="submit"
+                  className="h-11 shrink-0 bg-primary px-6 text-primary-foreground hover:bg-primary-hover"
+                >
+                  {isAr ? "معاينة الاشتراك" : "Preview Subscribe"}
+                </Button>
+              </div>
+              {newsletterPreview && (
+                <p className="text-xs text-primary">
+                  {isAr
+                    ? "وضع المعاينة: لم يتم إرسال البريد الإلكتروني لعدم وجود خادم متصل حالياً."
+                    : "Preview notice: Subscription was not transmitted; backend integration is pending."}
+                </p>
+              )}
+            </form>
           </div>
         </div>
       </section>
@@ -203,7 +271,12 @@ export function HomeShowcaseSections() {
             onSubmit={handleInquiry}
             className="space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:col-span-7"
           >
-            <h3 className="text-base font-semibold text-foreground">{t.contact.formTitle}</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-semibold text-foreground">{t.contact.formTitle}</h3>
+              <span className="text-xs text-muted-foreground">
+                {isAr ? "معاينة واجهة أمامية" : "Frontend preview only"}
+              </span>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label htmlFor="contact-name" className="text-xs font-medium text-foreground">
@@ -250,8 +323,15 @@ export function HomeShowcaseSections() {
               type="submit"
               className="h-11 bg-primary px-6 text-primary-foreground hover:bg-primary-hover"
             >
-              {t.contact.sendBtn}
+              {isAr ? "معاينة الاستفسار" : "Preview Inquiry"}
             </Button>
+            {contactPreviewSent && (
+              <p className="text-xs text-primary">
+                {isAr
+                  ? "معاينة فقط: لم يتم إرسال الرسالة لخادم فعلي. للتواصل المباشر استخدم صفحة اتصل بنا أو الهاتف الموضح."
+                  : "Preview only: message was not transmitted to a server. Use the verified phone/email listed for contact."}
+              </p>
+            )}
           </form>
         </div>
       </section>

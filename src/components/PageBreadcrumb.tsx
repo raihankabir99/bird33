@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export interface BreadcrumbItem {
   label: string;
-  to?: "/" | "/shop" | "/wishlist" | "/cart" | "/account";
+  to?: string;
   search?: Record<string, unknown>;
 }
 
@@ -27,10 +27,10 @@ export function PageBreadcrumb({ items, className }: PageBreadcrumbProps) {
                   <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
                 </li>
               )}
-              <li className={cn(isLast && "max-w-[16rem] truncate font-medium text-foreground")}>
+              <li className={cn(isLast && "max-w-[18rem] truncate font-medium text-foreground")}>
                 {item.to && !isLast ? (
                   <Link
-                    to={item.to}
+                    to={item.to as never}
                     search={item.search as never}
                     className="transition-colors hover:text-foreground"
                   >

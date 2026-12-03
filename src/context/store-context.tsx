@@ -9,6 +9,9 @@ const STORAGE_KEYS = {
   cart: "birdlovers_cart_v1",
   wishlist: "birdlovers_wishlist_v1",
   orders: "birdlovers_demo_orders_v1",
+  compare: "birdlovers_compare_v1",
+  savedGuides: "birdlovers_saved_guides_v1",
+  recentlyViewed: "birdlovers_recent_v1",
 };
 
 interface StoreContextValue {
@@ -30,6 +33,15 @@ interface StoreContextValue {
   wishlist: string[];
   isWishlisted: (productId: string) => boolean;
   toggleWishlist: (productId: string) => void;
+  compareIds: string[];
+  isCompared: (productId: string) => boolean;
+  toggleCompare: (productId: string) => void;
+  clearCompare: () => void;
+  savedGuideSlugs: string[];
+  isGuideSaved: (slug: string) => boolean;
+  toggleSavedGuide: (slug: string) => void;
+  recentlyViewedIds: string[];
+  recordRecentlyViewed: (productId: string) => void;
   demoOrders: DemoOrder[];
   placeDemoOrder: () => DemoOrder | null;
   formatPrice: (sar: number) => string;
@@ -47,9 +59,12 @@ function safeParseJson<T>(raw: string | null, fallback: T): T {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const [locale, setLocaleState] = useState<Locale>("ar");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [savedGuideSlugs, setSavedGuideSlugs] = useState<string[]>([]);
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
   const [demoOrders, setDemoOrders] = useState<DemoOrder[]>(INITIAL_DEMO_ORDERS);
   const [cartOpen, setCartOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -61,6 +76,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     setCart(safeParseJson<CartLine[]>(window.localStorage.getItem(STORAGE_KEYS.cart), []));
     setWishlist(safeParseJson<string[]>(window.localStorage.getItem(STORAGE_KEYS.wishlist), []));
+    setCompareIds(safeParseJson<string[]>(window.localStorage.getItem(STORAGE_KEYS.compare), []));
+    setSavedGuideSlugs(
+      safeParseJson<string[]>(window.localStorage.getItem(STORAGE_KEYS.savedGuides), []),
+    );
+    setRecentlyViewedIds(
+      safeParseJson<string[]>(window.localStorage.getItem(STORAGE_KEYS.recentlyViewed), []),
+    );
     const savedOrders = window.localStorage.getItem(STORAGE_KEYS.orders);
     if (savedOrders !== null) {
       setDemoOrders(safeParseJson<DemoOrder[]>(savedOrders, INITIAL_DEMO_ORDERS));
@@ -83,6 +105,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (hydrated) window.localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
   }, [wishlist, hydrated]);
+
+  useEffect(() => {
+    if (hydrated) window.localStorage.setItem(STORAGE_KEYS.compare, JSON.stringify(compareIds));
+  }, [compareIds, hydrated]);
+
+  useEffect(() => {
+    if (hydrated) {
+      window.localStorage.setItem(STORAGE_KEYS.savedGuides, JSON.stringify(savedGuideSlugs));
+    }
+  }, [savedGuideSlugs, hydrated]);
+
+  useEffect(() => {
+    if (hydrated) {
+      window.localStorage.setItem(STORAGE_KEYS.recentlyViewed, JSON.stringify(recentlyViewedIds));
+    }
+  }, [recentlyViewedIds, hydrated]);
 
   useEffect(() => {
     if (hydrated) window.localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(demoOrders));
@@ -129,6 +167,45 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
   };
 
+  const isCompared = (productId: string) => compareIds.includes(productId);
+
+  const toggleCompare = (productId: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(productId)) {
+        return prev.filter((id) => id !== productId);
+      }
+      if (prev.length >= 4) {
+        toast.info(
+          locale === "ar"
+            ? "يمكن مقارنة ٤ طيور كحد أقصى في نفس الوقت."
+            : "You can compare up to 4 birds at once.",
+        );
+        return prev;
+      }
+      return [...prev, productId];
+    });
+  };
+
+  const clearCompare = () => setCompareIds([]);
+
+  const isGuideSaved = (slug: string) => savedGuideSlugs.includes(slug);
+
+  const toggleSavedGuide = (slug: string) => {
+    setSavedGuideSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug],
+    );
+  };
+
+  const recordRecentlyViewed = (productId: string) => {
+    setRecentlyViewedIds((prev) => {
+      const next = [productId, ...prev.filter((id) => id !== productId)].slice(0, 6);
+      if (next.length === prev.length && next.every((id, idx) => id === prev[idx])) {
+        return prev;
+      }
+      return next;
+    });
+  };
+
   const placeDemoOrder = (): DemoOrder | null => {
     if (cart.length === 0) return null;
     const now = new Date();
@@ -165,6 +242,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     wishlist,
     isWishlisted,
     toggleWishlist,
+    compareIds,
+    isCompared,
+    toggleCompare,
+    clearCompare,
+    savedGuideSlugs,
+    isGuideSaved,
+    toggleSavedGuide,
+    recentlyViewedIds,
+    recordRecentlyViewed,
     demoOrders,
     placeDemoOrder,
     formatPrice: (sar: number) => formatSar(sar, locale),

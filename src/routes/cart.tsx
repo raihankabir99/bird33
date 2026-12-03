@@ -1,23 +1,30 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { CheckCircle2, CreditCard, Info, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { getProductById } from "@/data/catalog";
-import { COPY, type DemoOrder } from "@/data/store-copy";
+import { COPY, STORE_INFO, type DemoOrder } from "@/data/store-copy";
 import { FREE_SHIPPING_THRESHOLD_SAR } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { StoreImage } from "@/components/StoreImage";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Shopping Cart — Bird Lovers (هواة الببغاء)" },
+      { title: "Shopping Cart & Checkout Preview — Bird Lovers (هواة الببغاء)" },
       {
         name: "description",
-        content: "Review items, adjust quantities, and estimate SAR totals with Al Hofuf delivery.",
+        content:
+          "Review cart items, adjust quantities, estimate SAR totals, and test the frontend checkout preview for Al Hofuf delivery.",
       },
-      { property: "og:title", content: "Shopping Cart — Bird Lovers (هواة الببغاء)" },
+      {
+        property: "og:title",
+        content: "Shopping Cart & Checkout Preview — Bird Lovers (هواة الببغاء)",
+      },
       {
         property: "og:description",
         content:
@@ -43,15 +50,49 @@ function CartPage() {
     placeDemoOrder,
     formatPrice,
   } = useStore();
+  const isAr = locale === "ar";
   const t = COPY[locale];
+
   const [lastOrder, setLastOrder] = useState<DemoOrder | null>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [customerName, setCustomerName] = useState(t.account.customerName);
+  const [phone, setPhone] = useState("+966 50 000 0000");
+  const [address, setAddress] = useState(STORE_INFO.address[locale]);
+  const [deliveryMethod, setDeliveryMethod] = useState<"delivery" | "pickup">("delivery");
+  const [paymentMethod, setPaymentMethod] = useState<"mada" | "applepay" | "cod">("mada");
+  const [termsAccepted, setTermsAccepted] = useState(true);
+  const [formError, setFormError] = useState("");
+
   const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD_SAR - cartSubtotal);
   const progressPct = Math.min(100, Math.round((cartSubtotal / FREE_SHIPPING_THRESHOLD_SAR) * 100));
 
-  const handlePlaceDemoOrder = () => {
+  const handleCheckoutSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setFormError("");
+    if (
+      !customerName.trim() ||
+      !phone.trim() ||
+      (deliveryMethod === "delivery" && !address.trim())
+    ) {
+      setFormError(
+        isAr
+          ? "يرجى إكمال الاسم ورقم الجوال وعنوان التوصيل."
+          : "Please complete name, phone number, and delivery address.",
+      );
+      return;
+    }
+    if (!termsAccepted) {
+      setFormError(
+        isAr
+          ? "يرجى تأكيد فهم أن هذه معاينة تجريبية بدون دفع حقيقي."
+          : "Please confirm you understand this is a demo checkout preview.",
+      );
+      return;
+    }
     const order = placeDemoOrder();
     if (order) {
       setLastOrder(order);
+      setCheckoutOpen(false);
     }
   };
 
@@ -119,7 +160,7 @@ function CartPage() {
         </div>
       ) : (
         <div className="mt-8 grid items-start gap-10 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-8">
+          <div className="space-y-6 lg:col-span-8">
             <div className="space-y-2 rounded-xl border border-border bg-surface px-5 py-3.5">
               <p className="flex items-center gap-2 text-sm font-medium text-foreground">
                 {remainingForFree === 0 && (
@@ -215,6 +256,168 @@ function CartPage() {
                 );
               })}
             </ul>
+
+            {/* Checkout Preview Form */}
+            {checkoutOpen && (
+              <form
+                onSubmit={handleCheckoutSubmit}
+                className="space-y-6 rounded-2xl border border-border bg-surface p-6"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+                  <div>
+                    <h2 className="font-display text-xl font-semibold text-foreground">
+                      {isAr ? "نموذج إتمام الطلب (معاينة واجهة)" : "Checkout Preview Form"}
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      {isAr
+                        ? "لن يتم تحصيل أي مبلغ فعلي — الحفظ محلي في المتصفح فقط."
+                        : "Frontend preview — no real payment gateway is charged."}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label htmlFor="chk-name" className="text-xs font-medium text-foreground">
+                      {isAr ? "الاسم الكامل" : "Full Name"}
+                    </label>
+                    <Input
+                      id="chk-name"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      className="h-11 bg-background"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="chk-phone" className="text-xs font-medium text-foreground">
+                      {isAr ? "رقم الجوال" : "Mobile Number"}
+                    </label>
+                    <Input
+                      id="chk-phone"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="h-11 bg-background"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="text-xs font-medium text-foreground">
+                    {isAr ? "طريقة الاستلام" : "Delivery Method"}
+                  </span>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => setDeliveryMethod("delivery")}
+                      className={cn(
+                        "cursor-pointer rounded-xl border p-3.5 text-start text-xs transition-colors sm:text-sm",
+                        deliveryMethod === "delivery"
+                          ? "border-primary bg-card font-semibold text-primary"
+                          : "border-border bg-background text-foreground",
+                      )}
+                    >
+                      {isAr ? "توصيل مكيّف داخل الهفوف والأحساء" : "Climate-Safe Al-Ahsa Delivery"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeliveryMethod("pickup")}
+                      className={cn(
+                        "cursor-pointer rounded-xl border p-3.5 text-start text-xs transition-colors sm:text-sm",
+                        deliveryMethod === "pickup"
+                          ? "border-primary bg-card font-semibold text-primary"
+                          : "border-border bg-background text-foreground",
+                      )}
+                    >
+                      {isAr ? "استلام من معرض طريق الملك عبدالله" : "Al Hofuf Showroom Pickup"}
+                    </button>
+                  </div>
+                </div>
+
+                {deliveryMethod === "delivery" && (
+                  <div className="space-y-1.5">
+                    <label htmlFor="chk-address" className="text-xs font-medium text-foreground">
+                      {isAr ? "عنوان التوصيل" : "Delivery Address"}
+                    </label>
+                    <Input
+                      id="chk-address"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      className="h-11 bg-background"
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-foreground">
+                      {isAr
+                        ? "خيارات الدفع (قادمة في مرحلة الربط)"
+                        : "Payment Methods (Coming in Future Phase)"}
+                    </span>
+                    <CreditCard className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                  </div>
+                  <div className="grid gap-2.5 sm:grid-cols-3">
+                    {[
+                      {
+                        id: "mada" as const,
+                        label: isAr ? "بطاقة مدى (معاينة)" : "Mada Card (Preview)",
+                      },
+                      { id: "applepay" as const, label: "Apple Pay (Preview)" },
+                      {
+                        id: "cod" as const,
+                        label: isAr ? "الدفع عند الاستلام (معاينة)" : "Cash on Delivery (Preview)",
+                      },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setPaymentMethod(opt.id)}
+                        className={cn(
+                          "cursor-pointer rounded-xl border px-3 py-2.5 text-xs transition-colors",
+                          paymentMethod === opt.id
+                            ? "border-primary bg-card font-semibold text-primary"
+                            : "border-border bg-background text-muted-foreground",
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label className="flex cursor-pointer items-center gap-2.5 text-xs text-muted-foreground">
+                  <Checkbox
+                    checked={termsAccepted}
+                    onCheckedChange={(checked) => setTermsAccepted(checked === true)}
+                  />
+                  <span>
+                    {isAr
+                      ? "أؤكد أن هذا طلب تجريبي محفوظ بالمتصفح فقط ولن يتم خصم أي مبلغ حقيقي."
+                      : "I understand this is a browser-local demo order and no real payment will occur."}
+                  </span>
+                </label>
+
+                {formError && <p className="text-xs font-medium text-destructive">{formError}</p>}
+
+                <div className="flex flex-wrap gap-3">
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="h-11 bg-primary px-6 text-primary-foreground hover:bg-primary-hover"
+                  >
+                    {t.cart.checkoutBtn}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setCheckoutOpen(false)}
+                    className="h-11 bg-card"
+                  >
+                    {isAr ? "إغلاق النموذج" : "Hide Form"}
+                  </Button>
+                </div>
+              </form>
+            )}
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:col-span-4">
@@ -236,14 +439,27 @@ function CartPage() {
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">{t.cart.vatNote}</p>
-              <Button
-                type="button"
-                size="lg"
-                className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover"
-                onClick={handlePlaceDemoOrder}
-              >
-                {t.cart.checkoutBtn}
-              </Button>
+
+              {!checkoutOpen ? (
+                <Button
+                  type="button"
+                  size="lg"
+                  className="h-12 w-full bg-primary text-primary-foreground hover:bg-primary-hover"
+                  onClick={() => setCheckoutOpen(true)}
+                >
+                  {isAr ? "متابعة لإتمام الطلب التجريبي" : "Proceed to Demo Checkout"}
+                </Button>
+              ) : (
+                <div className="flex items-start gap-2 rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    {isAr
+                      ? "أكمل نموذج إتمام الطلب التجريبي في القسم المقابل."
+                      : "Complete the checkout preview form on the side."}
+                  </span>
+                </div>
+              )}
+
               <p className="text-center text-xs text-muted-foreground">{t.cart.demoCheckoutNote}</p>
             </div>
           </aside>

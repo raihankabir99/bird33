@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ProductCard } from "@/components/ProductCard";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
+import { CustomerEngagementSection } from "@/components/CustomerEngagementSection";
 import { StoreImage } from "@/components/StoreImage";
 import { cn } from "@/lib/utils";
 
@@ -70,7 +71,8 @@ export const Route = createFileRoute("/product/$slug")({
 
 function ProductDetailPage() {
   const { product } = Route.useLoaderData();
-  const { locale, addToCart, isWishlisted, toggleWishlist, formatPrice } = useStore();
+  const { locale, addToCart, isWishlisted, toggleWishlist, recordRecentlyViewed, formatPrice } =
+    useStore();
   const t = COPY[locale];
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -80,6 +82,9 @@ function ProductDetailPage() {
     setSelectedImageIdx(0);
     setQuantity(1);
     setZoomOpen(false);
+    if (product?.id) {
+      recordRecentlyViewed(product.id);
+    }
   }, [product?.id]);
 
   if (!product) {
@@ -315,8 +320,16 @@ function ProductDetailPage() {
         </div>
       </div>
 
+      {/* Customer Engagement Preview: Reviews, Q&A & Keeper Photos */}
+      <CustomerEngagementSection
+        itemTitle={product.name[locale]}
+        rating={product.rating}
+        reviewCount={product.reviewCount}
+        sampleImages={product.images}
+      />
+
       {/* Complementary Essentials */}
-      <section className="mt-20 border-t border-border pt-14">
+      <section className="mt-16 border-t border-border pt-14">
         <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
           {t.product.relatedTitle}
         </h2>
