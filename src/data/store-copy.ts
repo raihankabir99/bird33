@@ -124,11 +124,16 @@ export const COPY: Record<
       cages: string;
       food: string;
       accessories: string;
+      care: string;
       wishlist: string;
       account: string;
       cart: string;
       searchPlaceholder: string;
       languageSwitch: string;
+      skipToContent: string;
+      openMenu: string;
+      searchToggle: string;
+      closeSearch: string;
     };
     hero: {
       eyebrow: string;
@@ -137,10 +142,14 @@ export const COPY: Record<
       primaryCta: string;
       secondaryCta: string;
       locationNote: string;
+      trustItems: [string, string, string];
     };
     sections: {
       categoriesTitle: string;
+      categoriesSub: string;
       categoriesLink: string;
+      collectionTitle: string;
+      collectionSub: string;
       bestSellersTitle: string;
       bestSellersSub: string;
       popularBirdsTitle: string;
@@ -172,6 +181,12 @@ export const COPY: Record<
       demoNotice: string;
       backToShop: string;
       notFound: string;
+      reviewsLabel: string;
+      zoomImage: string;
+      closeZoom: string;
+      imageThumb: string;
+      decreaseQty: string;
+      increaseQty: string;
     };
     shop: {
       title: string;
@@ -186,7 +201,9 @@ export const COPY: Record<
       inStockOnly: string;
       maxPrice: string;
       anyPrice: string;
+      underAmount: string;
       resultsCount: string;
+      activeFilters: string;
       clearFilters: string;
       emptyTitle: string;
       emptySub: string;
@@ -200,6 +217,7 @@ export const COPY: Record<
       shipping: string;
       freeShipping: string;
       freeShippingHint: string;
+      freeShippingUnlocked: string;
       total: string;
       vatNote: string;
       viewFullCart: string;
@@ -207,10 +225,16 @@ export const COPY: Record<
       checkoutSuccess: string;
       demoCheckoutNote: string;
       remove: string;
+      decreaseQty: string;
+      increaseQty: string;
+      orderConfirmedTitle: string;
+      orderConfirmedBody: string;
+      viewOrders: string;
     };
     wishlist: {
       title: string;
       subtitle: string;
+      itemCount: string;
       emptyTitle: string;
       emptySub: string;
       moveToCart: string;
@@ -224,12 +248,17 @@ export const COPY: Record<
       demoNote: string;
       customerName: string;
       itemsLabel: string;
+      noOrders: string;
     };
     contact: {
       addressLabel: string;
       hoursLabel: string;
       phoneLabel: string;
+      emailLabel: string;
       formTitle: string;
+      nameLabel: string;
+      phoneInputLabel: string;
+      messageLabel: string;
       namePlaceholder: string;
       phonePlaceholder: string;
       messagePlaceholder: string;
@@ -258,43 +287,56 @@ export const COPY: Record<
       cages: "Cages",
       food: "Nutrition",
       accessories: "Accessories",
+      care: "Care",
       wishlist: "Wishlist",
       account: "Account",
       cart: "Cart",
       searchPlaceholder: "Search parrots, cages, organic pellets...",
       languageSwitch: "العربية",
+      skipToContent: "Skip to main content",
+      openMenu: "Open navigation menu",
+      searchToggle: "Search catalog",
+      closeSearch: "Clear search",
     },
     hero: {
-      eyebrow: "Al Hofuf, Saudi Arabia",
+      eyebrow: "Al Hofuf, Al-Ahsa",
       title: "Thoughtful care for extraordinary birds.",
       subtitle:
-        "Hand-raised parrots, architectural cages, organic nutrition, and calm everyday essentials curated in Al-Ahsa.",
+        "Hand-raised parrots, architectural cages, organic nutrition, and calm everyday essentials curated for Saudi homes.",
       primaryCta: "Shop Collection",
       secondaryCta: "Explore Birds",
-      locationNote: "Visit our Al Hofuf boutique or order with same-day local delivery.",
+      locationNote: "Visit our King Abdullah Road boutique or order with same-day local delivery.",
+      trustItems: [
+        "Same-day Al Hofuf delivery",
+        "Free local delivery over SAR 300",
+        "Arabic & English care guidance",
+      ],
     },
     sections: {
       categoriesTitle: "Shop by Category",
-      categoriesLink: "All products",
+      categoriesSub: "Five focused essentials from hand-fed birds to non-toxic living spaces.",
+      categoriesLink: "View all products",
+      collectionTitle: "Curated Collection",
+      collectionSub: "Browse best sellers, socialized companion birds, and everyday accessories.",
       bestSellersTitle: "Best Sellers",
       bestSellersSub: "Trusted essentials chosen daily by bird owners across Al-Ahsa.",
-      popularBirdsTitle: "Popular Birds",
+      popularBirdsTitle: "Companion Birds",
       popularBirdsSub: "Demo availability — socialized companions prepared with care guidance.",
-      accessoriesTitle: "Featured Accessories",
+      accessoriesTitle: "Accessories & Care",
       accessoriesSub: "Natural olive wood, stoneware bowls, and travel essentials.",
-      viewAll: "View all",
-      benefitsTitle: "Why Bird Lovers",
-      aboutTitle: "About Bird Lovers",
+      viewAll: "Explore full catalog",
+      benefitsTitle: "The Bird Lovers Standard",
+      aboutTitle: "Crafted for Calm Avian Living",
       aboutBody1:
         "Founded in Al Hofuf, Bird Lovers (هواة الببغاء) brings calm, modern standards to avian retail in Al-Ahsa. We pair healthy, well-socialized birds with thoughtfully designed habitats and clean nutrition.",
       aboutBody2:
         "Whether welcoming your first cockatiel or upgrading an African Grey's living space, our specialists offer clear guidance in both Arabic and English before and after every purchase.",
       aboutCta: "Browse the catalog",
-      reviewsTitle: "Customer Reviews",
+      reviewsTitle: "From Our Al-Ahsa Keepers",
       reviewsSub: "Sample demo feedback from bird keepers in Al Hofuf and Al Mubarraz.",
-      contactTitle: "Visit & Contact",
+      contactTitle: "Visit Our Al Hofuf Store",
       contactSub:
-        "Stop by our Al Hofuf showroom or send a quick question about birds and supplies.",
+        "Stop by our showroom on King Abdullah Road or send a quick inquiry about availability and sizing.",
     },
     product: {
       addToCart: "Add to Cart",
@@ -305,11 +347,17 @@ export const COPY: Record<
       saveWishlist: "Save to Wishlist",
       savedWishlist: "Saved in Wishlist",
       specsTitle: "Details & Care Specifications",
-      relatedTitle: "You May Also Like",
+      relatedTitle: "Complementary Essentials",
       deliveryNote: "Same-day Al Hofuf delivery · Free over SAR 300",
       demoNotice: "Demo catalog item with illustrative studio photography and sample pricing.",
       backToShop: "Back to Shop",
       notFound: "We couldn't find that product.",
+      reviewsLabel: "reviews",
+      zoomImage: "Enlarge product image",
+      closeZoom: "Close image preview",
+      imageThumb: "View image {index}",
+      decreaseQty: "Decrease quantity",
+      increaseQty: "Increase quantity",
     },
     shop: {
       title: "Shop Bird Lovers",
@@ -324,10 +372,12 @@ export const COPY: Record<
       inStockOnly: "In stock only",
       maxPrice: "Max price",
       anyPrice: "Any price",
+      underAmount: "Up to {amount}",
       resultsCount: "items",
-      clearFilters: "Clear filters",
+      activeFilters: "Active filters",
+      clearFilters: "Clear all",
       emptyTitle: "No matching items",
-      emptySub: "Try adjusting your search or clearing the active filters.",
+      emptySub: "Try adjusting your search query or clearing active filters.",
     },
     cart: {
       title: "Your Cart",
@@ -338,17 +388,25 @@ export const COPY: Record<
       shipping: "Al Hofuf Delivery",
       freeShipping: "Free",
       freeShippingHint: "Add {amount} more for free Al Hofuf delivery",
+      freeShippingUnlocked: "Free Al Hofuf local delivery unlocked",
       total: "Total",
       vatNote: "Prices include 15% VAT (demo pricing)",
       viewFullCart: "Open Cart Page",
       checkoutBtn: "Place Demo Order",
       checkoutSuccess: "Demo order recorded in your local account history.",
       demoCheckoutNote: "Demo checkout — no real payment is processed.",
-      remove: "Remove",
+      remove: "Remove item",
+      decreaseQty: "Decrease quantity",
+      increaseQty: "Increase quantity",
+      orderConfirmedTitle: "Demo Order Recorded",
+      orderConfirmedBody:
+        "Your demonstration order has been saved to local browser history. No payment was charged.",
+      viewOrders: "View Demo Orders",
     },
     wishlist: {
       title: "Saved Wishlist",
       subtitle: "Keep track of birds and essentials you are considering.",
+      itemCount: "saved items",
       emptyTitle: "No saved items yet",
       emptySub: "Tap the heart icon on any product to save it here.",
       moveToCart: "Add to Cart",
@@ -362,12 +420,17 @@ export const COPY: Record<
       demoNote: "Demo account view stored in your browser only — no login or payment is processed.",
       customerName: "Abdullah Al-Ghamdi (Demo)",
       itemsLabel: "items",
+      noOrders: "No demo orders yet. Add items to your cart to try the demo order flow.",
     },
     contact: {
       addressLabel: "Showroom Address",
       hoursLabel: "Opening Hours",
       phoneLabel: "Phone & WhatsApp",
-      formTitle: "Send a Message (Demo)",
+      emailLabel: "Store Email",
+      formTitle: "Send an Inquiry (Demo)",
+      nameLabel: "Full name",
+      phoneInputLabel: "Phone number",
+      messageLabel: "Message",
       namePlaceholder: "Your name",
       phonePlaceholder: "Phone number (+966 5...)",
       messagePlaceholder: "Ask about bird availability, cage sizing, or delivery...",
@@ -396,42 +459,56 @@ export const COPY: Record<
       cages: "الأقفاص",
       food: "التغذية",
       accessories: "الإكسسوارات",
+      care: "العناية",
       wishlist: "المفضلة",
       account: "حسابي",
       cart: "السلة",
       searchPlaceholder: "ابحث عن ببغاء، قفص، غذاء عضوي...",
       languageSwitch: "English",
+      skipToContent: "تخطي إلى المحتوى الرئيسي",
+      openMenu: "فتح قائمة التنقل",
+      searchToggle: "البحث في المتجر",
+      closeSearch: "مسح البحث",
     },
     hero: {
-      eyebrow: "الهفوف، المملكة العربية السعودية",
+      eyebrow: "الهفوف، الأحساء",
       title: "عناية راقية لطيور استثنائية.",
       subtitle:
-        "ببغاوات أليفة، أقفاص بتصميم معماري هادئ، وتغذية عضوية متوازنة مختارة بعناية في الأحساء.",
+        "ببغاوات أليفة، أقفاص بتصميم معماري هادئ، وتغذية عضوية متوازنة مختارة بعناية للمنازل العصرية.",
       primaryCta: "تسوّق المجموعة",
       secondaryCta: "تصفح الطيور",
-      locationNote: "زر معرضنا في الهفوف أو اطلب مع التوصيل المكيّف في نفس اليوم.",
+      locationNote: "زر معرضنا على طريق الملك عبدالله أو اطلب مع التوصيل المكيّف في نفس اليوم.",
+      trustItems: [
+        "توصيل في نفس اليوم بالهفوف",
+        "توصيل مجاني فوق 300 ر.س",
+        "إرشاد عربي وإنجليزي للعناية",
+      ],
     },
     sections: {
       categoriesTitle: "تسوّق حسب القسم",
-      categoriesLink: "جميع المنتجات",
+      categoriesSub: "خمس فئات متكاملة من الطيور الأليفة إلى الأقفاص والتغذية النظيفة.",
+      categoriesLink: "عرض كل المنتجات",
+      collectionTitle: "المجموعة المختارة",
+      collectionSub: "تصفح الأكثر مبيعاً، والطيور الأليفة، والإكسسوارات اليومية.",
       bestSellersTitle: "الأكثر مبيعاً",
       bestSellersSub: "مستلزمات يثق بها مربّو الطيور يومياً في الأحساء.",
-      popularBirdsTitle: "الطيور الأكثر طلباً",
+      popularBirdsTitle: "الطيور الأليفة",
       popularBirdsSub: "توفر تجريبي — طيور أليفة مع إرشاد كامل للعناية والتغذية.",
-      accessoriesTitle: "إكسسوارات مختارة",
+      accessoriesTitle: "الإكسسوارات والعناية",
       accessoriesSub: "مجاثم خشب زيتون طبيعي، أوعية خزفية، وحقائب تنقل عملية.",
-      viewAll: "عرض الكل",
-      benefitsTitle: "لماذا هواة الببغاء",
-      aboutTitle: "عن هواة الببغاء",
+      viewAll: "استكشف المتجر بالكامل",
+      benefitsTitle: "معايير هواة الببغاء",
+      aboutTitle: "تصميم هادئ لرفاهية الطيور",
       aboutBody1:
         "تأسس متجر هواة الببغاء في الهفوف ليقدم تجربة عصرية وهادئة لمستلزمات الطيور في الأحساء، حيث نجمع بين الطيور الأليفة السليمة والأقفاص العملية والتغذية النظيفة.",
       aboutBody2:
         "سواء كنت تستقبل أول طائر كروان أو تطور مساحة معيشة لببغاء الكاسكو، يقدم لك فريقنا إرشاداً واضحاً بالعربية والإنجليزية قبل الشراء وبعده.",
       aboutCta: "تصفح المتجر",
-      reviewsTitle: "آراء العملاء",
+      reviewsTitle: "آراء محبي الطيور في الأحساء",
       reviewsSub: "تقييمات تجريبية من محبي الطيور في الهفوف والمبرز.",
-      contactTitle: "الموقع والتواصل",
-      contactSub: "تفضل بزيارة معرضنا في الهفوف أو أرسل استفسارك حول الطيور والمستلزمات.",
+      contactTitle: "زيارة معرض الهفوف والتواصل",
+      contactSub:
+        "تفضل بزيارة معرضنا على طريق الملك عبدالله أو أرسل استفسارك حول التوفر والمقاسات.",
     },
     product: {
       addToCart: "أضف إلى السلة",
@@ -442,11 +519,17 @@ export const COPY: Record<
       saveWishlist: "حفظ في المفضلة",
       savedWishlist: "محفوظ في المفضلة",
       specsTitle: "المواصفات وتفاصيل العناية",
-      relatedTitle: "منتجات قد تعجبك",
+      relatedTitle: "مستلزمات متكاملة قد تعجبك",
       deliveryNote: "توصيل في نفس اليوم بالهفوف · مجاني فوق 300 ر.س",
       demoNotice: "منتج عرض تجريبي بصور استوديو توضيحية وأسعار تجريبية.",
       backToShop: "العودة للمتجر",
       notFound: "لم نتمكن من العثور على هذا المنتج.",
+      reviewsLabel: "تقييم",
+      zoomImage: "تكبير صورة المنتج",
+      closeZoom: "إغلاق معاينة الصورة",
+      imageThumb: "عرض الصورة {index}",
+      decreaseQty: "إنقاص الكمية",
+      increaseQty: "زيادة الكمية",
     },
     shop: {
       title: "متجر هواة الببغاء",
@@ -461,8 +544,10 @@ export const COPY: Record<
       inStockOnly: "المتوفر فقط",
       maxPrice: "الحد الأقصى للسعر",
       anyPrice: "أي سعر",
+      underAmount: "حتى {amount}",
       resultsCount: "منتج",
-      clearFilters: "مسح الفلاتر",
+      activeFilters: "الفلاتر النشطة",
+      clearFilters: "مسح الكل",
       emptyTitle: "لا توجد نتائج مطابقة",
       emptySub: "جرّب تعديل كلمة البحث أو مسح الفلاتر المحددة.",
     },
@@ -475,17 +560,24 @@ export const COPY: Record<
       shipping: "التوصيل في الهفوف",
       freeShipping: "مجاني",
       freeShippingHint: "أضف {amount} للحصول على توصيل مجاني بالهفوف",
+      freeShippingUnlocked: "تم تفعيل التوصيل المجاني داخل الهفوف",
       total: "الإجمالي",
       vatNote: "الأسعار شاملة ضريبة القيمة المضافة 15% (تجريبي)",
       viewFullCart: "عرض صفحة السلة",
       checkoutBtn: "إتمام طلب تجريبي",
       checkoutSuccess: "تم حفظ الطلب التجريبي في سجل حسابك المحلي.",
       demoCheckoutNote: "إتمام طلب تجريبي — لا يتم خصم أي مبلغ حقيقي.",
-      remove: "حذف",
+      remove: "حذف المنتج",
+      decreaseQty: "إنقاص الكمية",
+      increaseQty: "زيادة الكمية",
+      orderConfirmedTitle: "تم تسجيل الطلب التجريبي",
+      orderConfirmedBody: "تم حفظ الطلب في سجل المتصفح المحلي دون أي عملية دفع فعلية.",
+      viewOrders: "عرض سجل الطلبات",
     },
     wishlist: {
       title: "قائمة المفضلة",
       subtitle: "احتفظ بالطيور والمستلزمات التي تفكر باقتنائها.",
+      itemCount: "منتجات محفوظة",
       emptyTitle: "لا توجد منتجات محفوظة بعد",
       emptySub: "اضغط على أيقونة القلب في أي منتج لحفظه هنا.",
       moveToCart: "أضف إلى السلة",
@@ -499,12 +591,17 @@ export const COPY: Record<
       demoNote: "واجهة حساب تجريبية محفوظة في متصفحك فقط — بدون تسجيل دخول أو دفع فعلي.",
       customerName: "عبدالله الغامدي (تجريبي)",
       itemsLabel: "منتجات",
+      noOrders: "لا توجد طلبات تجريبية بعد. أضف منتجات للسلة لتجربة الطلب.",
     },
     contact: {
       addressLabel: "عنوان المعرض",
       hoursLabel: "ساعات العمل",
       phoneLabel: "الهاتف وواتساب",
+      emailLabel: "البريد الإلكتروني",
       formTitle: "أرسل استفساراً (تجريبي)",
+      nameLabel: "الاسم الكامل",
+      phoneInputLabel: "رقم الجوال",
+      messageLabel: "الرسالة",
       namePlaceholder: "الاسم الكامل",
       phonePlaceholder: "رقم الجوال (+966 5...)",
       messagePlaceholder: "اسأل عن توفر الطيور، مقاسات الأقفاص، أو التوصيل...",

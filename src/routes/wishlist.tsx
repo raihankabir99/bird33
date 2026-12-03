@@ -4,6 +4,7 @@ import { getProductById, type Product } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { ProductCard } from "@/components/ProductCard";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/wishlist")({
@@ -35,24 +36,33 @@ function WishlistPage() {
     .filter((item): item is Product => Boolean(item));
 
   return (
-    <div className="container-store py-10 lg:py-14">
-      <div className="space-y-1.5 border-b border-border pb-6">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          {t.wishlist.title}
-        </h1>
-        <p className="text-sm text-muted-foreground">{t.wishlist.subtitle}</p>
+    <div className="container-store py-8 lg:py-14">
+      <PageBreadcrumb items={[{ label: t.nav.home, to: "/" }, { label: t.wishlist.title }]} />
+
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+        <div className="space-y-1.5">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            {t.wishlist.title}
+          </h1>
+          <p className="text-sm text-muted-foreground">{t.wishlist.subtitle}</p>
+        </div>
+        {savedProducts.length > 0 && (
+          <p className="tabular-nums text-sm font-medium text-muted-foreground">
+            {savedProducts.length} {t.wishlist.itemCount}
+          </p>
+        )}
       </div>
 
       {savedProducts.length === 0 ? (
         <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-border bg-surface py-20 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-background text-muted-foreground">
-            <Heart className="h-5 w-5" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-background text-muted-foreground">
+            <Heart className="h-6 w-6" aria-hidden="true" />
           </div>
           <p className="mt-4 text-lg font-semibold text-foreground">{t.wishlist.emptyTitle}</p>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t.wishlist.emptySub}</p>
           <Button
             asChild
-            className="mt-6 bg-primary text-primary-foreground hover:bg-primary-hover"
+            className="mt-6 h-11 bg-primary px-6 text-primary-foreground hover:bg-primary-hover"
           >
             <Link to="/shop" search={{}}>
               {t.cart.continueShopping}
