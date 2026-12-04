@@ -105,7 +105,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   },
   business: {
     phone: "+966 13 580 0194",
-    whatsappNumber: "+966500000000",
+    whatsappNumber: "+966540742748",
     email: "care@petstore-demo.example",
     city: { en: "Al Hofuf, Saudi Arabia (Demo)", ar: "الهفوف، المملكة العربية السعودية (نموذج)" },
     address: {
