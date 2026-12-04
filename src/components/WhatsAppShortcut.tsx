@@ -5,7 +5,7 @@ export function WhatsAppShortcut() {
   const { locale, storeConfig } = useStore();
   const isAr = locale === "ar";
   const displayPhone = storeConfig.business.whatsappNumber || storeConfig.business.phone;
-  const whatsappDigits = displayPhone.replace(/\\D/g, "");
+  const whatsappDigits = displayPhone.replace(/\D/g, "");
 
   if (!storeConfig.business.showContactDetails || whatsappDigits.length < 8) return null;
 
