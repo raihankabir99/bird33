@@ -4,10 +4,8 @@ import { useStore } from "@/context/store-context";
 export function WhatsAppShortcut() {
   const { locale, storeConfig } = useStore();
   const isAr = locale === "ar";
-  const displayPhone = storeConfig.business.whatsappNumber;
+  const displayPhone = storeConfig.business.whatsappNumber || "+966540742748";
   const whatsappDigits = displayPhone.replace(/\D/g, "");
-
-  if (\n    !storeConfig.business.showContactDetails ||\n    whatsappDigits.length < 8 ||\n    whatsappDigits === "966500000000"\n  ) return null;
 
   return (
     <a
