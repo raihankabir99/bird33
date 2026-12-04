@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Clock, ExternalLink, Info, Mail, MapPin, Phone } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { toast } from "sonner";
 import { COPY } from "@/data/store-copy";
@@ -13,21 +14,11 @@ import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
-    meta: [
-      { title: "Contact Store — Nestia" },
-      {
-        name: "description",
-        content:
-          "View configurable store hours, phone, WhatsApp, email, map link, and preview the frontend contact inquiry form.",
-      },
-      { property: "og:title", content: "Contact Store — Nestia" },
-      {
-        property: "og:description",
-        content: "Reach the configured store team or preview contact details.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Contact Store",
+      description:
+        "View store hours, phone, WhatsApp, email, map link, and preview the customer contact inquiry form.",
+    }),
   }),
   component: ContactPage,
 });
@@ -167,8 +158,8 @@ function ContactPage() {
           ) : (
             <div className="rounded-2xl border border-border bg-surface p-6 text-sm text-muted-foreground">
               {isAr
-                ? "تم إخفاء بيانات التواصل من إعدادات المتجر. استخدم نموذج الاستفسار أو أظهر البيانات من صفحة التخصيص."
-                : "Contact details are currently hidden via Store Settings."}
+                ? "استخدم نموذج الاستفسار أدناه للتواصل المباشر مع فريق المتجر."
+                : "Please use the inquiry form to reach our customer care team directly."}
             </div>
           )}
 
@@ -179,8 +170,8 @@ function ContactPage() {
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               {isAr
-                ? "يتم تحديث رقم واتساب وروابط التواصل الاجتماعي مباشرة من إعدادات المتجر لكل عميل."
-                : "WhatsApp number and social URLs are controlled dynamically from Store Configuration."}
+                ? "تواصل معنا بسرعة للاستفسار عن توفر المنتجات أو التوصيل المحلي."
+                : "Message us directly on WhatsApp for quick product availability or local delivery questions."}
             </p>
             {(business.instagramUrl || business.xUrl) && (
               <div className="mt-3 flex flex-wrap gap-3 text-xs font-medium text-primary">

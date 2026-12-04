@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, Clock, Info, Package, Search, Truck } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -10,21 +11,11 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/order-tracking")({
   head: () => ({
-    meta: [
-      { title: "Order Tracking (Demo) — Nestia" },
-      {
-        name: "description",
-        content:
-          "Frontend demo order tracking interface allowing visitors to look up browser-saved sample orders.",
-      },
-      { property: "og:title", content: "Order Tracking (Demo) — Nestia" },
-      {
-        property: "og:description",
-        content: "Preview order lookup and status steps with local demo order IDs.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Order Tracking (Demo)",
+      description:
+        "Frontend demo order tracking interface allowing visitors to look up browser-saved sample orders.",
+    }),
   }),
   component: OrderTrackingPage,
 });

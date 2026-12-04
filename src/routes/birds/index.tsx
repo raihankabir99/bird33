@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ChevronDown, GitCompareArrows, LayoutGrid, List, Search, X } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { BIRD_PROFILES, getBirdProducts } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
 import { filterProducts, type SortOption } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { BirdCard } from "@/components/BirdCard";
+import { CategoryDisabledNotice } from "@/components/CategoryDisabledNotice";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,30 +15,25 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/birds/")({
   head: () => ({
-    meta: [
-      { title: "Birds & Parrots Catalog — Nestia" },
-      {
-        name: "description",
-        content:
-          "Explore companion parrots and ornamental birds with species profiles, temperament, age notes, availability, and side-by-side comparison.",
-      },
-      { property: "og:title", content: "Birds & Parrots Catalog — Nestia" },
-      {
-        property: "og:description",
-        content: "Explore companion parrots and ornamental birds with side-by-side comparison.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Birds & Parrots Catalog",
+      description:
+        "Explore companion parrots and ornamental birds with species profiles, temperament, age notes, availability, and side-by-side comparison.",
+    }),
   }),
   component: BirdsMarketplacePage,
 });
 
 function BirdsMarketplacePage() {
-  const { locale, compareIds, formatPrice } = useStore();
+  const { locale, storeConfig, compareIds, formatPrice } = useStore();
   const t = COPY[locale];
   const isAr = locale === "ar";
-  const allBirds = useMemo(() => getBirdProducts(), []);
+  const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
+  const allBirds = useMemo(
+    () => getBirdProducts().filter((b) => !hiddenSet.has(b.id)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [storeConfig.appearance.hiddenProductIds],
+  );
 
   const [query, setQuery] = useState("");
   const [speciesFilter, setSpeciesFilter] = useState<string>("all");
@@ -56,6 +53,10 @@ function BirdsMarketplacePage() {
     if (speciesFilter === "all") return base;
     return base.filter((b) => b.id === speciesFilter);
   }, [allBirds, query, maxPrice, inStockOnly, sort, speciesFilter]);
+
+  if (!storeConfig.appearance.enabledCategories.includes("birds")) {
+    return <CategoryDisabledNotice sectionNameEn="Birds Catalog" sectionNameAr="قسم الطيور" />;
+  }
 
   const hasFilters = Boolean(query || speciesFilter !== "all" || maxPrice || inStockOnly);
 

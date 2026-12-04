@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, HeartHandshake, MapPin, ShieldCheck, Truck } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { STORE_MEDIA } from "@/data/catalog";
 import { COPY, STORE_BENEFITS } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -10,21 +11,11 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
-    meta: [
-      { title: "About Store — Nestia" },
-      {
-        name: "description",
-        content:
-          "Flexible white-label About page covering store mission, pet care standards, values, and customizable business details.",
-      },
-      { property: "og:title", content: "About Store — Nestia" },
-      {
-        property: "og:description",
-        content: "Clean, adaptable store overview, values, and customer care standards.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "About Store",
+      description:
+        "Learn about our store mission, thoughtful pet care standards, values, and companion retail focus.",
+    }),
   }),
   component: AboutPage,
 });
@@ -72,9 +63,7 @@ function AboutPage() {
               </Link>
             </Button>
             <Button asChild variant="outline" className="h-11 bg-card px-6">
-              <Link to="/store-settings">
-                {isAr ? "تخصيص بيانات المتجر" : "Customize Store Details"}
-              </Link>
+              <Link to="/contact">{isAr ? "تواصل معنا" : "Contact Us"}</Link>
             </Button>
           </div>
         </div>
@@ -99,8 +88,8 @@ function AboutPage() {
           </h2>
           <p className="text-sm text-muted-foreground">
             {isAr
-              ? "محتوى مرن قابل للتعديل حسب رسالة وقيم متجر كل عميل."
-              : "Editable demo pillars tailored to fit pet retail, pet food, bird, or grooming businesses."}
+              ? "مبادئ نلتزم بها في اختيار المنتجات وخدمة مربي الحيوانات الأليفة."
+              : "Core standards guiding how we curate supplies and support companion pet households."}
           </p>
         </div>
 

@@ -48,8 +48,8 @@ export function ProductQuickViewDialog({
     if (!num || num === "966500000000") {
       toast.info(
         isAr
-          ? "معاينة زر واتساب: أضف رقم واتساب حقيقي في صفحة إعدادات المتجر لتفعيل المحادثة المباشرة."
-          : "WhatsApp enquiry preview: configure a live WhatsApp number in Store Settings to enable direct chat.",
+          ? "معاينة زر واتساب: رقم الواتساب التجاري غير مهيأ حالياً."
+          : "WhatsApp enquiry preview: no live store WhatsApp number is configured.",
       );
       return;
     }

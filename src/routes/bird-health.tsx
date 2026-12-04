@@ -1,41 +1,35 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertCircle, HeartPulse, ShieldCheck, Stethoscope, Wind } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { PRODUCTS } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
+import { CategoryDisabledNotice } from "@/components/CategoryDisabledNotice";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { ProductCard } from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/bird-health")({
   head: () => ({
-    meta: [
-      { title: "Bird Health & Wellness Information — Nestia" },
-      {
-        name: "description",
-        content:
-          "Educational overview of daily avian hygiene, safe home environments, and warning signs requiring qualified veterinary care.",
-      },
-      {
-        property: "og:title",
-        content: "Bird Health & Wellness Information — Nestia",
-      },
-      {
-        property: "og:description",
-        content:
-          "General wellness hygiene guidelines and when to seek qualified avian veterinary consultation.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Bird Health & Wellness Information",
+      description:
+        "Educational overview of daily avian hygiene, safe home environments, and warning signs requiring qualified veterinary care.",
+    }),
   }),
   component: BirdHealthPage,
 });
 
 function BirdHealthPage() {
-  const { locale } = useStore();
+  const { locale, storeConfig } = useStore();
   const isAr = locale === "ar";
   const t = COPY[locale];
+
+  if (!storeConfig.appearance.enabledCategories.includes("birds")) {
+    return (
+      <CategoryDisabledNotice sectionNameEn="Bird Health Guide" sectionNameAr="دليل صحة الطيور" />
+    );
+  }
 
   const pillars = [
     {
@@ -75,7 +69,8 @@ function BirdHealthPage() {
         "Labored breathing, tail bobbing, or nasal/eye discharge",
       ];
 
-  const careProducts = PRODUCTS.filter((p) => p.category === "care");
+  const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
+  const careProducts = PRODUCTS.filter((p) => p.category === "care" && !hiddenSet.has(p.id));
 
   return (
     <div className="container-store py-8 lg:py-14">

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ShieldCheck, Sliders } from "lucide-react";
+import { Mail, ShieldCheck } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -7,21 +8,11 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
-    meta: [
-      { title: "Privacy Policy — Nestia" },
-      {
-        name: "description",
-        content:
-          "Frontend privacy notice detailing browser-local storage for cart, wishlist, and store customization state.",
-      },
-      { property: "og:title", content: "Privacy Policy — Nestia" },
-      {
-        property: "og:description",
-        content: "Editable privacy policy notice for the white-label pet storefront.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Privacy Policy",
+      description:
+        "Frontend privacy notice detailing browser-local storage for cart, wishlist, and browsing preferences.",
+    }),
   }),
   component: PrivacyPolicyPage,
 });
@@ -65,9 +56,9 @@ function PrivacyPolicyPage() {
             </Link>
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link to="/store-settings" className="gap-2">
-              <Sliders className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>{isAr ? "تعديل السياسة" : "Edit Policy"}</span>
+            <Link to="/contact" className="gap-2">
+              <Mail className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>{isAr ? "تواصل معنا" : "Contact Us"}</span>
             </Link>
           </Button>
         </div>

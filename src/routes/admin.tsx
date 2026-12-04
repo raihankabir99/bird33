@@ -1,268 +1,401 @@
-import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
-  Bird,
   BookOpen,
   Building2,
-  ClipboardList,
-  FolderTree,
+  ChevronRight,
+  ExternalLink,
+  FileText,
+  Globe,
   LayoutDashboard,
-  Mail,
   Menu,
-  MessageSquare,
   Package,
-  Plus,
-  Search,
-  Settings,
+  Palette,
+  Sliders,
   ShoppingCart,
-  Star,
-  Trash2,
   Users,
-  Warehouse,
 } from "lucide-react";
-import { toast } from "sonner";
-import { BIRD_PROFILES, getBirdProducts, JOURNAL_ARTICLES } from "@/data/avian-care";
-import { CATEGORIES, PRODUCTS } from "@/data/catalog";
-import { COPY, DEMO_REVIEWS } from "@/data/store-copy";
+import { getStoreMetaTags } from "@/config/store-config";
 import { useStore } from "@/context/store-context";
-import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { BrandLogo } from "@/components/BrandLogo";
+import { AdminStoreCustomizer } from "@/components/admin/AdminStoreCustomizer";
+import {
+  ContentPanel,
+  CustomersPanel,
+  OrdersPanel,
+  OverviewPanel,
+  ProductsPanel,
+  SystemPanel,
+} from "@/components/admin/AdminCommercePanels";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+export type AdminSection =
+  | "overview"
+  | "products"
+  | "orders"
+  | "customers"
+  | "content"
+  | "appearance"
+  | "business"
+  | "localization"
+  | "policies"
+  | "system";
+
+const VALID_SECTIONS = new Set<AdminSection>([
+  "overview",
+  "products",
+  "orders",
+  "customers",
+  "content",
+  "appearance",
+  "business",
+  "localization",
+  "policies",
+  "system",
+]);
+
+function normalizeAdminSection(raw: unknown): AdminSection {
+  if (typeof raw !== "string") return "overview";
+  const value = raw.trim().toLowerCase();
+  if (VALID_SECTIONS.has(value as AdminSection)) return value as AdminSection;
+  if (value === "settings") return "business";
+  if (value === "birds" || value === "categories" || value === "inventory") return "products";
+  if (value === "reviews" || value === "qa" || value === "inquiries") return "customers";
+  if (value === "articles" || value === "clinics") return "content";
+  return "overview";
+}
+
 export const Route = createFileRoute("/admin")({
+  validateSearch: (search: Record<string, unknown>): { section: AdminSection } => ({
+    section: normalizeAdminSection(search["section"]),
+  }),
   head: () => ({
-    meta: [
-      { title: "Admin Dashboard Preview — Nestia" },
-      {
-        name: "description",
-        content:
-          "Frontend-only admin workspace preview for products, categories, orders, care journal articles, and store settings using demo data.",
-      },
-      { property: "og:title", content: "Admin Dashboard Preview — Nestia" },
-      {
-        property: "og:description",
-        content: "Responsive frontend admin interface preview with demo storefront data.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Admin Dashboard Preview",
+      description:
+        "Private frontend admin preview for catalog visibility, demo orders, store appearance, localization, and policies.",
+    }),
   }),
   component: AdminDashboardPage,
 });
 
-type AdminSection =
-  | "overview"
-  | "products"
-  | "birds"
-  | "categories"
-  | "inventory"
-  | "orders"
-  | "customers"
-  | "reviews"
-  | "qa"
-  | "articles"
-  | "clinics"
-  | "inquiries"
-  | "settings";
+interface NavGroupItem {
+  id: AdminSection;
+  label: { en: string; ar: string };
+  description: { en: string; ar: string };
+  icon: typeof LayoutDashboard;
+}
+
+const ADMIN_NAV_GROUPS: { title: { en: string; ar: string }; items: NavGroupItem[] }[] = [
+  {
+    title: { en: "Operations", ar: "العمليات" },
+    items: [
+      {
+        id: "overview",
+        label: { en: "Overview", ar: "نظرة عامة" },
+        description: {
+          en: "Catalog summary, active categories, and recent local demo orders.",
+          ar: "ملخص الكتالوج والأقسام المفعّلة وأحدث الطلبات التجريبية.",
+        },
+        icon: LayoutDashboard,
+      },
+      {
+        id: "products",
+        label: { en: "Product Management", ar: "إدارة المنتجات" },
+        description: {
+          en: "Control catalog visibility, categories, birds, inventory, and media.",
+          ar: "التحكم في ظهور المنتجات والأقسام والطيور والمخزون والصور.",
+        },
+        icon: Package,
+      },
+      {
+        id: "orders",
+        label: { en: "Order Management", ar: "إدارة الطلبات" },
+        description: {
+          en: "Inspect local demo orders and preview status updates.",
+          ar: "متابعة الطلبات التجريبية المحلية وتحديث حالتها للمعاينة.",
+        },
+        icon: ShoppingCart,
+      },
+      {
+        id: "customers",
+        label: { en: "Customer Management", ar: "إدارة العملاء" },
+        description: {
+          en: "Demo customer record, sample reviews, and pending inquiry queues.",
+          ar: "حساب العميل التجريبي ونماذج التقييمات وصناديق الاستفسارات.",
+        },
+        icon: Users,
+      },
+      {
+        id: "content",
+        label: { en: "Content Management", ar: "إدارة المحتوى" },
+        description: {
+          en: "Manage care journal articles, species guides, and clinic discovery.",
+          ar: "مقالات مجلة العناية والأدلة التفاعلية ودليل العيادات البيطرية.",
+        },
+        icon: BookOpen,
+      },
+    ],
+  },
+  {
+    title: { en: "Store Customizer", ar: "تخصيص المتجر" },
+    items: [
+      {
+        id: "appearance",
+        label: { en: "Store Appearance", ar: "مظهر وهوية المتجر" },
+        description: {
+          en: "Live presets, logo, palette, hero copy, categories, and section toggles.",
+          ar: "القوالب الجاهزة والشعار والألوان ونصوص الهيرو وإظهار الأقسام.",
+        },
+        icon: Palette,
+      },
+      {
+        id: "business",
+        label: { en: "Business Settings", ar: "بيانات النشاط والتواصل" },
+        description: {
+          en: "Contact visibility, phone, WhatsApp, email, address, hours, and social links.",
+          ar: "إظهار التواصل والهاتف والواتساب والبريد والعنوان وساعات العمل والروابط.",
+        },
+        icon: Building2,
+      },
+      {
+        id: "localization",
+        label: { en: "Localization", ar: "اللغة والعملة والشحن" },
+        description: {
+          en: "Active languages, currency rates, VAT, and delivery fee thresholds.",
+          ar: "اللغات المفعّلة والعملة والضريبة وقواعد التوصيل المجاني.",
+        },
+        icon: Globe,
+      },
+      {
+        id: "policies",
+        label: { en: "Policies", ar: "السياسات القانونية" },
+        description: {
+          en: "Edit bilingual shipping, returns, privacy, and terms page copy.",
+          ar: "تحرير نصوص سياسات الشحن والاسترجاع والخصوصية وشروط الاستخدام.",
+        },
+        icon: FileText,
+      },
+    ],
+  },
+  {
+    title: { en: "Workspace", ar: "النظام" },
+    items: [
+      {
+        id: "system",
+        label: { en: "System Settings", ar: "إعدادات النظام" },
+        description: {
+          en: "Config JSON export, local persistence, notification toggles, and reset.",
+          ar: "تصدير الإعدادات وحالة التخزين المحلي والتنبيهات واستعادة الافتراضي.",
+        },
+        icon: Sliders,
+      },
+    ],
+  },
+];
+
+const DEFAULT_ADMIN_ITEM: NavGroupItem = {
+  id: "overview",
+  label: { en: "Overview", ar: "نظرة عامة" },
+  description: {
+    en: "Catalog summary, active categories, and recent local demo orders.",
+    ar: "ملخص الكتالوج والأقسام المفعّلة وأحدث الطلبات التجريبية.",
+  },
+  icon: LayoutDashboard,
+};
+
+const ALL_ADMIN_ITEMS = ADMIN_NAV_GROUPS.flatMap((g) => g.items);
 
 function AdminDashboardPage() {
-  const { locale, isRtl, demoOrders, formatPrice, storeConfig } = useStore();
+  const { section } = Route.useSearch();
+  const navigate = useNavigate();
+  const { locale, isRtl, toggleLocale, storeConfig } = useStore();
   const isAr = locale === "ar";
-  const t = COPY[locale];
+  const canToggleLang = storeConfig.localization.enabledLanguages.length > 1;
 
-  const [section, setSection] = useState<AdminSection>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [pageIndex, setPageIndex] = useState(1);
   const [simulateLoading, setSimulateLoading] = useState(false);
   const [simulateEmpty, setSimulateEmpty] = useState(false);
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [draftTitle, setDraftTitle] = useState("");
-  const [deleteTargetLabel, setDeleteTargetLabel] = useState<string | null>(null);
 
-  const birdProducts = useMemo(() => getBirdProducts(), []);
+  const activeItem = ALL_ADMIN_ITEMS.find((i) => i.id === section) ?? DEFAULT_ADMIN_ITEM;
 
-  const navItems: { id: AdminSection; label: string; icon: typeof LayoutDashboard }[] = [
-    { id: "overview", label: isAr ? "نظرة عامة" : "Overview", icon: LayoutDashboard },
-    { id: "products", label: isAr ? "المنتجات" : "Products", icon: Package },
-    { id: "birds", label: isAr ? "الطيور" : "Birds", icon: Bird },
-    { id: "categories", label: isAr ? "الأقسام" : "Categories", icon: FolderTree },
-    { id: "inventory", label: isAr ? "المخزون" : "Inventory", icon: Warehouse },
-    { id: "orders", label: isAr ? "الطلبات" : "Orders", icon: ShoppingCart },
-    { id: "customers", label: isAr ? "العملاء" : "Customers", icon: Users },
-    { id: "reviews", label: isAr ? "التقييمات" : "Reviews", icon: Star },
-    { id: "qa", label: isAr ? "الأسئلة والأجوبة" : "Q&A", icon: MessageSquare },
-    { id: "articles", label: isAr ? "المقالات" : "Journal Articles", icon: BookOpen },
-    { id: "clinics", label: isAr ? "العيادات البيطرية" : "Veterinary Clinics", icon: Building2 },
-    { id: "inquiries", label: isAr ? "الاستفسارات" : "Inquiries", icon: Mail },
-    { id: "settings", label: isAr ? "الإعدادات" : "Settings", icon: Settings },
-  ];
-
-  const activeNav = navItems.find((i) => i.id === section) ?? navItems[0];
-
-  const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return PRODUCTS.filter((p) => {
-      if (!q) return true;
-      return `${p.name.en} ${p.name.ar} ${p.category}`.toLowerCase().includes(q);
-    });
-  }, [searchQuery]);
-
-  const pageSize = 5;
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
-  const pagedProducts = filteredProducts.slice((pageIndex - 1) * pageSize, pageIndex * pageSize);
-
-  const handleSelectSection = (next: AdminSection) => {
-    setSection(next);
+  const handleNavigateSection = (next: string) => {
+    const normalized = normalizeAdminSection(next);
     setSidebarOpen(false);
-    setPageIndex(1);
+    setSimulateLoading(false);
+    setSimulateEmpty(false);
+    void navigate({
+      to: "/admin",
+      search: { section: normalized },
+    });
   };
 
-  const handlePreviewSave = () => {
-    toast.info(
-      isAr
-        ? "وضع المعاينة فقط — التعديلات لا تُحفظ في قاعدة بيانات بعد."
-        : "Frontend preview only — changes are not persisted to a backend database.",
-    );
-    setCreateDialogOpen(false);
-    setDraftTitle("");
-  };
-
-  const handlePreviewDelete = () => {
-    toast.info(
-      isAr
-        ? "معاينة الحذف: البيانات الحقيقية تتطلب ربط الخادم والصلاحيات."
-        : "Delete preview only: real record mutations require backend auth & database.",
-    );
-    setDeleteTargetLabel(null);
-  };
-
-  const SidebarList = (
-    <nav aria-label="Admin sections" className="space-y-1">
-      {navItems.map((item) => {
-        const Icon = item.icon;
-        const active = section === item.id;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => handleSelectSection(item.id)}
-            className={cn(
-              "flex h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-xs font-medium transition-colors sm:text-sm",
-              active
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-surface hover:text-foreground",
-            )}
-          >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{item.label}</span>
-          </button>
-        );
-      })}
-    </nav>
-  );
-
-  return (
-    <div className="container-store py-6 lg:py-10">
-      <PageBreadcrumb
-        items={[
-          { label: t.nav.home, to: "/" },
-          { label: isAr ? "لوحة الإدارة (معاينة)" : "Admin UI (Preview)" },
-        ]}
-      />
-
-      {/* Explicit Frontend-Only Banner */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary/25 bg-surface px-4 py-3 text-xs sm:text-sm">
-        <div className="flex items-center gap-2.5">
-          <ClipboardList className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <p className="font-medium text-foreground">
-            {isAr
-              ? "واجهة لوحة الإدارة للمعاينة فقط — بيانات تجريبية بدون مصادقة أو قاعدة بيانات."
-              : "Frontend UI Preview — Demo Data Only (No Authentication or Database Connected)."}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm" className="bg-background">
-            <Link to="/store-settings">
-              {isAr ? "فتح أداة تخصيص المتجر" : "Open Store Customizer"}
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm" className="bg-background">
-            <Link to="/">{isAr ? "العودة للمتجر" : "Back to Storefront"}</Link>
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid items-start gap-6 lg:grid-cols-12">
-        {/* Desktop Sidebar */}
-        <aside className="hidden rounded-2xl border border-border bg-card p-3 lg:col-span-3 lg:block">
-          <div className="mb-3 flex items-center gap-2.5 border-b border-border px-2 pb-3">
+  const renderSidebarContent = (isMobile = false) => (
+    <div className="flex h-full flex-col justify-between">
+      <div>
+        {!isMobile && (
+          <div className="flex items-center gap-2.5 border-b border-border px-4 py-4">
             <BrandLogo size="sm" />
             <div className="min-w-0">
               <p className="truncate font-display text-base font-semibold text-foreground">
                 {storeConfig.identity.name[locale]}
               </p>
-              <p className="text-xs text-muted-foreground">
-                {isAr ? "مساحة عمل الإدارة (معاينة)" : "Admin Workspace Preview"}
+              <p className="text-[11px] font-medium text-muted-foreground">
+                {isAr ? "معاينة لوحة الإدارة" : "Admin Workspace"}
               </p>
             </div>
           </div>
-          {SidebarList}
-        </aside>
+        )}
 
-        {/* Mobile Drawer */}
-        <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-          <SheetContent side={isRtl ? "right" : "left"} className="w-72">
-            <SheetHeader className="border-b border-border pb-3 text-start">
-              <SheetTitle className="flex items-center gap-2.5">
-                <BrandLogo size="sm" />
-                <span className="truncate">{storeConfig.identity.name[locale]}</span>
-              </SheetTitle>
-            </SheetHeader>
-            <div className="mt-4">{SidebarList}</div>
-          </SheetContent>
-        </Sheet>
+        <nav aria-label={isAr ? "أقسام لوحة الإدارة" : "Admin sections"} className="space-y-5 p-3">
+          {ADMIN_NAV_GROUPS.map((group) => (
+            <div key={group.title.en} className="space-y-1">
+              <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {group.title[locale]}
+              </p>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = section === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => handleNavigateSection(item.id)}
+                    className={cn(
+                      "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-xs font-medium transition-colors",
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-surface hover:text-foreground",
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{item.label[locale]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+      </div>
 
-        {/* Main Workspace */}
-        <section
-          aria-label={isAr ? "مساحة عمل الإدارة" : "Admin workspace"}
-          className="space-y-6 lg:col-span-9"
+      <div className="border-t border-border p-3">
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="h-9 w-full justify-between bg-background text-xs"
         >
-          {/* Toolbar */}
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
+          <Link to="/">
+            <span>{isAr ? "فتح واجهة المتجر" : "View Storefront"}</span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-surface/40 lg:flex">
+      {/* Desktop Sticky Sidebar */}
+      <aside className="sticky top-0 hidden h-screen w-[260px] shrink-0 overflow-y-auto border-e border-border bg-card lg:flex lg:flex-col">
+        {renderSidebarContent(false)}
+      </aside>
+
+      {/* Mobile Navigation Drawer */}
+      <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+        <SheetContent side={isRtl ? "right" : "left"} className="flex w-72 flex-col p-0">
+          <SheetHeader className="border-b border-border px-4 py-3.5 text-start">
+            <SheetTitle className="flex items-center gap-2.5">
+              <BrandLogo size="sm" />
+              <span className="truncate font-display text-base">
+                {storeConfig.identity.name[locale]}
+              </span>
+            </SheetTitle>
+          </SheetHeader>
+          <div className="flex-1 overflow-y-auto">{renderSidebarContent(true)}</div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Main SaaS Workspace */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-xs">
+          <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-2.5">
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
                 onClick={() => setSidebarOpen(true)}
                 aria-label={isAr ? "فتح قائمة الإدارة" : "Open admin menu"}
-                className="h-10 w-10 lg:hidden"
+                className="h-9 w-9 shrink-0 lg:hidden"
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
               </Button>
-              <div>
-                <h1 className="font-display text-2xl font-semibold text-foreground">
-                  {activeNav?.label}
-                </h1>
-                <p className="text-xs text-muted-foreground">
-                  {isAr
-                    ? "بيانات تجريبية للعرض فقط"
-                    : "Sample catalog & order records for UI verification"}
-                </p>
+
+              <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="hidden sm:inline">{isAr ? "الإدارة" : "Admin"}</span>
+                <ChevronRight
+                  className="hidden h-3.5 w-3.5 shrink-0 rtl:rotate-180 sm:inline"
+                  aria-hidden="true"
+                />
+                <span className="truncate font-semibold text-foreground">
+                  {activeItem.label[locale]}
+                </span>
               </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <span className="hidden text-xs font-medium text-muted-foreground md:inline">
+                {isAr ? "معاينة واجهة · بدون خادم متصل" : "Frontend Preview · No Auth Connected"}
+              </span>
+
+              {canToggleLang && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={toggleLocale}
+                  className="h-8 px-2.5 text-xs whitespace-nowrap"
+                >
+                  {isAr ? "EN" : "عربي"}
+                </Button>
+              )}
+
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 text-xs whitespace-nowrap"
+              >
+                <Link to="/">
+                  <span className="hidden sm:inline">
+                    {isAr ? "عرض المتجر" : "View Storefront"}
+                  </span>
+                  <span className="sm:hidden">{isAr ? "المتجر" : "Store"}</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </header>
+
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 lg:p-8"
+        >
+          {/* Workspace Section Heading & UI State Preview Controls */}
+          <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-end">
+            <div className="space-y-1">
+              <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                {activeItem.label[locale]}
+              </h1>
+              <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {activeItem.description[locale]}
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -270,485 +403,68 @@ function AdminDashboardPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => setSimulateLoading((prev) => !prev)}
-                className={cn(simulateLoading && "border-primary text-primary")}
+                onClick={() => {
+                  setSimulateEmpty(false);
+                  setSimulateLoading((prev) => !prev);
+                }}
+                className={cn("h-8 text-xs", simulateLoading && "border-primary text-primary")}
               >
-                {isAr ? "معاينة التحميل" : "Skeleton State"}
+                {isAr ? "حالة التحميل" : "Skeleton State"}
               </Button>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => setSimulateEmpty((prev) => !prev)}
-                className={cn(simulateEmpty && "border-primary text-primary")}
+                onClick={() => {
+                  setSimulateLoading(false);
+                  setSimulateEmpty((prev) => !prev);
+                }}
+                className={cn("h-8 text-xs", simulateEmpty && "border-primary text-primary")}
               >
                 {isAr ? "حالة فارغة" : "Empty State"}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setCreateDialogOpen(true)}
-                className="bg-primary text-primary-foreground hover:bg-primary-hover"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{isAr ? "إضافة (معاينة)" : "Add Preview"}</span>
               </Button>
             </div>
           </div>
 
           {simulateLoading ? (
-            <div className="space-y-4 rounded-2xl border border-border bg-card p-6">
-              <Skeleton className="h-8 w-56" />
+            <div className="space-y-4 rounded-xl border border-border bg-card p-6">
+              <Skeleton className="h-7 w-56" />
               <div className="grid gap-4 sm:grid-cols-3">
                 <Skeleton className="h-24 w-full" />
                 <Skeleton className="h-24 w-full" />
                 <Skeleton className="h-24 w-full" />
               </div>
-              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-56 w-full" />
             </div>
           ) : simulateEmpty ? (
-            <div className="rounded-2xl border border-border bg-surface py-16 text-center">
+            <div className="rounded-xl border border-border bg-card py-16 text-center">
               <p className="text-base font-semibold text-foreground">
                 {isAr ? "لا توجد سجلات في هذه المعاينة" : "No records in empty-state preview"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {isAr
-                  ? "اضغط على «حالة فارغة» مجدداً للعودة إلى البيانات التجريبية."
-                  : "Toggle Empty State off above to return to demo records."}
+                  ? "اضغط على «حالة فارغة» مجدداً للعودة إلى محتوى القسم."
+                  : "Toggle Empty State off above to return to the active workspace view."}
               </p>
             </div>
           ) : (
             <>
-              {/* Overview */}
               {section === "overview" && (
-                <div className="space-y-6">
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-2xl border border-border bg-card p-5">
-                      <p className="text-xs text-muted-foreground">
-                        {isAr ? "إجمالي المنتجات" : "Catalog Products"}
-                      </p>
-                      <p className="tabular-nums mt-2 font-display text-3xl font-semibold text-foreground">
-                        {PRODUCTS.length}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-border bg-card p-5">
-                      <p className="text-xs text-muted-foreground">
-                        {isAr ? "الطيور المدرجة" : "Bird Listings"}
-                      </p>
-                      <p className="tabular-nums mt-2 font-display text-3xl font-semibold text-foreground">
-                        {birdProducts.length}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-border bg-card p-5">
-                      <p className="text-xs text-muted-foreground">
-                        {isAr ? "الطلبات التجريبية" : "Demo Orders"}
-                      </p>
-                      <p className="tabular-nums mt-2 font-display text-3xl font-semibold text-foreground">
-                        {demoOrders.length}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-border bg-card p-5">
-                      <p className="text-xs text-muted-foreground">
-                        {isAr ? "مقالات العناية" : "Journal Guides"}
-                      </p>
-                      <p className="tabular-nums mt-2 font-display text-3xl font-semibold text-foreground">
-                        {JOURNAL_ARTICLES.length}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-card p-6">
-                    <h2 className="text-base font-semibold text-foreground">
-                      {isAr ? "أحدث الطلبات التجريبية" : "Recent Demo Orders"}
-                    </h2>
-                    <div className="mt-4 divide-y divide-border text-sm">
-                      {demoOrders.map((order) => (
-                        <div
-                          key={order.id}
-                          className="flex flex-wrap items-center justify-between gap-3 py-3"
-                        >
-                          <div>
-                            <p className="font-semibold text-foreground">{order.id}</p>
-                            <p className="tabular-nums text-xs text-muted-foreground">
-                              {order.date} · {order.itemCount} {t.account.itemsLabel}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-4">
-                            <span className="text-xs font-medium text-primary">
-                              {order.status[locale]}
-                            </span>
-                            <span className="tabular-nums font-semibold text-foreground">
-                              {formatPrice(order.totalSar)}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                <OverviewPanel onNavigateSection={handleNavigateSection} />
               )}
-
-              {/* Products / Inventory */}
-              {(section === "products" || section === "inventory") && (
-                <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
-                  <div className="relative max-w-sm">
-                    <Search
-                      className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                    <Input
-                      type="search"
-                      value={searchQuery}
-                      onChange={(e) => {
-                        setSearchQuery(e.target.value);
-                        setPageIndex(1);
-                      }}
-                      placeholder={isAr ? "تصفية المنتجات..." : "Filter catalog items..."}
-                      className="h-10 bg-background ps-9"
-                    />
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse text-start text-sm">
-                      <thead>
-                        <tr className="border-b border-border text-xs text-muted-foreground">
-                          <th className="py-3 pe-4 text-start font-medium">
-                            {isAr ? "المنتج" : "Item"}
-                          </th>
-                          <th className="px-4 py-3 text-start font-medium">
-                            {isAr ? "القسم" : "Category"}
-                          </th>
-                          <th className="px-4 py-3 text-start font-medium">
-                            {isAr ? "السعر" : "Price"}
-                          </th>
-                          <th className="px-4 py-3 text-start font-medium">
-                            {isAr ? "الحالة" : "Status"}
-                          </th>
-                          <th className="py-3 ps-4 text-end font-medium">
-                            {isAr ? "إجراء" : "Action"}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border">
-                        {pagedProducts.map((item) => (
-                          <tr key={item.id}>
-                            <td className="py-3 pe-4 font-medium text-foreground">
-                              {item.name[locale]}
-                            </td>
-                            <td className="px-4 py-3 text-muted-foreground">{item.category}</td>
-                            <td className="tabular-nums px-4 py-3 font-medium">
-                              {formatPrice(item.priceSar)}
-                            </td>
-                            <td className="px-4 py-3 text-xs font-medium text-primary">
-                              {item.inStock
-                                ? isAr
-                                  ? "متوفر"
-                                  : "In Stock"
-                                : isAr
-                                  ? "غير متوفر"
-                                  : "Out"}
-                            </td>
-                            <td className="py-3 ps-4 text-end">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => setDeleteTargetLabel(item.name[locale])}
-                                aria-label={isAr ? "معاينة حذف" : "Preview delete"}
-                                className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                              >
-                                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
-                    <span className="tabular-nums">
-                      {isAr
-                        ? `صفحة ${pageIndex} من ${totalPages}`
-                        : `Page ${pageIndex} of ${totalPages}`}
-                    </span>
-                    <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={pageIndex <= 1}
-                        onClick={() => setPageIndex((p) => Math.max(1, p - 1))}
-                      >
-                        {isAr ? "السابق" : "Previous"}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={pageIndex >= totalPages}
-                        onClick={() => setPageIndex((p) => Math.min(totalPages, p + 1))}
-                      >
-                        {isAr ? "التالي" : "Next"}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Birds */}
-              {section === "birds" && (
-                <div className="divide-y divide-border rounded-2xl border border-border bg-card px-5">
-                  {birdProducts.map((bird) => {
-                    const meta = BIRD_PROFILES[bird.id];
-                    return (
-                      <div
-                        key={bird.id}
-                        className="flex flex-wrap items-center justify-between gap-4 py-4 text-sm"
-                      >
-                        <div>
-                          <p className="font-semibold text-foreground">{bird.name[locale]}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {meta?.species[locale]} ·{" "}
-                            {isAr ? "التوثيق الصحي: غير مرفق" : "Docs: Not provided"}
-                          </p>
-                        </div>
-                        <span className="tabular-nums font-semibold text-primary">
-                          {formatPrice(bird.priceSar)}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Categories */}
-              {section === "categories" && (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {CATEGORIES.map((cat) => (
-                    <div key={cat.id} className="rounded-2xl border border-border bg-card p-5">
-                      <p className="font-semibold text-foreground">{cat.name[locale]}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{cat.subtitle[locale]}</p>
-                      <p className="tabular-nums mt-3 text-xs font-medium text-primary">
-                        {PRODUCTS.filter((p) => p.category === cat.id).length}{" "}
-                        {isAr ? "عناصر" : "items"}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Orders */}
-              {section === "orders" && (
-                <div className="divide-y divide-border rounded-2xl border border-border bg-card px-5">
-                  {demoOrders.map((order) => (
-                    <div
-                      key={order.id}
-                      className="flex flex-wrap items-center justify-between gap-4 py-4 text-sm"
-                    >
-                      <div>
-                        <p className="font-semibold text-foreground">{order.id}</p>
-                        <p className="tabular-nums text-xs text-muted-foreground">
-                          {order.date} · {order.itemCount} {t.account.itemsLabel}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <span className="text-xs font-medium text-primary">
-                          {order.status[locale]}
-                        </span>
-                        <span className="tabular-nums font-semibold">
-                          {formatPrice(order.totalSar)}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Customers */}
-              {section === "customers" && (
-                <div className="rounded-2xl border border-border bg-card p-6 text-sm">
-                  <p className="font-semibold text-foreground">{t.account.customerName}</p>
-                  <p className="mt-1 text-muted-foreground">{storeConfig.business.city[locale]}</p>
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    {isAr
-                      ? "سجل عميل تجريبي واحد في المتصفح — تعدد العملاء يتطلب ربط المصادقة وقاعدة البيانات."
-                      : "Single local demo customer preview — live customer directory requires auth & database integration."}
-                  </p>
-                </div>
-              )}
-
-              {/* Reviews */}
-              {section === "reviews" && (
-                <div className="space-y-3">
-                  {DEMO_REVIEWS.map((rev) => (
-                    <div
-                      key={rev.id}
-                      className="rounded-2xl border border-border bg-card p-5 text-sm"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-foreground">{rev.author[locale]}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {isAr ? "عرض تجريبي" : "Sample"}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-muted-foreground">{rev.quote[locale]}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Q&A / Inquiries */}
-              {(section === "qa" || section === "inquiries") && (
-                <div className="rounded-2xl border border-border bg-surface p-8 text-center">
-                  <p className="text-base font-semibold text-foreground">
-                    {isAr
-                      ? "صندوق الرسائل والأسئلة بانتظار ربط الخادم"
-                      : "Inbox & Moderation Queue Pending Integration"}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {isAr
-                      ? "ستظهر استفسارات العملاء وأسئلة المنتجات هنا بعد ربط قاعدة البيانات."
-                      : "Live customer questions and contact inquiries will populate once backend storage is connected."}
-                  </p>
-                </div>
-              )}
-
-              {/* Articles */}
-              {section === "articles" && (
-                <div className="divide-y divide-border rounded-2xl border border-border bg-card px-5">
-                  {JOURNAL_ARTICLES.map((art) => (
-                    <div
-                      key={art.slug}
-                      className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm"
-                    >
-                      <div>
-                        <p className="font-semibold text-foreground">{art.title[locale]}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {art.categoryLabel[locale]} · {art.date}
-                        </p>
-                      </div>
-                      <Button asChild variant="outline" size="sm">
-                        <Link to="/journal/$slug" params={{ slug: art.slug }}>
-                          {isAr ? "عرض" : "Open"}
-                        </Link>
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Clinics */}
-              {section === "clinics" && (
-                <div className="rounded-2xl border border-border bg-surface p-8 text-center">
-                  <p className="text-base font-semibold text-foreground">
-                    {isAr
-                      ? "سيتم عرض العيادات البيطرية بعد ربط البيانات والموقع"
-                      : "Clinic discovery will be available after location and clinic data integration."}
-                  </p>
-                </div>
-              )}
-
-              {/* Settings */}
-              {section === "settings" && (
-                <div className="space-y-4 rounded-2xl border border-border bg-card p-6 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="font-semibold text-foreground">
-                      {isAr ? "بيانات المتجر المعتمدة" : "Configured Store Details"}
-                    </h2>
-                    <Button asChild size="sm" className="bg-primary text-primary-foreground">
-                      <Link to="/store-settings">
-                        {isAr ? "تعديل في أداة التخصيص" : "Edit in Store Customizer"}
-                      </Link>
-                    </Button>
-                  </div>
-                  <dl className="divide-y divide-border">
-                    <div className="flex justify-between py-2.5">
-                      <dt className="text-muted-foreground">{isAr ? "العلامة" : "Brand"}</dt>
-                      <dd className="font-medium">{storeConfig.identity.name[locale]}</dd>
-                    </div>
-                    <div className="flex justify-between py-2.5">
-                      <dt className="text-muted-foreground">{isAr ? "العنوان" : "Address"}</dt>
-                      <dd className="font-medium">{storeConfig.business.address[locale]}</dd>
-                    </div>
-                    <div className="flex justify-between py-2.5">
-                      <dt className="text-muted-foreground">{isAr ? "الهاتف" : "Phone"}</dt>
-                      <dd dir="ltr" className="font-medium">
-                        {storeConfig.business.phone}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between py-2.5">
-                      <dt className="text-muted-foreground">{isAr ? "العملة" : "Currency"}</dt>
-                      <dd className="font-medium">{storeConfig.localization.currency}</dd>
-                    </div>
-                  </dl>
-                </div>
-              )}
+              {section === "products" && <ProductsPanel />}
+              {section === "orders" && <OrdersPanel onNavigateSection={handleNavigateSection} />}
+              {section === "customers" && <CustomersPanel />}
+              {section === "content" && <ContentPanel onNavigateSection={handleNavigateSection} />}
+              {section === "appearance" && <AdminStoreCustomizer mode="appearance" />}
+              {section === "business" && <AdminStoreCustomizer mode="business" />}
+              {section === "localization" && <AdminStoreCustomizer mode="localization" />}
+              {section === "policies" && <AdminStoreCustomizer mode="policies" />}
+              {section === "system" && <SystemPanel />}
             </>
           )}
-        </section>
+        </main>
       </div>
-
-      {/* Add Preview Dialog */}
-      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-        <DialogContent className="max-w-md border-border bg-background">
-          <DialogHeader>
-            <DialogTitle>
-              {isAr ? "نموذج إضافة (معاينة واجهة)" : "Create Item (UI Preview)"}
-            </DialogTitle>
-            <DialogDescription>
-              {isAr
-                ? "نموذج معاينة لإضافة سجل جديد — لا يتم الحفظ في قاعدة بيانات حالياً."
-                : "Frontend preview modal — submitting will not modify persistent storage."}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Input
-              value={draftTitle}
-              onChange={(e) => setDraftTitle(e.target.value)}
-              placeholder={isAr ? "عنوان العنصر التجريبي..." : "Preview item title..."}
-              className="h-11 bg-surface"
-            />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setCreateDialogOpen(false)}>
-              {isAr ? "إلغاء" : "Cancel"}
-            </Button>
-            <Button
-              type="button"
-              onClick={handlePreviewSave}
-              className="bg-primary text-primary-foreground hover:bg-primary-hover"
-            >
-              {isAr ? "معاينة الحفظ" : "Preview Save"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete Confirmation Preview Dialog */}
-      <Dialog
-        open={deleteTargetLabel !== null}
-        onOpenChange={(open) => !open && setDeleteTargetLabel(null)}
-      >
-        <DialogContent className="max-w-md border-border bg-background">
-          <DialogHeader>
-            <DialogTitle>{isAr ? "تأكيد الحذف (معاينة)" : "Confirm Delete (Preview)"}</DialogTitle>
-            <DialogDescription>
-              {isAr
-                ? `معاينة تأكيد حذف "${deleteTargetLabel ?? ""}". لن يتم حذف أي بيانات حقيقية في المرحلة الأمامية.`
-                : `Preview confirmation for "${deleteTargetLabel ?? ""}". No persistent data will be deleted.`}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setDeleteTargetLabel(null)}>
-              {isAr ? "تراجع" : "Cancel"}
-            </Button>
-            <Button type="button" variant="destructive" onClick={handlePreviewDelete}>
-              {isAr ? "معاينة الحذف" : "Preview Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

@@ -8,7 +8,12 @@ import {
   type Locale,
 } from "@/data/catalog";
 import { COPY, INITIAL_DEMO_ORDERS, type DemoOrder } from "@/data/store-copy";
-import { DEFAULT_STORE_CONFIG, STORE_PRESETS, type StoreConfig } from "@/config/store-config";
+import {
+  DEFAULT_STORE_CONFIG,
+  DEFAULT_VISIBLE_SECTIONS,
+  STORE_PRESETS,
+  type StoreConfig,
+} from "@/config/store-config";
 import {
   calculateShippingSar,
   formatCurrencyAmount,
@@ -62,6 +67,7 @@ interface StoreContextValue {
   recordRecentlyViewed: (productId: string) => void;
   demoOrders: DemoOrder[];
   placeDemoOrder: () => DemoOrder | null;
+  updateDemoOrderStatus: (orderId: string, status: { en: string; ar: string }) => void;
   formatPrice: (sar: number) => string;
 }
 
@@ -99,17 +105,62 @@ function mergeWithDefaultConfig(partial: Partial<StoreConfig> | null): StoreConf
   if (!mergedIdentity.logoImageUrl && mergedIdentity.logoMode !== "icon") {
     mergedIdentity.logoImageUrl = DEFAULT_STORE_CONFIG.identity.logoImageUrl;
   }
+
+  const rawAppearance = partial.appearance ?? ({} as Partial<StoreConfig["appearance"]>);
+  const mergedHeroSecondaryCta =
+    rawAppearance.heroSecondaryCta?.en === "Customize Store" ||
+    rawAppearance.heroSecondaryCta?.ar === "تخصيص المتجر"
+      ? DEFAULT_STORE_CONFIG.appearance.heroSecondaryCta
+      : (rawAppearance.heroSecondaryCta ?? DEFAULT_STORE_CONFIG.appearance.heroSecondaryCta);
+
+  const mergedPromoCta =
+    rawAppearance.promoCta?.en === "Open Store Customizer" ||
+    rawAppearance.promoCta?.ar === "فتح أداة التخصيص"
+      ? DEFAULT_STORE_CONFIG.appearance.promoCta
+      : (rawAppearance.promoCta ?? DEFAULT_STORE_CONFIG.appearance.promoCta);
+
+  const rawLoc = partial.localization ?? ({} as Partial<StoreConfig["localization"]>);
+  const enabledLanguages: Locale[] =
+    Array.isArray(rawLoc.enabledLanguages) && rawLoc.enabledLanguages.length > 0
+      ? rawLoc.enabledLanguages.filter((l): l is Locale => l === "ar" || l === "en")
+      : DEFAULT_STORE_CONFIG.localization.enabledLanguages;
+
+  const mergedBusiness = {
+    ...DEFAULT_STORE_CONFIG.business,
+    ...(partial.business ?? {}),
+  };
+  if (mergedBusiness.phone === "+966 13 580 0194") {
+    mergedBusiness.phone = DEFAULT_STORE_CONFIG.business.phone;
+  }
+
   return {
     presetId: partial.presetId ?? DEFAULT_STORE_CONFIG.presetId,
     identity: mergedIdentity,
-    business: { ...DEFAULT_STORE_CONFIG.business, ...(partial.business ?? {}) },
-    localization: { ...DEFAULT_STORE_CONFIG.localization, ...(partial.localization ?? {}) },
+    business: mergedBusiness,
+    localization: {
+      ...DEFAULT_STORE_CONFIG.localization,
+      ...rawLoc,
+      enabledLanguages:
+        enabledLanguages.length > 0
+          ? enabledLanguages
+          : DEFAULT_STORE_CONFIG.localization.enabledLanguages,
+    },
     appearance: {
       ...DEFAULT_STORE_CONFIG.appearance,
-      ...(partial.appearance ?? {}),
+      ...rawAppearance,
+      heroSecondaryCta: mergedHeroSecondaryCta,
+      promoCta: mergedPromoCta,
+      heroImageUrl: rawAppearance.heroImageUrl ?? DEFAULT_STORE_CONFIG.appearance.heroImageUrl,
+      visibleSections: {
+        ...DEFAULT_VISIBLE_SECTIONS,
+        ...(rawAppearance.visibleSections ?? {}),
+      },
+      hiddenProductIds: Array.isArray(rawAppearance.hiddenProductIds)
+        ? rawAppearance.hiddenProductIds
+        : [],
       paymentMethods: {
         ...DEFAULT_STORE_CONFIG.appearance.paymentMethods,
-        ...(partial.appearance?.paymentMethods ?? {}),
+        ...(rawAppearance.paymentMethods ?? {}),
       },
     },
     policies: { ...DEFAULT_STORE_CONFIG.policies, ...(partial.policies ?? {}) },
@@ -139,10 +190,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setStoreConfig(mergedConfig);
 
     const savedLocale = window.localStorage.getItem(STORAGE_KEYS.locale);
-    if (savedLocale === "ar" || savedLocale === "en") {
+    const allowedLangs = mergedConfig.localization.enabledLanguages;
+    if ((savedLocale === "ar" || savedLocale === "en") && allowedLangs.includes(savedLocale)) {
       setLocaleState(savedLocale);
-    } else {
+    } else if (allowedLangs.includes(mergedConfig.localization.defaultLanguage)) {
       setLocaleState(mergedConfig.localization.defaultLanguage);
+    } else {
+      setLocaleState(allowedLangs[0] ?? "ar");
     }
 
     setCart(safeParseJson<CartLine[]>(window.localStorage.getItem(STORAGE_KEYS.cart), []));
@@ -162,14 +216,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const allowedLangs = storeConfig.localization.enabledLanguages;
+    const firstLang = allowedLangs[0];
+    if (firstLang && !allowedLangs.includes(locale)) {
+      setLocaleState(firstLang);
+      return;
+    }
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
     document.documentElement.lang = locale;
     if (hydrated) {
       window.localStorage.setItem(STORAGE_KEYS.locale, locale);
     }
-  }, [locale, hydrated]);
+  }, [locale, hydrated, storeConfig.localization.enabledLanguages]);
 
-  // Apply live white-label theme overrides cleanly onto CSS custom properties
+  // Apply live theme overrides cleanly onto CSS custom properties & document attributes
   useEffect(() => {
     const root = document.documentElement;
     if (storeConfig.identity.primaryColor) {
@@ -185,6 +245,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (storeConfig.identity.saleColor) {
       root.style.setProperty("--sale", storeConfig.identity.saleColor);
     }
+    root.dataset["font"] = storeConfig.identity.displayFont;
     if (hydrated) {
       window.localStorage.setItem(STORAGE_KEYS.storeConfig, JSON.stringify(storeConfig));
     }
@@ -246,8 +307,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setStoreConfig(DEFAULT_STORE_CONFIG);
     toast.info(
       locale === "ar"
-        ? "تمت استعادة الإعدادات الافتراضية للقالب."
-        : "Store configuration reset to default template.",
+        ? "تمت استعادة الإعدادات الافتراضية للمتجر."
+        : "Store configuration reset to default settings.",
     );
   };
 
@@ -361,11 +422,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return newOrder;
   };
 
+  const updateDemoOrderStatus = (orderId: string, status: { en: string; ar: string }) => {
+    setDemoOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+  };
+
+  const toggleLocale = () => {
+    const enabled = storeConfig.localization.enabledLanguages;
+    if (enabled.length <= 1) return;
+    setLocaleState((prev) => (prev === "en" ? "ar" : "en"));
+  };
+
   const value: StoreContextValue = {
     locale,
     isRtl: locale === "ar",
     setLocale: setLocaleState,
-    toggleLocale: () => setLocaleState((prev) => (prev === "en" ? "ar" : "en")),
+    toggleLocale,
     storeConfig,
     enabledCategories,
     updateStoreConfig,
@@ -396,6 +467,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     recordRecentlyViewed,
     demoOrders,
     placeDemoOrder,
+    updateDemoOrderStatus,
     formatPrice: (sar: number) =>
       formatCurrencyAmount(sar, locale, storeConfig.localization.currency),
   };

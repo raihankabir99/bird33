@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileText, Sliders } from "lucide-react";
+import { FileText, Mail } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -7,21 +8,11 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
-    meta: [
-      { title: "Terms & Conditions — Nestia" },
-      {
-        name: "description",
-        content:
-          "Configurable terms and conditions covering sample catalog pricing, preview checkout workflows, and store policies.",
-      },
-      { property: "og:title", content: "Terms & Conditions — Nestia" },
-      {
-        property: "og:description",
-        content: "Editable storefront terms and conditions page.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Terms & Conditions",
+      description:
+        "Terms and conditions covering catalog pricing, preview checkout workflows, and store policies.",
+    }),
   }),
   component: TermsPage,
 });
@@ -65,9 +56,9 @@ function TermsPage() {
             </Link>
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link to="/store-settings" className="gap-2">
-              <Sliders className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>{isAr ? "تعديل الشروط" : "Edit Terms"}</span>
+            <Link to="/contact" className="gap-2">
+              <Mail className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>{isAr ? "تواصل معنا" : "Contact Us"}</span>
             </Link>
           </Button>
         </div>

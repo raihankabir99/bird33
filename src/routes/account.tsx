@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark, Eye, Globe, Heart, MapPin, Package, Settings, User } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { JOURNAL_ARTICLES } from "@/data/avian-care";
 import { getProductById } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
@@ -13,21 +14,11 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
-    meta: [
-      { title: "Demo Account — Nestia" },
-      {
-        name: "description",
-        content:
-          "Demo customer account preview with saved guides, wishlist items, recently viewed products, configured address, and local order history.",
-      },
-      { property: "og:title", content: "Demo Account — Nestia" },
-      {
-        property: "og:description",
-        content: "Review demo orders, saved guides, wishlist items, and shipping details.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Demo Account",
+      description:
+        "Demo customer account preview with saved guides, wishlist items, recently viewed products, configured address, and local order history.",
+    }),
   }),
   component: AccountPage,
 });
@@ -351,15 +342,17 @@ function AccountPage() {
                   : "Arabic RTL is default; toggle cleanly between Arabic and English."}
               </p>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={toggleLocale}
-              className="h-10 bg-surface"
-            >
-              <Globe className="h-4 w-4" aria-hidden="true" />
-              <span>{t.nav.languageSwitch}</span>
-            </Button>
+            {storeConfig.localization.enabledLanguages.length > 1 && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={toggleLocale}
+                className="h-10 bg-surface"
+              >
+                <Globe className="h-4 w-4" aria-hidden="true" />
+                <span>{t.nav.languageSwitch}</span>
+              </Button>
+            )}
           </div>
           <div className="space-y-1 text-xs leading-relaxed text-muted-foreground">
             <p className="font-semibold text-foreground">

@@ -6,6 +6,31 @@ export const OFFICIAL_BRAND_LOGO = officialBrandLogo;
 export const OFFICIAL_FAVICON_URL =
   "/assets/aistudio/make_this_as_logo_bca0d5cb-removebg-preview_f5f20e44.png";
 
+export type HomepageSectionKey =
+  | "categories"
+  | "collection"
+  | "brands"
+  | "careGuides"
+  | "benefits"
+  | "about"
+  | "reviews"
+  | "newsletter"
+  | "contact";
+
+export type HomepageSectionVisibility = Record<HomepageSectionKey, boolean>;
+
+export const DEFAULT_VISIBLE_SECTIONS: HomepageSectionVisibility = {
+  categories: true,
+  collection: true,
+  brands: true,
+  careGuides: true,
+  benefits: true,
+  about: true,
+  reviews: true,
+  newsletter: true,
+  contact: true,
+};
+
 export interface StoreConfig {
   presetId: string;
   identity: {
@@ -37,6 +62,7 @@ export interface StoreConfig {
   localization: {
     defaultLanguage: Locale;
     availableLanguages: Locale[];
+    enabledLanguages: Locale[];
     currency: CurrencyCode;
     freeShippingThreshold: number;
     standardShippingFee: number;
@@ -49,10 +75,13 @@ export interface StoreConfig {
     heroSubtitle: BilingualText;
     heroPrimaryCta: BilingualText;
     heroSecondaryCta: BilingualText;
+    heroImageUrl: string;
     promoTitle: BilingualText;
     promoBody: BilingualText;
     promoCta: BilingualText;
     enabledCategories: CategoryId[];
+    visibleSections: HomepageSectionVisibility;
+    hiddenProductIds: string[];
     paymentMethods: {
       mada: boolean;
       applePay: boolean;
@@ -104,13 +133,13 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
     displayFont: "editorial",
   },
   business: {
-    phone: "+966 13 580 0194",
+    phone: "+966540742748",
     whatsappNumber: "+966540742748",
-    email: "care@petstore-demo.example",
+    email: "care@nestia-store.example",
     city: { en: "Al Hofuf, Saudi Arabia (Demo)", ar: "الهفوف، المملكة العربية السعودية (نموذج)" },
     address: {
-      en: "Demo Showroom Address — Replace with Client Location",
-      ar: "عنوان المعرض التجريبي — يُستبدل بعنوان العميل الفعلي",
+      en: "Al Hofuf, Eastern Province (Demo Location)",
+      ar: "الهفوف، المنطقة الشرقية (موقع عرض تجريبي)",
     },
     googleMapsUrl: "https://maps.google.com/?q=Al+Hofuf+Saudi+Arabia",
     hours: {
@@ -124,6 +153,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   localization: {
     defaultLanguage: "ar",
     availableLanguages: ["ar", "en"],
+    enabledLanguages: ["ar", "en"],
     currency: "SAR",
     freeShippingThreshold: 300,
     standardShippingFee: 25,
@@ -147,17 +177,20 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
       ar: "تغذية متوازنة، مساكن عملية أنيقة، منتجات استحمام لطيفة، وإكسسوارات متينة للقطط والكلاب والطيور والأسماك.",
     },
     heroPrimaryCta: { en: "Shop Collection", ar: "تصفح المتجر" },
-    heroSecondaryCta: { en: "Customize Store", ar: "تخصيص المتجر" },
+    heroSecondaryCta: { en: "Care Guides", ar: "أدلة العناية" },
+    heroImageUrl: "",
     promoTitle: {
-      en: "Tailored Storefront for Your Pet Business",
-      ar: "واجهة متجر قابلة للتخصيص لهوية نشاطك",
+      en: "Everyday Essentials Selected With Care",
+      ar: "مستلزمات يومية مختارة بعناية لراحة أليفك",
     },
     promoBody: {
-      en: "Switch brand colors, toggle pet categories, update contact info, and preview Arabic & English layouts in seconds.",
-      ar: "بدّل الألوان والاسم التجاري، فعّل الأقسام المناسبة لنشاطك، وعاين اللغة العربية والإنجليزية فوراً.",
+      en: "Explore balanced nutrition, breathable habitats, gentle washes, and durable accessories across every companion category.",
+      ar: "اكتشف التغذية المتوازنة والمساكن المريحة ومنتجات الاستحمام اللطيفة والإكسسوارات المتينة لجميع الحيوانات الأليفة.",
     },
-    promoCta: { en: "Open Store Customizer", ar: "فتح أداة التخصيص" },
+    promoCta: { en: "Browse Catalog", ar: "تصفح المنتجات" },
     enabledCategories: [...ALL_CATEGORY_IDS],
+    visibleSections: { ...DEFAULT_VISIBLE_SECTIONS },
+    hiddenProductIds: [],
     paymentMethods: {
       mada: true,
       applePay: true,
@@ -166,16 +199,16 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   },
   policies: {
     shipping: {
-      en: "Demo Shipping Policy: Orders above the configured threshold qualify for complimentary local delivery within the store city. Standard delivery schedules are customizable per client.",
-      ar: "سياسة الشحن (نموذج): الطلبات التي تتجاوز الحد المحدد تحصل على توصيل محلي مجاني داخل المدينة، وتُحدّث تفاصيل الشحن حسب سياسة كل متجر.",
+      en: "Demo Shipping Policy: Orders above the configured threshold qualify for complimentary local delivery within the store city. Standard delivery schedules are sample store rules.",
+      ar: "سياسة الشحن (نموذج): الطلبات التي تتجاوز الحد المحدد تحصل على توصيل محلي مجاني داخل المدينة، وتُحدّث تفاصيل الشحن حسب سياسة المتجر.",
     },
     returns: {
       en: "Demo Return Policy: Unopened accessories, sealed dry food, and unused habitats may be returned or exchanged within 14 days of delivery when approved by the store.",
       ar: "سياسة الاسترجاع (نموذج): يمكن استرجاع أو استبدال الإكسسوارات غير المستخدمة والعبوات المغلقة خلال ١٤ يوماً من الاستلام وفق شروط المتجر.",
     },
     privacy: {
-      en: "Demo Privacy Notice: This frontend template stores preview cart, wishlist, and customization preferences locally in your browser only. No personal data is transmitted to external servers.",
-      ar: "إشعار الخصوصية (نموذج): يحفظ هذا القالب الأمامي تفضيلات السلة والمفضلة والتخصيص محلياً في متصفحك فقط دون إرسال بيانات لخوادم خارجية.",
+      en: "Demo Privacy Notice: This frontend store keeps preview cart, wishlist, and browsing preferences locally in your browser only. No personal data is transmitted to external servers.",
+      ar: "إشعار الخصوصية (نموذج): يحفظ هذا المتجر تفضيلات السلة والمفضلة والتصفح محلياً في متصفحك فقط دون إرسال بيانات لخوادم خارجية.",
     },
     terms: {
       en: "Demo Terms of Use: Product listings, pricing, sample articles, and checkout steps are demonstrative placeholders designed to preview store workflows prior to backend launch.",
@@ -183,6 +216,31 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
     },
   },
 };
+
+export function getStoreMetaTags(options: {
+  pageTitle?: string;
+  description?: string;
+  ogType?: "website" | "product" | "article";
+  bilingualRoot?: boolean;
+}) {
+  const brandEn = DEFAULT_STORE_CONFIG.identity.name.en;
+  const brandAr = DEFAULT_STORE_CONFIG.identity.name.ar;
+  const title = options.bilingualRoot
+    ? `${brandAr} (${brandEn})`
+    : options.pageTitle
+      ? `${options.pageTitle} — ${brandEn}`
+      : `${brandEn} (${brandAr})`;
+  const description = options.description ?? DEFAULT_STORE_CONFIG.identity.description.en;
+  return [
+    { title },
+    { name: "description", content: description },
+    { property: "og:site_name", content: brandEn },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:type", content: options.ogType ?? "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ];
+}
 
 export interface StorePreset {
   id: string;

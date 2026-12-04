@@ -7,7 +7,7 @@ import { routeTree } from "@/routeTree.gen";
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
-  it("matches all storefront routes instead of falling back to not found", () => {
+  it("matches all storefront and admin routes instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
     const paths = [
@@ -43,5 +43,12 @@ describe("App routing", () => {
       const matches = router.matchRoutes(path);
       expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
     }
+
+    const appearanceMatches = router.matchRoutes("/admin", { section: "appearance" });
+    expect(appearanceMatches.at(-1)?.routeId).toBe("/admin");
+    expect(appearanceMatches.at(-1)?.search).toEqual({ section: "appearance" });
+
+    const legacyBusinessMatches = router.matchRoutes("/admin", { section: "settings" });
+    expect(legacyBusinessMatches.at(-1)?.search).toEqual({ section: "business" });
   });
 });

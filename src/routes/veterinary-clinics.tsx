@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, Clock, Info, MapPin, Phone, Search } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -16,25 +17,11 @@ import {
 
 export const Route = createFileRoute("/veterinary-clinics")({
   head: () => ({
-    meta: [
-      { title: "Veterinary Clinics Directory Preview — Nestia" },
-      {
-        name: "description",
-        content:
-          "Frontend interface preview for avian veterinary clinic discovery. Real clinic records will appear after location and clinic data integration.",
-      },
-      {
-        property: "og:title",
-        content: "Veterinary Clinics Directory Preview — Nestia",
-      },
-      {
-        property: "og:description",
-        content:
-          "Prepared frontend UI for future avian veterinary clinic discovery in Saudi Arabia.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Veterinary Clinics Directory Preview",
+      description:
+        "Frontend interface preview for pet veterinary clinic discovery. Real clinic records will appear after location and clinic data integration.",
+    }),
   }),
   component: VeterinaryClinicsPage,
 });

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { getProductById, type Product } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -9,20 +10,10 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/wishlist")({
   head: () => ({
-    meta: [
-      { title: "Saved Wishlist — Nestia" },
-      {
-        name: "description",
-        content: "View your saved pet essentials, nutrition, habitats, and accessories at Nestia.",
-      },
-      { property: "og:title", content: "Saved Wishlist — Nestia" },
-      {
-        property: "og:description",
-        content: "Keep track of your favorite pet supplies and saved wishlist items.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Saved Wishlist",
+      description: "View your saved pet essentials, nutrition, habitats, and accessories.",
+    }),
   }),
   component: WishlistPage,
 });

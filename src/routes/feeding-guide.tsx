@@ -1,38 +1,38 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, Check, Droplets, Info, Leaf } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { PRODUCTS } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
+import { CategoryDisabledNotice } from "@/components/CategoryDisabledNotice";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { ProductCard } from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/feeding-guide")({
   head: () => ({
-    meta: [
-      { title: "Feeding & Nutrition Guide — Nestia" },
-      {
-        name: "description",
-        content:
-          "General companion bird feeding guide covering formulated pellets, fresh produce, safe vs unsafe foods, and hydration.",
-      },
-      { property: "og:title", content: "Feeding & Nutrition Guide — Nestia" },
-      {
-        property: "og:description",
-        content:
-          "Practical everyday bird nutrition guidance, safe food lists, and curated organic feeding essentials.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Feeding & Nutrition Guide",
+      description:
+        "General companion bird feeding guide covering formulated pellets, fresh produce, safe vs unsafe foods, and hydration.",
+    }),
   }),
   component: FeedingGuidePage,
 });
 
 function FeedingGuidePage() {
-  const { locale } = useStore();
+  const { locale, storeConfig } = useStore();
   const isAr = locale === "ar";
   const t = COPY[locale];
+
+  if (!storeConfig.appearance.enabledCategories.includes("birds")) {
+    return (
+      <CategoryDisabledNotice
+        sectionNameEn="Bird Feeding Guide"
+        sectionNameAr="دليل تغذية الطيور"
+      />
+    );
+  }
 
   const foodGroups = [
     {
@@ -86,8 +86,10 @@ function FeedingGuidePage() {
         "Apple seeds and stone-fruit pits",
       ];
 
+  const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
   const nutritionProducts = PRODUCTS.filter(
-    (p) => p.category === "food" || p.slug === "stoneware-ceramic-feeder-duo",
+    (p) =>
+      !hiddenSet.has(p.id) && (p.category === "food" || p.slug === "stoneware-ceramic-feeder-duo"),
   );
 
   return (

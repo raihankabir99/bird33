@@ -1,39 +1,35 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GitCompareArrows, Plus, Trash2 } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { BIRD_PROFILES, getBirdProducts } from "@/data/avian-care";
 import { getProductById, type Product } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
+import { CategoryDisabledNotice } from "@/components/CategoryDisabledNotice";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { StoreImage } from "@/components/StoreImage";
 
 export const Route = createFileRoute("/bird-compare")({
   head: () => ({
-    meta: [
-      { title: "Bird Comparison — Nestia" },
-      {
-        name: "description",
-        content:
-          "Compare companion bird and parrot species side by side by price, age, temperament, and cage sizing requirements.",
-      },
-      { property: "og:title", content: "Bird Comparison — Nestia" },
-      {
-        property: "og:description",
-        content: "Compare parrot temperaments, habitat needs, and pricing side by side.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Bird Comparison",
+      description:
+        "Compare companion bird and parrot species side by side by price, age, temperament, and cage sizing requirements.",
+    }),
   }),
   component: BirdComparePage,
 });
 
 function BirdComparePage() {
-  const { locale, compareIds, toggleCompare, clearCompare, formatPrice } = useStore();
+  const { locale, storeConfig, compareIds, toggleCompare, clearCompare, formatPrice } = useStore();
   const t = COPY[locale];
   const isAr = locale === "ar";
-  const allBirds = getBirdProducts();
+  if (!storeConfig.appearance.enabledCategories.includes("birds")) {
+    return <CategoryDisabledNotice sectionNameEn="Bird Comparison" sectionNameAr="مقارنة الطيور" />;
+  }
+  const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
+  const allBirds = getBirdProducts().filter((b) => !hiddenSet.has(b.id));
 
   const comparedBirds = compareIds
     .map((id) => getProductById(id))

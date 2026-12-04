@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Info, Ruler } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { getCageReferencePreview, SPECIES_GUIDE } from "@/data/avian-care";
 import { PRODUCTS } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
+import { CategoryDisabledNotice } from "@/components/CategoryDisabledNotice";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { ProductCard } from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
@@ -19,31 +21,17 @@ import {
 
 export const Route = createFileRoute("/cage-guide")({
   head: () => ({
-    meta: [
-      { title: "Cage Size Recommendation Preview — Nestia" },
-      {
-        name: "description",
-        content:
-          "Interactive frontend preview to estimate recommended cage dimensions and bar spacing by bird species and count.",
-      },
-      {
-        property: "og:title",
-        content: "Cage Size Recommendation Preview — Nestia",
-      },
-      {
-        property: "og:description",
-        content:
-          "Check minimum reference cage dimensions and safe bar spacing before choosing an aviary.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Cage Size Recommendation Preview",
+      description:
+        "Interactive frontend preview to estimate recommended cage dimensions and bar spacing by bird species and count.",
+    }),
   }),
   component: CageGuidePage,
 });
 
 function CageGuidePage() {
-  const { locale } = useStore();
+  const { locale, storeConfig } = useStore();
   const isAr = locale === "ar";
   const t = COPY[locale];
 
@@ -56,15 +44,28 @@ function CageGuidePage() {
     [speciesId, birdCount],
   );
 
-  const recommendedProducts = useMemo(
-    () =>
-      PRODUCTS.filter((p) => recommendation.recommendedSlugs.includes(p.slug)).concat(
-        PRODUCTS.filter(
-          (p) => p.category === "cages" && !recommendation.recommendedSlugs.includes(p.slug),
-        ),
+  const recommendedProducts = useMemo(() => {
+    const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
+    return PRODUCTS.filter(
+      (p) => !hiddenSet.has(p.id) && recommendation.recommendedSlugs.includes(p.slug),
+    ).concat(
+      PRODUCTS.filter(
+        (p) =>
+          !hiddenSet.has(p.id) &&
+          p.category === "cages" &&
+          !recommendation.recommendedSlugs.includes(p.slug),
       ),
-    [recommendation.recommendedSlugs],
-  );
+    );
+  }, [recommendation.recommendedSlugs, storeConfig.appearance.hiddenProductIds]);
+
+  const hasBirdsOrCages =
+    storeConfig.appearance.enabledCategories.includes("birds") ||
+    storeConfig.appearance.enabledCategories.includes("cages");
+  if (!hasBirdsOrCages) {
+    return (
+      <CategoryDisabledNotice sectionNameEn="Cage Size Guide" sectionNameAr="دليل مقاس الأقفاص" />
+    );
+  }
 
   const numericWidth = Number(availableWidth);
   const widthFits = !Number.isNaN(numericWidth) && numericWidth >= recommendation.minWidthCm;

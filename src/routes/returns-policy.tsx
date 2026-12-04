@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { RotateCcw, Sliders } from "lucide-react";
+import { Mail, RotateCcw } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -7,21 +8,11 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/returns-policy")({
   head: () => ({
-    meta: [
-      { title: "Return & Refund Policy — Nestia" },
-      {
-        name: "description",
-        content:
-          "Configurable return, exchange, and hygiene guidelines for pet supplies, cages, grooming products, and accessories.",
-      },
-      { property: "og:title", content: "Return & Refund Policy — Nestia" },
-      {
-        property: "og:description",
-        content: "Editable return and exchange guidelines for the white-label pet store template.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Return & Refund Policy",
+      description:
+        "Return, exchange, and hygiene guidelines for pet supplies, cages, grooming products, and accessories.",
+    }),
   }),
   component: ReturnsPolicyPage,
 });
@@ -76,9 +67,9 @@ function ReturnsPolicyPage() {
             </Link>
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link to="/store-settings" className="gap-2">
-              <Sliders className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>{isAr ? "تعديل السياسة" : "Edit Policy"}</span>
+            <Link to="/contact" className="gap-2">
+              <Mail className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>{isAr ? "تواصل معنا" : "Contact Us"}</span>
             </Link>
           </Button>
         </div>

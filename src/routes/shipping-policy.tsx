@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Sliders, Truck } from "lucide-react";
+import { Mail, Truck } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -7,21 +8,11 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/shipping-policy")({
   head: () => ({
-    meta: [
-      { title: "Shipping Policy — Nestia" },
-      {
-        name: "description",
-        content:
-          "Configurable local shipping thresholds, standard delivery fees, and climate-safe pet supply handling policy.",
-      },
-      { property: "og:title", content: "Shipping Policy — Nestia" },
-      {
-        property: "og:description",
-        content: "Editable storefront shipping policy and delivery rules.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Shipping Policy",
+      description:
+        "Local shipping thresholds, standard delivery fees, and climate-safe pet supply handling policy.",
+    }),
   }),
   component: ShippingPolicyPage,
 });
@@ -87,9 +78,9 @@ function ShippingPolicyPage() {
             </Link>
           </div>
           <Button asChild variant="outline" size="sm">
-            <Link to="/store-settings" className="gap-2">
-              <Sliders className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>{isAr ? "تعديل السياسة" : "Edit Policy"}</span>
+            <Link to="/contact" className="gap-2">
+              <Mail className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>{isAr ? "تواصل معنا" : "Contact Us"}</span>
             </Link>
           </Button>
         </div>

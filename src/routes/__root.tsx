@@ -3,6 +3,7 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  useLocation,
   useRouter,
   HeadContent,
   Scripts,
@@ -18,7 +19,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { CartDrawer } from "@/components/CartDrawer";
 import { WhatsAppShortcut } from "@/components/WhatsAppShortcut";
 import { Toaster } from "@/components/ui/sonner";
-import { DEFAULT_STORE_CONFIG } from "@/config/store-config";
+import { DEFAULT_STORE_CONFIG, getStoreMetaTags } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 
 function NotFoundComponent() {
@@ -117,24 +118,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      {
-        title: `${DEFAULT_STORE_CONFIG.identity.name.en} (${DEFAULT_STORE_CONFIG.identity.name.ar})`,
-      },
-      {
-        name: "description",
-        content: DEFAULT_STORE_CONFIG.identity.description.en,
-      },
-      { property: "og:site_name", content: DEFAULT_STORE_CONFIG.identity.name.en },
-      {
-        property: "og:title",
-        content: `${DEFAULT_STORE_CONFIG.identity.name.en} (${DEFAULT_STORE_CONFIG.identity.name.ar})`,
-      },
-      {
-        property: "og:description",
-        content: DEFAULT_STORE_CONFIG.identity.description.en,
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      ...getStoreMetaTags({ bilingualRoot: true }),
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -186,7 +170,23 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function AppLayout() {
   const { locale } = useStore();
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith("/admin");
   const skipText = COPY[locale].nav.skipToContent;
+
+  if (isAdminRoute) {
+    return (
+      <div className="min-h-screen bg-surface text-foreground" suppressHydrationWarning>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg"
+        >
+          {skipText}
+        </a>
+        <Outlet />
+      </div>
+    );
+  }
 
   return (
     <div

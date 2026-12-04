@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { HelpCircle, Mail, Sliders } from "lucide-react";
+import { HelpCircle, Mail, ShoppingBag } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -13,21 +14,11 @@ import {
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
-    meta: [
-      { title: "Frequently Asked Questions — Nestia" },
-      {
-        name: "description",
-        content:
-          "Answers covering delivery thresholds, return policies, multi-pet categories, bilingual Arabic RTL support, and demo checkout behavior.",
-      },
-      { property: "og:title", content: "Frequently Asked Questions — Nestia" },
-      {
-        property: "og:description",
-        content: "Storefront FAQ covering shipping, returns, customization, and care guides.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Frequently Asked Questions",
+      description:
+        "Answers covering delivery thresholds, return policies, multi-pet categories, bilingual Arabic RTL support, and demo order preview.",
+    }),
   }),
   component: FaqPage,
 });
@@ -47,8 +38,8 @@ function FaqPage() {
         ? "كيف يتم احتساب التوصيل المجاني ورسوم الشحن؟"
         : "How are delivery fees and free shipping calculated?",
       a: isAr
-        ? `تتأهل الطلبات التي تبلغ قيمتها ${thresholdFormatted} أو أكثر للتوصيل المحلي المجاني داخل نطاق المتجر، بينما تُحتسب رسوم قدرها ${stdFeeFormatted} للطلبات الأقل. يمكن تعديل هذه القيم في أي وقت من صفحة تخصيص المتجر.`
-        : `Orders meeting ${thresholdFormatted} or more qualify for complimentary local delivery within the store city; orders below that carry a configured ${stdFeeFormatted} fee. Store owners can adjust both thresholds in Store Customizer.`,
+        ? `تتأهل الطلبات التي تبلغ قيمتها ${thresholdFormatted} أو أكثر للتوصيل المحلي المجاني داخل نطاق المتجر، بينما تُحتسب رسوم قدرها ${stdFeeFormatted} للطلبات الأقل وفق سياسة التوصيل المعتمدة.`
+        : `Orders meeting ${thresholdFormatted} or more qualify for complimentary local delivery within the store city; orders below that carry a standard ${stdFeeFormatted} delivery fee.`,
     },
     {
       id: "categories",
@@ -127,8 +118,8 @@ function FaqPage() {
           </h2>
           <p className="text-xs leading-relaxed text-muted-foreground">
             {isAr
-              ? "يمكنك التواصل مع المتجر أو تعديل الأسئلة والسياسات مباشرة عبر أداة التخصيص."
-              : "Reach out via the Contact page or configure store rules live in Store Customizer."}
+              ? "تواصل مع فريق المتجر عبر صفحة التواصل أو راجع تفاصيل الشحن والمنتجات مباشرة."
+              : "Reach out via the Contact page for product questions, order inquiries, or care guidance."}
           </p>
           <div className="flex flex-col gap-2.5 pt-1">
             <Button
@@ -141,9 +132,9 @@ function FaqPage() {
               </Link>
             </Button>
             <Button asChild variant="outline" className="h-11 bg-background">
-              <Link to="/store-settings" className="gap-2">
-                <Sliders className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>{isAr ? "تخصيص القالب" : "Store Customizer"}</span>
+              <Link to="/shop" search={{}} className="gap-2">
+                <ShoppingBag className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>{isAr ? "تصفح المنتجات" : "Browse Shop"}</span>
               </Link>
             </Button>
           </div>

@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Expand, FileText, GitCompareArrows, Heart, ShoppingBag, Star } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { BIRD_PROFILES, getBirdByIdOrSlug, getBirdProducts } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { CategoryDisabledNotice } from "@/components/CategoryDisabledNotice";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { StoreImage } from "@/components/StoreImage";
 import { BirdCard } from "@/components/BirdCard";
@@ -20,19 +22,12 @@ export const Route = createFileRoute("/birds/$id")({
   },
   head: ({ loaderData }) => {
     const bird = loaderData?.bird;
-    const title = bird ? `${bird.name.en} — Nestia` : "Bird Profile — Nestia";
+    const pageTitle = bird ? bird.name.en : "Bird Profile";
     const description = bird
       ? bird.shortDescription.en
-      : "Companion bird profile and care guidance at Nestia.";
+      : "Companion bird profile and care guidance.";
     return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "product" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
+      meta: getStoreMetaTags({ pageTitle, description, ogType: "product" }),
     };
   },
   component: BirdDetailPage,
@@ -42,6 +37,7 @@ function BirdDetailPage() {
   const { bird } = Route.useLoaderData();
   const {
     locale,
+    storeConfig,
     addToCart,
     isWishlisted,
     toggleWishlist,
@@ -63,6 +59,10 @@ function BirdDetailPage() {
     }
   }, [bird?.id, recordRecentlyViewed]);
 
+  if (!storeConfig.appearance.enabledCategories.includes("birds")) {
+    return <CategoryDisabledNotice sectionNameEn="Birds Catalog" sectionNameAr="قسم الطيور" />;
+  }
+
   if (!bird) {
     return (
       <div className="container-store py-20 text-center">
@@ -80,8 +80,9 @@ function BirdDetailPage() {
   const activeImage = bird.images[selectedImageIdx] ?? bird.images[0] ?? "";
   const wishlisted = isWishlisted(bird.id);
   const compared = isCompared(bird.id);
+  const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
   const relatedBirds = getBirdProducts()
-    .filter((item) => item.id !== bird.id)
+    .filter((item) => item.id !== bird.id && !hiddenSet.has(item.id))
     .slice(0, 3);
 
   const notProvidedLabel = isAr ? "غير مرفق" : "Documentation not provided";

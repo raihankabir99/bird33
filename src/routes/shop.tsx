@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Check, ChevronDown, Filter, Search, SlidersHorizontal, X } from "lucide-react";
 import { getCategoryById, PRODUCTS, type CategoryId, type Product } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
-import { ALL_CATEGORY_IDS } from "@/config/store-config";
+import { ALL_CATEGORY_IDS, getStoreMetaTags } from "@/config/store-config";
 import { filterProducts, type SortOption } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { ProductCard } from "@/components/ProductCard";
@@ -49,21 +49,11 @@ function validateShopSearch(raw: Record<string, unknown>): ShopSearch {
 export const Route = createFileRoute("/shop")({
   validateSearch: validateShopSearch,
   head: () => ({
-    meta: [
-      { title: "Shop All Products — Nestia" },
-      {
-        name: "description",
-        content:
-          "Filter and shop pet essentials across cats, dogs, birds, aquatics, small pets, nutrition, toys, cages, and grooming.",
-      },
-      { property: "og:title", content: "Shop All Products — Nestia" },
-      {
-        property: "og:description",
-        content: "Search and filter multi-pet supplies across enabled store categories.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Shop All Products",
+      description:
+        "Filter and shop pet essentials across cats, dogs, birds, aquatics, small pets, nutrition, toys, cages, and grooming.",
+    }),
   }),
   component: ShopPage,
 });
@@ -71,7 +61,7 @@ export const Route = createFileRoute("/shop")({
 function ShopPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/shop" });
-  const { locale, isRtl, enabledCategories, formatPrice } = useStore();
+  const { locale, isRtl, storeConfig, enabledCategories, formatPrice } = useStore();
   const isAr = locale === "ar";
   const t = COPY[locale];
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -83,8 +73,14 @@ function ShopPage() {
     void navigate({ search: next, replace: true });
   };
 
-  const filtered = filterProducts(PRODUCTS, {
-    category: search.category ?? "all",
+  const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
+  const enabledSet = new Set(enabledCategories.map((c) => c.id));
+  const activeCategoryParam =
+    search.category && enabledSet.has(search.category) ? search.category : undefined;
+  const visibleCatalog = PRODUCTS.filter((p) => !hiddenSet.has(p.id));
+
+  const filtered = filterProducts(visibleCatalog, {
+    category: activeCategoryParam ?? "all",
     enabledCategories: enabledCategories.map((c) => c.id),
     ...(search.q ? { query: search.q } : {}),
     ...(search.sort ? { sort: search.sort } : {}),
@@ -92,8 +88,8 @@ function ShopPage() {
     ...(search.maxPrice ? { maxPrice: search.maxPrice } : {}),
   });
 
-  const activeCategoryObj = search.category ? getCategoryById(search.category) : undefined;
-  const hasFilters = Boolean(search.category || search.q || search.inStock || search.maxPrice);
+  const activeCategoryObj = activeCategoryParam ? getCategoryById(activeCategoryParam) : undefined;
+  const hasFilters = Boolean(activeCategoryParam || search.q || search.inStock || search.maxPrice);
 
   return (
     <div className="container-store py-8 lg:py-14">

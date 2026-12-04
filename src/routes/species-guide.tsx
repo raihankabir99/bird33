@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Search, Sparkles, X } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { JOURNAL_ARTICLES, SPECIES_GUIDE, type SpeciesGuideEntry } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
+import { CategoryDisabledNotice } from "@/components/CategoryDisabledNotice";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { StoreImage } from "@/components/StoreImage";
 import { Button } from "@/components/ui/button";
@@ -19,28 +21,17 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/species-guide")({
   head: () => ({
-    meta: [
-      { title: "Species & Breed Guide — Nestia" },
-      {
-        name: "description",
-        content:
-          "Explore companion bird species profiles, temperament, habitat notes, diet basics, and housing needs in Arabic and English.",
-      },
-      { property: "og:title", content: "Species & Breed Guide — Nestia" },
-      {
-        property: "og:description",
-        content:
-          "Compare companion bird species temperament, diet, and housing expectations before adopting.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Species & Breed Guide",
+      description:
+        "Explore companion bird species profiles, temperament, habitat notes, diet basics, and housing needs in Arabic and English.",
+    }),
   }),
   component: SpeciesGuidePage,
 });
 
 function SpeciesGuidePage() {
-  const { locale } = useStore();
+  const { locale, storeConfig } = useStore();
   const isAr = locale === "ar";
   const t = COPY[locale];
 
@@ -74,6 +65,15 @@ function SpeciesGuidePage() {
       return haystack.includes(q);
     });
   }, [query, sizeFilter]);
+
+  if (!storeConfig.appearance.enabledCategories.includes("birds")) {
+    return (
+      <CategoryDisabledNotice
+        sectionNameEn="Bird Species Guide"
+        sectionNameAr="دليل أنواع الطيور"
+      />
+    );
+  }
 
   const sizeLabel = (size: SpeciesGuideEntry["sizeClass"]) => {
     if (size === "small") return isAr ? "صغير" : "Small";

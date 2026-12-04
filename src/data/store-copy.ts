@@ -13,34 +13,34 @@ export const STORE_INFO = {
 export const STORE_BENEFITS = [
   {
     id: "delivery",
-    title: { en: "Configurable Local Delivery", ar: "توصيل محلي قابل للتخصيص" },
+    title: { en: "Reliable Local Delivery", ar: "توصيل محلي موثوق" },
     body: {
-      en: "Climate-safe local delivery rules and complimentary shipping thresholds customized per client store.",
-      ar: "إعدادات توصيل محلي آمنة مع حد شحن مجاني قابل للتعديل حسب سياسة كل متجر.",
+      en: "Climate-safe local delivery with clear complimentary shipping thresholds on qualifying orders.",
+      ar: "توصيل محلي آمن ومناسب مع ميزة الشحن المجاني للطلبات التي تتجاوز الحد المحدد.",
     },
   },
   {
     id: "vet",
     title: { en: "Pet-Safe Curation Standards", ar: "معايير اختيار آمنة للحيوانات" },
     body: {
-      en: "Showcases non-toxic materials, clean nutrition ingredients, and thoughtful everyday pet habitats.",
-      ar: "عرض واضح للخامات غير السامة والمكونات الغذائية النظيفة والمساكن المريحة.",
+      en: "Thoughtfully selected non-toxic materials, clean nutrition ingredients, and comfortable habitats.",
+      ar: "اختيار دقيق للخامات غير السامة والمكونات الغذائية النظيفة والمساكن المريحة.",
     },
   },
   {
     id: "guidance",
-    title: { en: "Arabic RTL & English Ready", ar: "دعم كامل للعربية والإنجليزية" },
+    title: { en: "Bilingual Care Support", ar: "إرشاد ودعم ثنائي اللغة" },
     body: {
-      en: "Complete bilingual storefronts with natural Arabic right-to-left layout and instant English switching.",
-      ar: "واجهة ثنائية اللغة مصممة بعناية للعربية (RTL) والإنجليزية (LTR) بسلاسة تامة.",
+      en: "Complete Arabic and English storefront experience with practical pet care guides and nutrition tips.",
+      ar: "تجربة تسوق متكاملة باللغتين العربية والإنجليزية مع أدلة عناية عملية ونصائح تغذية.",
     },
   },
   {
     id: "returns",
-    title: { en: "Clear Storefront Policies", ar: "سياسات واضحة وقابلة للتعديل" },
+    title: { en: "Clear Return & Care Policies", ar: "سياسات واضحة وشفافة" },
     body: {
-      en: "Editable shipping, return, privacy, and terms pages managed from one central configuration.",
-      ar: "صفحات شحن واسترجاع وخصوصية وشروط قابلة للتعديل من لوحة إعدادات موحدة.",
+      en: "Straightforward shipping, return, privacy, and support guidelines tailored for pet families.",
+      ar: "إرشادات واضحة للشحن والاسترجاع والخصوصية والدعم لخدمة أصحاب الحيوانات الأليفة.",
     },
   },
 ];
@@ -280,7 +280,7 @@ export const COPY: Record<
     announcement: DEFAULT_STORE_CONFIG.appearance.announcement.en,
     demoTag: "Demo",
     demoBanner:
-      "White-label frontend template — branding, categories, prices, reviews, and checkout are interactive demo data.",
+      "Frontend storefront preview — catalog pricing, sample reviews, and checkout are interactive demo data.",
     nav: {
       home: "Home",
       shop: "Shop All",
@@ -305,38 +305,38 @@ export const COPY: Record<
       subtitle: DEFAULT_STORE_CONFIG.appearance.heroSubtitle.en,
       primaryCta: DEFAULT_STORE_CONFIG.appearance.heroPrimaryCta.en,
       secondaryCta: DEFAULT_STORE_CONFIG.appearance.heroSecondaryCta.en,
-      locationNote: "Customize business info, categories, and colors live in Store Settings.",
+      locationNote: "Thoughtful everyday care, nutrition, and habitats for every companion pet.",
       trustItems: [
-        "Configurable store branding",
-        "Arabic RTL & English LTR",
-        "Clean multi-pet catalog",
+        "Pet-safe natural materials",
+        "Fast local delivery options",
+        "Bilingual Arabic & English care",
       ],
     },
     sections: {
       categoriesTitle: "Shop by Category",
-      categoriesSub: "Enable or hide pet categories per client business in Store Settings.",
+      categoriesSub: "Explore curated essentials tailored for every companion pet at home.",
       categoriesLink: "View all products",
       collectionTitle: "Curated Storefront Picks",
       collectionSub: "Browse featured items, best sellers, new arrivals, and special offers.",
       bestSellersTitle: "Best Sellers",
-      bestSellersSub: "Popular demo items across cats, dogs, birds, aquatics, and grooming.",
+      bestSellersSub: "Popular essentials across cats, dogs, birds, aquatics, and grooming.",
       popularBirdsTitle: "Companion Birds",
       popularBirdsSub: "Demo availability — socialized companions prepared with care guidance.",
       accessoriesTitle: "Accessories & Care",
       accessoriesSub: "Natural wood, ceramic bowls, grooming essentials, and travel carriers.",
       viewAll: "Explore full catalog",
       benefitsTitle: "Why Shop With Us",
-      aboutTitle: "Designed to Adapt to Every Pet Store",
+      aboutTitle: "Thoughtful Care for Every Companion Pet",
       aboutBody1:
-        "This clean white-label pet store template brings calm editorial typography, neutral surfaces, and mobile-first navigation to pet boutiques, pet food shops, bird specialists, and grooming studios.",
+        "Nestia brings calm design, reliable pet nutrition, breathable habitats, and gentle grooming care together in one organized storefront.",
       aboutBody2:
-        "Replace store identity, brand colors, enabled categories, contact channels, and policies from one central configuration without rebuilding your storefront.",
+        "From hand-picked natural accessories to practical feeding and housing guides, every detail is built around pet comfort and clarity.",
       aboutCta: "Browse the catalog",
       reviewsTitle: "Customer Reviews (Demo Preview)",
-      reviewsSub: "Clearly marked sample placeholders ready to be replaced with verified reviews.",
+      reviewsSub: "Clearly marked sample placeholders ready for verified customer feedback.",
       contactTitle: "Visit & Contact Store",
       contactSub:
-        "Business details below update live from Store Configuration. Form submission runs in frontend preview mode.",
+        "Reach our team using the details below or test an inquiry in frontend preview mode.",
     },
     product: {
       addToCart: "Add to Cart",
@@ -443,15 +443,14 @@ export const COPY: Record<
       storeCol: "Policies & Support",
       visitCol: "Store Information",
       demoFooterNotice:
-        "White-Label Demo Storefront: Business details, reviews, and checkout are frontend demo placeholders.",
+        "Demo Storefront Preview: Business details, reviews, and checkout are frontend demo placeholders.",
       copyright: "All rights reserved.",
     },
   },
   ar: {
     announcement: DEFAULT_STORE_CONFIG.appearance.announcement.ar,
     demoTag: "تجريبي",
-    demoBanner:
-      "قالب متجر قابل للتخصيص — الهوية والأقسام والأسعار والتقييمات ونموذج الطلب بيانات عرض تجريبية.",
+    demoBanner: "واجهة عرض تجريبية للمتجر — الأسعار والتقييمات ونموذج الطلب بيانات عرض تجريبية.",
     nav: {
       home: "الرئيسية",
       shop: "كل المنتجات",
@@ -476,16 +475,16 @@ export const COPY: Record<
       subtitle: DEFAULT_STORE_CONFIG.appearance.heroSubtitle.ar,
       primaryCta: DEFAULT_STORE_CONFIG.appearance.heroPrimaryCta.ar,
       secondaryCta: DEFAULT_STORE_CONFIG.appearance.heroSecondaryCta.ar,
-      locationNote: "خصص الاسم التجاري والألوان والأقسام مباشرة عبر صفحة إعدادات المتجر.",
+      locationNote: "تغذية متوازنة ومساكن أنيقة وإكسسوارات مختارة بعناية لكل حيوان أليف.",
       trustItems: [
-        "هوية وألوان قابلة للتخصيص",
-        "دعم عربي RTL وإنجليزي LTR",
-        "كتالوج شامل لجميع الحيوانات الأليفة",
+        "خامات طبيعية وآمنة للحيوانات",
+        "توصيل محلي مرن وسريع",
+        "أدلة عناية وتغذية باللغتين",
       ],
     },
     sections: {
       categoriesTitle: "تسوّق حسب القسم",
-      categoriesSub: "يمكنك تفعيل أو إخفاء الأقسام التي تلائم نشاط كل عميل من صفحة التخصيص.",
+      categoriesSub: "اكتشف مستلزمات مختارة بعناية تناسب احتياجات حيوانك الأليف.",
       categoriesLink: "عرض كل المنتجات",
       collectionTitle: "مختارات المتجر",
       collectionSub: "تصفح المنتجات المميزة، الأكثر مبيعاً، وصل حديثاً، والعروض الخاصة.",
@@ -497,17 +496,17 @@ export const COPY: Record<
       accessoriesSub: "أوعية خزفية، مجاثم طبيعية، منتجات استحمام وحقائب تنقل.",
       viewAll: "استكشف المتجر بالكامل",
       benefitsTitle: "لماذا تتسوق معنا",
-      aboutTitle: "قالب مصمم ليناسب كل متجر حيوانات أليفة",
+      aboutTitle: "عناية متكاملة لكل حيوان أليف في منزلك",
       aboutBody1:
-        "يجمع هذا القالب بين التصميم النظيف الهادئ وتجربة التصفح السريعة على الجوال ليلائم متاجر الحيوانات الأليفة، محلات الأغذية، متاجر الطيور، ومراكز العناية والتجميل.",
+        "يجمع متجر نستيا بين التغذية الموثوقة، والمساكن المريحة، ومنتجات الاستحمام اللطيفة، والإكسسوارات العملية في تجربة تسوق هادئة وواضحة.",
       aboutBody2:
-        "يمكن تعديل الهوية والألوان والأقسام المفعّلة ومعلومات التواصل والسياسات من مصدر إعدادات مركزي واحد بسهولة.",
+        "من المستلزمات اليومية المختارة بعناية إلى أدلة التغذية والتهيئة المنزلية، نهتم بكل تفصيل يمنح أليفك راحة وأماناً دائمين.",
       aboutCta: "تصفح المتجر",
       reviewsTitle: "تقييمات العملاء (معاينة تجريبية)",
-      reviewsSub: "نماذج توضيحية يمكن استبدالها بتقييمات موثقة عند الربط الفعلي.",
+      reviewsSub: "نماذج توضيحية توضح عرض تجارب العملاء وتقييمات المنتجات.",
       contactTitle: "زيارة المعرض والتواصل",
       contactSub:
-        "تتحدث بيانات التواصل أدناه مباشرة من إعدادات المتجر، ويعمل النموذج بوضع المعاينة الأمامية.",
+        "تواصل معنا عبر القنوات الموضحة أدناه أو جرّب إرسال استفسار في وضع المعاينة الأمامية.",
     },
     product: {
       addToCart: "أضف إلى السلة",

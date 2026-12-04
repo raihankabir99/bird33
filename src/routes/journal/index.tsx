@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark, Clock, Search, X } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { JOURNAL_ARTICLES, type JournalCategory } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -12,22 +13,11 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/journal/")({
   head: () => ({
-    meta: [
-      { title: "Pet & Avian Care Journal — Nestia" },
-      {
-        name: "description",
-        content:
-          "Read bilingual sample avian care guides covering nutrition, cage sizing, feather hydration, and daily enrichment.",
-      },
-      { property: "og:title", content: "Pet & Avian Care Journal — Nestia" },
-      {
-        property: "og:description",
-        content:
-          "Practical educational guides on parrot nutrition, perches, hygiene, and everyday wellbeing.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Pet & Avian Care Journal",
+      description:
+        "Read bilingual sample pet and avian care guides covering nutrition, cage sizing, hydration, and daily enrichment.",
+    }),
   }),
   component: JournalIndexPage,
 });

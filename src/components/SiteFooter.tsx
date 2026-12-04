@@ -25,13 +25,15 @@ export function SiteFooter() {
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               {identity.tagline[locale]}
             </p>
-            <button
-              type="button"
-              onClick={toggleLocale}
-              className="inline-flex h-9 cursor-pointer items-center text-xs font-medium text-primary underline-offset-4 hover:underline"
-            >
-              {t.nav.languageSwitch}
-            </button>
+            {storeConfig.localization.enabledLanguages.length > 1 && (
+              <button
+                type="button"
+                onClick={toggleLocale}
+                className="inline-flex h-9 cursor-pointer items-center text-xs font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t.nav.languageSwitch}
+              </button>
+            )}
           </div>
 
           <div className="space-y-3">
@@ -160,8 +162,8 @@ export function SiteFooter() {
             ) : (
               <p className="text-xs text-muted-foreground">
                 {isAr
-                  ? "تفاصيل التواصل مخفية حالياً من إعدادات العرض."
-                  : "Store contact details are currently hidden via Store Settings."}
+                  ? "تفاصيل التواصل غير معروضة حالياً."
+                  : "Store contact details are currently hidden."}
               </p>
             )}
             <div className="flex flex-wrap gap-3 pt-2 text-xs">
@@ -171,11 +173,8 @@ export function SiteFooter() {
               <Link to="/contact" className="hover:text-foreground hover:underline">
                 {isAr ? "تواصل" : "Contact"}
               </Link>
-              <Link to="/store-settings" className="font-medium text-primary hover:underline">
-                {isAr ? "تخصيص القالب" : "Store Settings"}
-              </Link>
-              <Link to="/admin" className="hover:text-foreground hover:underline">
-                {isAr ? "لوحة الإدارة" : "Admin UI"}
+              <Link to="/journal" className="hover:text-foreground hover:underline">
+                {isAr ? "مجلة العناية" : "Care Journal"}
               </Link>
             </div>
           </div>

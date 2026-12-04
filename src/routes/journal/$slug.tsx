@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark, Clock, Info, Share2 } from "lucide-react";
 import { toast } from "sonner";
+import { getStoreMetaTags } from "@/config/store-config";
 import { JOURNAL_ARTICLES } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -16,19 +17,12 @@ export const Route = createFileRoute("/journal/$slug")({
   },
   head: ({ loaderData }) => {
     const article = loaderData?.article;
-    const title = article ? `${article.title.en} — Nestia Journal` : "Guide Not Found — Nestia";
+    const pageTitle = article ? `${article.title.en} — Journal` : "Guide Not Found";
     const description = article
       ? article.excerpt.en
-      : "Explore avian and pet care guides and educational articles at Nestia.";
+      : "Explore avian and pet care guides and educational articles.";
     return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "article" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
+      meta: getStoreMetaTags({ pageTitle, description, ogType: "article" }),
     };
   },
   component: JournalArticlePage,

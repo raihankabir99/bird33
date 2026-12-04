@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { toast } from "sonner";
+import { getStoreMetaTags } from "@/config/store-config";
 import { getCategoryById, getProductBySlug, PRODUCTS } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/product/$slug")({
   },
   head: ({ loaderData }) => {
     const product = loaderData?.product;
-    const title = product ? `${product.name.en} — Nestia` : "Product Unavailable — Nestia";
+    const pageTitle = product ? product.name.en : "Product Unavailable";
     const description = product
       ? `${product.shortDescription.en}`
       : "Explore curated pet food, beds, cages, grooming, and accessories.";
@@ -54,14 +55,7 @@ export const Route = createFileRoute("/product/$slug")({
       : null;
 
     return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "product" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
+      meta: getStoreMetaTags({ pageTitle, description, ogType: "product" }),
       ...(productSchema
         ? {
             scripts: [
@@ -132,8 +126,8 @@ function ProductDetailPage() {
     if (!num || num === "966500000000") {
       toast.info(
         isAr
-          ? "معاينة زر واتساب: أضف رقم واتساب حقيقي في صفحة إعدادات المتجر لتفعيل المحادثة المباشرة."
-          : "WhatsApp enquiry preview: configure a live WhatsApp number in Store Settings to enable direct chat.",
+          ? "معاينة زر واتساب: رقم الواتساب التجاري غير مهيأ حالياً."
+          : "WhatsApp enquiry preview: no live store WhatsApp number is configured.",
       );
       return;
     }
@@ -145,15 +139,20 @@ function ProductDetailPage() {
     window.location.href = `https://wa.me/${num}?text=${text}`;
   };
 
-  const related = PRODUCTS.filter(
-    (item) => item.id !== product.id && item.category === product.category,
-  ).slice(0, 4);
+  const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
+  const enabledSet = new Set(storeConfig.appearance.enabledCategories);
+  const visibleCatalog = PRODUCTS.filter(
+    (item) => !hiddenSet.has(item.id) && enabledSet.has(item.category),
+  );
+  const related = visibleCatalog
+    .filter((item) => item.id !== product.id && item.category === product.category)
+    .slice(0, 4);
   const fallbackRelated =
     related.length >= 4
       ? related
       : [
           ...related,
-          ...PRODUCTS.filter(
+          ...visibleCatalog.filter(
             (item) => item.id !== product.id && !related.some((r) => r.id === item.id),
           ),
         ].slice(0, 4);

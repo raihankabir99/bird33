@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, CreditCard, Info, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { getStoreMetaTags } from "@/config/store-config";
 import { getProductById } from "@/data/catalog";
 import { COPY, type DemoOrder } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -15,21 +16,11 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
-    meta: [
-      { title: "Shopping Cart & Checkout Preview — Nestia" },
-      {
-        name: "description",
-        content:
-          "Review cart items, adjust quantities, estimate totals, and test the frontend checkout preview.",
-      },
-      { property: "og:title", content: "Shopping Cart & Checkout Preview — Nestia" },
-      {
-        property: "og:description",
-        content: "Manage your shopping cart and test the frontend demo checkout experience.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: getStoreMetaTags({
+      pageTitle: "Shopping Cart & Checkout Preview",
+      description:
+        "Review cart items, adjust quantities, estimate totals, and test the frontend checkout preview.",
+    }),
   }),
   component: CartPage,
 });
