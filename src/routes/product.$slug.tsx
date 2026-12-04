@@ -31,9 +31,7 @@ export const Route = createFileRoute("/product/$slug")({
   },
   head: ({ loaderData }) => {
     const product = loaderData?.product;
-    const title = product
-      ? `${product.name.en} — Pet Store Product`
-      : "Product Unavailable — Pet Store";
+    const title = product ? `${product.name.en} — Nestia` : "Product Unavailable — Nestia";
     const description = product
       ? `${product.shortDescription.en}`
       : "Explore curated pet food, beds, cages, grooming, and accessories.";
@@ -404,7 +402,7 @@ function ProductDetailPage() {
         <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
           {t.product.relatedTitle}
         </h2>
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
           {fallbackRelated.map((item) => (
             <ProductCard key={item.id} product={item} />
           ))}

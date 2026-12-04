@@ -20,7 +20,7 @@ import {
 export const Route = createFileRoute("/cage-guide")({
   head: () => ({
     meta: [
-      { title: "Cage Size Recommendation Preview — Bird Lovers (هواة الببغاء)" },
+      { title: "Cage Size Recommendation Preview — Nestia" },
       {
         name: "description",
         content:
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/cage-guide")({
       },
       {
         property: "og:title",
-        content: "Cage Size Recommendation Preview — Bird Lovers (هواة الببغاء)",
+        content: "Cage Size Recommendation Preview — Nestia",
       },
       {
         property: "og:description",
@@ -126,6 +126,7 @@ function CageGuidePage() {
                 <button
                   key={count}
                   type="button"
+                  aria-pressed={birdCount === count}
                   onClick={() => setBirdCount(count)}
                   className={`h-11 cursor-pointer rounded-lg border text-sm font-semibold tabular-nums transition-colors ${
                     birdCount === count
@@ -239,7 +240,7 @@ function CageGuidePage() {
             </Link>
           </Button>
         </div>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {recommendedProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

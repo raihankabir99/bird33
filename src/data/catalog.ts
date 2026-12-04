@@ -153,7 +153,7 @@ export const CATEGORIES: CategoryItem[] = [
 ];
 
 export const SAMPLE_BRANDS: { id: string; name: string; focus: BilingualText }[] = [
-  { id: "br-1", name: "Sakan Naturals", focus: { en: "Organic Nutrition", ar: "تغذية عضوية" } },
+  { id: "br-1", name: "Nestia Naturals", focus: { en: "Organic Nutrition", ar: "تغذية عضوية" } },
   { id: "br-2", name: "Olive & Feather", focus: { en: "Perches & Aviaries", ar: "أقفاص ومجاثم" } },
   {
     id: "br-3",

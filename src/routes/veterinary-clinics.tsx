@@ -17,7 +17,7 @@ import {
 export const Route = createFileRoute("/veterinary-clinics")({
   head: () => ({
     meta: [
-      { title: "Veterinary Clinics Directory Preview — Bird Lovers (هواة الببغاء)" },
+      { title: "Veterinary Clinics Directory Preview — Nestia" },
       {
         name: "description",
         content:
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/veterinary-clinics")({
       },
       {
         property: "og:title",
-        content: "Veterinary Clinics Directory Preview — Bird Lovers (هواة الببغاء)",
+        content: "Veterinary Clinics Directory Preview — Nestia",
       },
       {
         property: "og:description",

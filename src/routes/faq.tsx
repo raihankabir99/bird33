@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { HelpCircle, Sliders } from "lucide-react";
-import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { HelpCircle, Mail, Sliders } from "lucide-react";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -15,13 +14,13 @@ import {
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "Frequently Asked Questions — Clean Pet Store Template" },
+      { title: "Frequently Asked Questions — Nestia" },
       {
         name: "description",
         content:
           "Answers covering delivery thresholds, return policies, multi-pet categories, bilingual Arabic RTL support, and demo checkout behavior.",
       },
-      { property: "og:title", content: "Frequently Asked Questions — Clean Pet Store Template" },
+      { property: "og:title", content: "Frequently Asked Questions — Nestia" },
       {
         property: "og:description",
         content: "Storefront FAQ covering shipping, returns, customization, and care guides.",
@@ -137,10 +136,7 @@ function FaqPage() {
               className="h-11 bg-primary text-primary-foreground hover:bg-primary-hover"
             >
               <Link to="/contact" className="gap-2">
-                <WhatsAppIcon
-                  className="h-4 w-4 shrink-0 text-primary-foreground"
-                  aria-hidden="true"
-                />
+                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{isAr ? "صفحة التواصل" : "Contact Store"}</span>
               </Link>
             </Button>

@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms & Conditions — Clean Pet Store Template" },
+      { title: "Terms & Conditions — Nestia" },
       {
         name: "description",
         content:
           "Configurable terms and conditions covering sample catalog pricing, preview checkout workflows, and store policies.",
       },
-      { property: "og:title", content: "Terms & Conditions — Clean Pet Store Template" },
+      { property: "og:title", content: "Terms & Conditions — Nestia" },
       {
         property: "og:description",
         content: "Editable storefront terms and conditions page.",

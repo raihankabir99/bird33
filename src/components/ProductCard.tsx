@@ -49,27 +49,30 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
           aria-label={wishlisted ? t.product.savedWishlist : t.product.saveWishlist}
           aria-pressed={wishlisted}
           className={cn(
-            "absolute top-3 end-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-xs transition-colors hover:bg-background",
+            "absolute top-2 end-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-xs transition-colors hover:bg-background sm:top-3 sm:end-3 sm:h-10 sm:w-10",
             wishlisted ? "text-primary" : "text-muted-foreground hover:text-foreground",
           )}
         >
-          <Heart className={cn("h-4 w-4", wishlisted && "fill-current")} aria-hidden="true" />
+          <Heart
+            className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4", wishlisted && "fill-current")}
+            aria-hidden="true"
+          />
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <div className="flex min-w-0 items-center gap-1.5">
+      <div className="flex flex-1 flex-col gap-2 p-2.5 sm:gap-3 sm:p-4">
+        <div className="space-y-1 sm:space-y-1.5">
+          <div className="flex items-center justify-between gap-1 text-[11px] text-muted-foreground sm:gap-2 sm:text-xs">
+            <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
               {category && <span className="truncate font-medium">{category.name[locale]}</span>}
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums inline-flex shrink-0 items-center gap-1 text-foreground/80">
+              <span className="tabular-nums inline-flex shrink-0 items-center gap-0.5 text-foreground/80 sm:gap-1">
                 <Star className="h-3 w-3 fill-accent-gold text-accent-gold" aria-hidden="true" />
                 {product.rating.toFixed(1)}
               </span>
             </div>
             {isSale && (
-              <span className="shrink-0 text-xs font-semibold text-sale">
+              <span className="shrink-0 text-[11px] font-semibold text-sale sm:text-xs">
                 {isAr ? "عرض خاص" : "Offer"}
               </span>
             )}
@@ -78,43 +81,43 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
           <Link
             to="/product/$slug"
             params={{ slug: product.slug }}
-            className="line-clamp-2 min-h-[2.625rem] text-sm font-semibold leading-snug text-foreground transition-colors hover:text-primary sm:text-base"
+            className="line-clamp-2 min-h-[2.375rem] text-[13px] font-semibold leading-snug text-foreground transition-colors hover:text-primary sm:min-h-[2.625rem] sm:text-base"
           >
             {product.name[locale]}
           </Link>
         </div>
 
-        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-2 pt-1">
-          <div className="flex items-baseline gap-2">
+        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-1.5 pt-1 sm:gap-2">
+          <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2">
             <span
               className={cn(
-                "tabular-nums text-base font-semibold tracking-tight",
+                "tabular-nums text-sm font-semibold tracking-tight sm:text-base",
                 isSale ? "text-sale" : "text-foreground",
               )}
             >
               {formatPrice(product.priceSar)}
             </span>
             {product.compareAtSar && (
-              <span className="tabular-nums text-xs text-muted-foreground line-through">
+              <span className="tabular-nums text-[11px] text-muted-foreground line-through sm:text-xs">
                 {formatPrice(product.compareAtSar)}
               </span>
             )}
           </div>
           {!product.inStock && (
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="text-[11px] font-medium text-muted-foreground sm:text-xs">
               {t.product.outOfStock}
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <Button
             type="button"
-            className="h-10 min-w-0 flex-1 rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+            className="h-9 min-w-0 flex-1 gap-1.5 rounded-lg bg-primary px-2 text-xs font-medium text-primary-foreground hover:bg-primary-hover sm:h-10 sm:px-3 sm:text-sm"
             onClick={() => addToCart(product.id, 1)}
             disabled={!product.inStock}
           >
-            <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <ShoppingBag className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
             <span className="truncate">
               {product.inStock ? t.product.addToCart : t.product.outOfStock}
             </span>
@@ -134,7 +137,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
               isAr ? `معاينة سريعة: ${product.name.ar}` : `Quick view: ${product.name.en}`
             }
             title={isAr ? "معاينة سريعة" : "Quick view"}
-            className="h-10 w-10 shrink-0 rounded-lg border-border bg-card text-muted-foreground hover:bg-surface hover:text-foreground"
+            className="h-9 w-9 shrink-0 rounded-lg border-border bg-card text-muted-foreground hover:bg-surface hover:text-foreground sm:h-10 sm:w-10"
           >
             <Eye className="h-4 w-4" aria-hidden="true" />
           </Button>

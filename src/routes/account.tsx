@@ -14,13 +14,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
-      { title: "Demo Account — Clean Pet Store Template" },
+      { title: "Demo Account — Nestia" },
       {
         name: "description",
         content:
           "Demo customer account preview with saved guides, wishlist items, recently viewed products, configured address, and local order history.",
       },
-      { property: "og:title", content: "Demo Account — Clean Pet Store Template" },
+      { property: "og:title", content: "Demo Account — Nestia" },
       {
         property: "og:description",
         content: "Review demo orders, saved guides, wishlist items, and shipping details.",
@@ -121,6 +121,7 @@ function AccountPage() {
             <button
               key={tab.id}
               type="button"
+              aria-pressed={active}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors sm:text-sm",
@@ -238,7 +239,7 @@ function AccountPage() {
               <p className="mt-1 text-sm text-muted-foreground">{t.wishlist.emptySub}</p>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
               {wishlistProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -327,7 +328,7 @@ function AccountPage() {
               </Button>
             </div>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
               {recentProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

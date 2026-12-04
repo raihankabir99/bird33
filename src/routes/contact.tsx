@@ -14,13 +14,13 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact Store — Clean Pet Store Template" },
+      { title: "Contact Store — Nestia" },
       {
         name: "description",
         content:
           "View configurable store hours, phone, WhatsApp, email, map link, and preview the frontend contact inquiry form.",
       },
-      { property: "og:title", content: "Contact Store — Clean Pet Store Template" },
+      { property: "og:title", content: "Contact Store — Nestia" },
       {
         property: "og:description",
         content: "Reach the configured store team or preview contact details.",
@@ -54,6 +54,14 @@ function ContactPage() {
         isAr
           ? "يرجى إدخال الاسم ورقم الجوال ونص الاستفسار."
           : "Please enter your name, phone number, and inquiry message.",
+      );
+      return;
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMsg(
+        isAr
+          ? "يرجى إدخال بريد إلكتروني صحيح أو ترك الحقل فارغاً."
+          : "Please enter a valid email address or leave it blank.",
       );
       return;
     }
@@ -235,6 +243,7 @@ function ContactPage() {
                 <Input
                   id="contact-phone"
                   type="tel"
+                  dir="ltr"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder={t.contact.phonePlaceholder}
@@ -251,6 +260,7 @@ function ContactPage() {
                 <Input
                   id="contact-email"
                   type="email"
+                  dir="ltr"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
@@ -285,7 +295,11 @@ function ContactPage() {
               />
             </div>
 
-            {errorMsg && <p className="text-xs font-medium text-destructive">{errorMsg}</p>}
+            {errorMsg && (
+              <p aria-live="polite" className="text-xs font-medium text-destructive">
+                {errorMsg}
+              </p>
+            )}
 
             {previewSubmitted && (
               <div className="flex items-start gap-2.5 rounded-xl border border-primary/25 bg-card p-3.5 text-xs text-foreground">

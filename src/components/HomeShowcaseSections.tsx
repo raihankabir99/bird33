@@ -197,6 +197,7 @@ export function HomeShowcaseSections() {
                 <Input
                   id="newsletter-email"
                   type="email"
+                  dir="ltr"
                   required
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
@@ -322,6 +323,7 @@ export function HomeShowcaseSections() {
                 <Input
                   id="contact-phone"
                   type="tel"
+                  dir="ltr"
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
                   placeholder={t.contact.phonePlaceholder}

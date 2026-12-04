@@ -13,6 +13,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-surface">
       <div className="container-store py-14 lg:py-16">
+        <h2 className="sr-only">{isAr ? "روابط ومعلومات المتجر" : "Store footer navigation"}</h2>
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
             <Link to="/" className="inline-flex items-center gap-3">
@@ -130,6 +131,30 @@ export function SiteFooter() {
                       <span>{business.email}</span>
                     </a>
                   </p>
+                )}
+                {(business.instagramUrl || business.xUrl) && (
+                  <div className="flex flex-wrap gap-3 pt-1 text-xs font-medium">
+                    {business.instagramUrl && (
+                      <a
+                        href={business.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline"
+                      >
+                        Instagram
+                      </a>
+                    )}
+                    {business.xUrl && (
+                      <a
+                        href={business.xUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline"
+                      >
+                        X
+                      </a>
+                    )}
+                  </div>
                 )}
               </div>
             ) : (

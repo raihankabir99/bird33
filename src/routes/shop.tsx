@@ -50,13 +50,13 @@ export const Route = createFileRoute("/shop")({
   validateSearch: validateShopSearch,
   head: () => ({
     meta: [
-      { title: "Shop All Products — Clean Pet Store Catalog" },
+      { title: "Shop All Products — Nestia" },
       {
         name: "description",
         content:
           "Filter and shop pet essentials across cats, dogs, birds, aquatics, small pets, nutrition, toys, cages, and grooming.",
       },
-      { property: "og:title", content: "Shop All Products — Pet Store Catalog" },
+      { property: "og:title", content: "Shop All Products — Nestia" },
       {
         property: "og:description",
         content: "Search and filter multi-pet supplies across enabled store categories.",
@@ -427,7 +427,7 @@ function ShopPage() {
           </Button>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
           {filtered.map((product) => (
             <ProductCard key={product.id} product={product} onQuickView={setQuickViewProduct} />
           ))}

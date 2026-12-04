@@ -16,13 +16,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Shopping Cart & Checkout Preview — Pet Store Template" },
+      { title: "Shopping Cart & Checkout Preview — Nestia" },
       {
         name: "description",
         content:
           "Review cart items, adjust quantities, estimate totals, and test the frontend checkout preview.",
       },
-      { property: "og:title", content: "Shopping Cart & Checkout Preview" },
+      { property: "og:title", content: "Shopping Cart & Checkout Preview — Nestia" },
       {
         property: "og:description",
         content: "Manage your shopping cart and test the frontend demo checkout experience.",
@@ -76,7 +76,7 @@ function CartPage() {
     },
     storeConfig.appearance.paymentMethods.applePay && {
       id: "applepay" as const,
-      label: "Apple Pay (Preview)",
+      label: isAr ? "Apple Pay (معاينة)" : "Apple Pay (Preview)",
     },
     storeConfig.appearance.paymentMethods.cod && {
       id: "cod" as const,
@@ -96,6 +96,14 @@ function CartPage() {
         isAr
           ? "يرجى إدخال الاسم ورقم الجوال والمدينة وعنوان التوصيل."
           : "Please enter customer name, phone number, city, and delivery address.",
+      );
+      return;
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setFormError(
+        isAr
+          ? "يرجى إدخال بريد إلكتروني صحيح أو ترك الحقل فارغاً."
+          : "Please enter a valid email address or leave it blank.",
       );
       return;
     }
@@ -214,7 +222,7 @@ function CartPage() {
                 return (
                   <li
                     key={line.productId}
-                    className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center"
+                    className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
                   >
                     <Link
                       to="/product/$slug"
@@ -239,7 +247,7 @@ function CartPage() {
                         {formatPrice(product.priceSar)}
                       </p>
                     </div>
-                    <div className="flex items-center justify-between gap-4 sm:justify-end">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 sm:justify-end sm:gap-4">
                       <div className="inline-flex items-center rounded-lg border border-border bg-background">
                         <button
                           type="button"
@@ -261,7 +269,7 @@ function CartPage() {
                           <Plus className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
-                      <span className="tabular-nums min-w-24 text-end text-base font-semibold text-foreground">
+                      <span className="tabular-nums text-end text-base font-semibold text-foreground sm:min-w-24">
                         {formatPrice(product.priceSar * line.quantity)}
                       </span>
                       <button
@@ -315,6 +323,7 @@ function CartPage() {
                     <Input
                       id="chk-phone"
                       type="tel"
+                      dir="ltr"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+966 5..."
@@ -331,6 +340,7 @@ function CartPage() {
                     <Input
                       id="chk-email"
                       type="email"
+                      dir="ltr"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
@@ -358,6 +368,7 @@ function CartPage() {
                   <div className="grid gap-3 sm:grid-cols-2">
                     <button
                       type="button"
+                      aria-pressed={deliveryMethod === "delivery"}
                       onClick={() => setDeliveryMethod("delivery")}
                       className={cn(
                         "cursor-pointer rounded-xl border p-3.5 text-start text-xs transition-colors sm:text-sm",
@@ -370,6 +381,7 @@ function CartPage() {
                     </button>
                     <button
                       type="button"
+                      aria-pressed={deliveryMethod === "pickup"}
                       onClick={() => setDeliveryMethod("pickup")}
                       className={cn(
                         "cursor-pointer rounded-xl border p-3.5 text-start text-xs transition-colors sm:text-sm",
@@ -431,6 +443,7 @@ function CartPage() {
                         <button
                           key={opt.id}
                           type="button"
+                          aria-pressed={paymentMethod === opt.id}
                           onClick={() => setPaymentMethod(opt.id)}
                           className={cn(
                             "cursor-pointer rounded-xl border px-3 py-2.5 text-xs transition-colors",
@@ -458,7 +471,11 @@ function CartPage() {
                   </span>
                 </label>
 
-                {formError && <p className="text-xs font-medium text-destructive">{formError}</p>}
+                {formError && (
+                  <p aria-live="polite" className="text-xs font-medium text-destructive">
+                    {formError}
+                  </p>
+                )}
 
                 <div className="flex flex-wrap gap-3">
                   <Button

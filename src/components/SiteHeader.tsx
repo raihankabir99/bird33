@@ -98,11 +98,12 @@ export function SiteHeader() {
           </div>
 
           <nav
-            aria-label="Primary"
+            aria-label={isAr ? "التنقل الرئيسي" : "Primary navigation"}
             className="hidden items-center gap-5 text-sm font-medium lg:flex"
           >
             <Link
               to="/"
+              aria-current={location.pathname === "/" ? "page" : undefined}
               className={cn(
                 "py-1 whitespace-nowrap shrink-0 transition-colors",
                 location.pathname === "/"
@@ -176,6 +177,7 @@ export function SiteHeader() {
 
             <Link
               to="/about"
+              aria-current={location.pathname === "/about" ? "page" : undefined}
               className={cn(
                 "py-1 whitespace-nowrap shrink-0 transition-colors",
                 location.pathname === "/about"
@@ -188,6 +190,7 @@ export function SiteHeader() {
 
             <Link
               to="/contact"
+              aria-current={location.pathname === "/contact" ? "page" : undefined}
               className={cn(
                 "py-1 whitespace-nowrap shrink-0 transition-colors",
                 location.pathname === "/contact"
@@ -200,6 +203,11 @@ export function SiteHeader() {
 
             <Link
               to="/store-settings"
+              aria-current={
+                location.pathname === "/store-settings" || location.pathname === "/admin"
+                  ? "page"
+                  : undefined
+              }
               className={cn(
                 "inline-flex items-center gap-1.5 py-1 whitespace-nowrap shrink-0 transition-colors",
                 location.pathname === "/store-settings" || location.pathname === "/admin"
@@ -220,6 +228,7 @@ export function SiteHeader() {
               className="inline-flex h-10 min-w-[2.5rem] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface whitespace-nowrap"
             >
               <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="text-[11px] font-semibold sm:hidden">{isAr ? "EN" : "ع"}</span>
               <span className="hidden sm:inline">{t.nav.languageSwitch}</span>
             </button>
 
@@ -349,21 +358,29 @@ export function SiteHeader() {
               </form>
 
               <nav
-                aria-label="Mobile Navigation"
+                aria-label={isAr ? "قائمة الجوال" : "Mobile navigation"}
                 className="flex flex-col gap-1 text-sm font-medium"
               >
                 <Link
                   to="/"
+                  aria-current={location.pathname === "/" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2.5 hover:bg-surface"
+                  className={cn(
+                    "rounded-lg px-3 py-2.5 hover:bg-surface",
+                    location.pathname === "/" && "bg-surface font-semibold text-primary",
+                  )}
                 >
                   {t.nav.home}
                 </Link>
                 <Link
                   to="/shop"
                   search={{}}
+                  aria-current={location.pathname === "/shop" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2.5 hover:bg-surface"
+                  className={cn(
+                    "rounded-lg px-3 py-2.5 hover:bg-surface",
+                    location.pathname === "/shop" && "bg-surface font-semibold text-primary",
+                  )}
                 >
                   {t.nav.shop}
                 </Link>
@@ -390,8 +407,14 @@ export function SiteHeader() {
                   <Link
                     key={item.to}
                     to={item.to as never}
+                    aria-current={location.pathname.startsWith(item.to) ? "page" : undefined}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-lg px-3 py-2 text-muted-foreground hover:bg-surface hover:text-foreground"
+                    className={cn(
+                      "rounded-lg px-3 py-2 hover:bg-surface",
+                      location.pathname.startsWith(item.to)
+                        ? "bg-surface font-semibold text-primary"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
                   >
                     {item.label}
                   </Link>
@@ -400,43 +423,70 @@ export function SiteHeader() {
                 <div className="my-2 border-t border-border" />
                 <Link
                   to="/store-settings"
+                  aria-current={location.pathname === "/store-settings" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 font-semibold text-primary hover:bg-surface"
+                  className={cn(
+                    "rounded-lg px-3 py-2 font-semibold text-primary hover:bg-surface",
+                    location.pathname === "/store-settings" && "bg-surface",
+                  )}
                 >
                   {isAr ? "تخصيص المتجر (واجهة العرض)" : "Customize Storefront"}
                 </Link>
                 <Link
                   to="/order-tracking"
+                  aria-current={location.pathname === "/order-tracking" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 hover:bg-surface"
+                  className={cn(
+                    "rounded-lg px-3 py-2 hover:bg-surface",
+                    location.pathname === "/order-tracking" &&
+                      "bg-surface font-semibold text-primary",
+                  )}
                 >
                   {isAr ? "تتبع الطلب (معاينة)" : "Order Tracking (Demo)"}
                 </Link>
                 <Link
                   to="/about"
+                  aria-current={location.pathname === "/about" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 hover:bg-surface"
+                  className={cn(
+                    "rounded-lg px-3 py-2 hover:bg-surface",
+                    location.pathname === "/about" && "bg-surface font-semibold text-primary",
+                  )}
                 >
                   {isAr ? "عن المتجر" : "About Store"}
                 </Link>
                 <Link
                   to="/contact"
+                  aria-current={location.pathname === "/contact" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 hover:bg-surface"
+                  className={cn(
+                    "rounded-lg px-3 py-2 hover:bg-surface",
+                    location.pathname === "/contact" && "bg-surface font-semibold text-primary",
+                  )}
                 >
                   {isAr ? "تواصل معنا" : "Contact"}
                 </Link>
                 <Link
                   to="/account"
+                  aria-current={location.pathname === "/account" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 hover:bg-surface"
+                  className={cn(
+                    "rounded-lg px-3 py-2 hover:bg-surface",
+                    location.pathname === "/account" && "bg-surface font-semibold text-primary",
+                  )}
                 >
                   {t.nav.account}
                 </Link>
                 <Link
                   to="/admin"
+                  aria-current={location.pathname === "/admin" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-muted-foreground hover:bg-surface"
+                  className={cn(
+                    "rounded-lg px-3 py-2 hover:bg-surface",
+                    location.pathname === "/admin"
+                      ? "bg-surface font-semibold text-primary"
+                      : "text-muted-foreground",
+                  )}
                 >
                   {isAr ? "لوحة الإدارة (معاينة)" : "Admin UI (Preview)"}
                 </Link>

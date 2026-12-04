@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/bird-health")({
   head: () => ({
     meta: [
-      { title: "Bird Health & Wellness Information — Bird Lovers (هواة الببغاء)" },
+      { title: "Bird Health & Wellness Information — Nestia" },
       {
         name: "description",
         content:
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/bird-health")({
       },
       {
         property: "og:title",
-        content: "Bird Health & Wellness Information — Bird Lovers (هواة الببغاء)",
+        content: "Bird Health & Wellness Information — Nestia",
       },
       {
         property: "og:description",
@@ -180,7 +180,7 @@ function BirdHealthPage() {
         <h2 className="font-display text-2xl font-semibold text-foreground">
           {isAr ? "مستلزمات العناية والتنقل الآمن" : "Hygiene & Travel Essentials"}
         </h2>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {careProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

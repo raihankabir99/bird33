@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/returns-policy")({
   head: () => ({
     meta: [
-      { title: "Return & Refund Policy — Clean Pet Store Template" },
+      { title: "Return & Refund Policy — Nestia" },
       {
         name: "description",
         content:
           "Configurable return, exchange, and hygiene guidelines for pet supplies, cages, grooming products, and accessories.",
       },
-      { property: "og:title", content: "Return & Refund Policy — Clean Pet Store Template" },
+      { property: "og:title", content: "Return & Refund Policy — Nestia" },
       {
         property: "og:description",
         content: "Editable return and exchange guidelines for the white-label pet store template.",

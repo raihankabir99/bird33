@@ -11,13 +11,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/order-tracking")({
   head: () => ({
     meta: [
-      { title: "Order Tracking (Demo) — Clean Pet Store Template" },
+      { title: "Order Tracking (Demo) — Nestia" },
       {
         name: "description",
         content:
           "Frontend demo order tracking interface allowing visitors to look up browser-saved sample orders.",
       },
-      { property: "og:title", content: "Order Tracking (Demo) — Clean Pet Store Template" },
+      { property: "og:title", content: "Order Tracking (Demo) — Nestia" },
       {
         property: "og:description",
         content: "Preview order lookup and status steps with local demo order IDs.",

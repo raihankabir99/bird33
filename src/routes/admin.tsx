@@ -44,13 +44,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin Dashboard Preview — Clean Pet Store Template" },
+      { title: "Admin Dashboard Preview — Nestia" },
       {
         name: "description",
         content:
           "Frontend-only admin workspace preview for products, categories, orders, care journal articles, and store settings using demo data.",
       },
-      { property: "og:title", content: "Admin Dashboard Preview — Clean Pet Store Template" },
+      { property: "og:title", content: "Admin Dashboard Preview — Nestia" },
       {
         property: "og:description",
         content: "Responsive frontend admin interface preview with demo storefront data.",
@@ -236,7 +236,10 @@ function AdminDashboardPage() {
         </Sheet>
 
         {/* Main Workspace */}
-        <main className="space-y-6 lg:col-span-9">
+        <section
+          aria-label={isAr ? "مساحة عمل الإدارة" : "Admin workspace"}
+          className="space-y-6 lg:col-span-9"
+        >
           {/* Toolbar */}
           <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
@@ -683,7 +686,7 @@ function AdminDashboardPage() {
               )}
             </>
           )}
-        </main>
+        </section>
       </div>
 
       {/* Add Preview Dialog */}

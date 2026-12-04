@@ -82,6 +82,20 @@ function mergeWithDefaultConfig(partial: Partial<StoreConfig> | null): StoreConf
     ...DEFAULT_STORE_CONFIG.identity,
     ...(partial.identity ?? {}),
   };
+  const legacyDefaultNamesEn = new Set(["Sakan Pet Store", "Sakan"]);
+  const legacyDefaultNamesAr = new Set(["متجر سكن للحيوانات الأليفة", "سكن"]);
+  if (mergedIdentity.name?.en && legacyDefaultNamesEn.has(mergedIdentity.name.en)) {
+    mergedIdentity.name = {
+      ...mergedIdentity.name,
+      en: DEFAULT_STORE_CONFIG.identity.name.en,
+    };
+  }
+  if (mergedIdentity.name?.ar && legacyDefaultNamesAr.has(mergedIdentity.name.ar)) {
+    mergedIdentity.name = {
+      ...mergedIdentity.name,
+      ar: DEFAULT_STORE_CONFIG.identity.name.ar,
+    };
+  }
   if (!mergedIdentity.logoImageUrl && mergedIdentity.logoMode !== "icon") {
     mergedIdentity.logoImageUrl = DEFAULT_STORE_CONFIG.identity.logoImageUrl;
   }

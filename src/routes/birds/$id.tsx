@@ -20,20 +20,18 @@ export const Route = createFileRoute("/birds/$id")({
   },
   head: ({ loaderData }) => {
     const bird = loaderData?.bird;
-    const title = bird
-      ? `${bird.name.ar} — ${bird.name.en} | هواة الببغاء`
-      : "Bird Profile — Bird Lovers";
+    const title = bird ? `${bird.name.en} — Nestia` : "Bird Profile — Nestia";
+    const description = bird
+      ? bird.shortDescription.en
+      : "Companion bird profile and care guidance at Nestia.";
     return {
       meta: [
         { title },
-        {
-          name: "description",
-          content: bird
-            ? bird.shortDescription.ar
-            : "Bird profile and care guidance at Bird Lovers Al Hofuf.",
-        },
+        { name: "description", content: description },
         { property: "og:title", content: title },
+        { property: "og:description", content: description },
         { property: "og:type", content: "product" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
     };
   },

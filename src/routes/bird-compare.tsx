@@ -11,11 +11,19 @@ import { StoreImage } from "@/components/StoreImage";
 export const Route = createFileRoute("/bird-compare")({
   head: () => ({
     meta: [
-      { title: "مقارنة الطيور — هواة الببغاء (Bird Lovers)" },
+      { title: "Bird Comparison — Nestia" },
       {
         name: "description",
-        content: "قارن بين أنواع الببغاوات والطيور من حيث السعر والعمر والطباع ومتطلبات القفص.",
+        content:
+          "Compare companion bird and parrot species side by side by price, age, temperament, and cage sizing requirements.",
       },
+      { property: "og:title", content: "Bird Comparison — Nestia" },
+      {
+        property: "og:description",
+        content: "Compare parrot temperaments, habitat needs, and pricing side by side.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: BirdComparePage,

@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Clean Pet Store Template" },
+      { title: "Privacy Policy — Nestia" },
       {
         name: "description",
         content:
           "Frontend privacy notice detailing browser-local storage for cart, wishlist, and store customization state.",
       },
-      { property: "og:title", content: "Privacy Policy — Clean Pet Store Template" },
+      { property: "og:title", content: "Privacy Policy — Nestia" },
       {
         property: "og:description",
         content: "Editable privacy policy notice for the white-label pet storefront.",

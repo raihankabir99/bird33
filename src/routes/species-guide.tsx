@@ -20,13 +20,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/species-guide")({
   head: () => ({
     meta: [
-      { title: "Species & Breed Guide — Bird Lovers (هواة الببغاء)" },
+      { title: "Species & Breed Guide — Nestia" },
       {
         name: "description",
         content:
           "Explore companion bird species profiles, temperament, habitat notes, diet basics, and housing needs in Arabic and English.",
       },
-      { property: "og:title", content: "Species & Breed Guide — Bird Lovers (هواة الببغاء)" },
+      { property: "og:title", content: "Species & Breed Guide — Nestia" },
       {
         property: "og:description",
         content:

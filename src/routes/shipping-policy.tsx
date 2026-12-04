@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/shipping-policy")({
   head: () => ({
     meta: [
-      { title: "Shipping Policy — Clean Pet Store Template" },
+      { title: "Shipping Policy — Nestia" },
       {
         name: "description",
         content:
           "Configurable local shipping thresholds, standard delivery fees, and climate-safe pet supply handling policy.",
       },
-      { property: "og:title", content: "Shipping Policy — Clean Pet Store Template" },
+      { property: "og:title", content: "Shipping Policy — Nestia" },
       {
         property: "og:description",
         content: "Editable storefront shipping policy and delivery rules.",

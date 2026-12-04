@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -22,27 +22,34 @@ import { DEFAULT_STORE_CONFIG } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 
 function NotFoundComponent() {
+  const { locale } = useStore();
+  const isAr = locale === "ar";
+
   return (
     <div className="flex min-h-[70vh] items-center justify-center bg-background px-4 py-16">
       <div className="max-w-md text-center">
         <p className="font-display text-7xl font-semibold text-primary">404</p>
-        <h1 className="mt-4 font-display text-2xl font-semibold text-foreground">Page not found</h1>
+        <h1 className="mt-4 font-display text-2xl font-semibold text-foreground">
+          {isAr ? "الصفحة غير موجودة" : "Page not found"}
+        </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          The page you&apos;re looking for doesn&apos;t exist or has been moved.
+          {isAr
+            ? "الصفحة التي تبحث عنها غير متوفرة أو تم نقلها إلى رابط آخر."
+            : "The page you're looking for doesn't exist or has been moved."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             to="/"
             className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
           >
-            Go home
+            {isAr ? "العودة للرئيسية" : "Go home"}
           </Link>
           <Link
             to="/shop"
             search={{}}
             className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface"
           >
-            Browse catalog
+            {isAr ? "تصفح المتجر" : "Browse catalog"}
           </Link>
         </div>
       </div>
@@ -53,6 +60,12 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const [isAr, setIsAr] = useState(DEFAULT_STORE_CONFIG.localization.defaultLanguage === "ar");
+
+  useEffect(() => {
+    setIsAr(document.documentElement.lang === "ar");
+  }, []);
+
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -61,10 +74,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-[70vh] items-center justify-center bg-background px-4 py-16">
       <div className="max-w-md text-center">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-          This page didn&apos;t load
+          {isAr ? "تعذر تحميل هذه الصفحة" : "This page didn't load"}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {isAr
+            ? "حدث خطأ غير متوقع أثناء عرض الصفحة. يمكنك إعادة المحاولة أو العودة للرئيسية."
+            : "Something went wrong on our end. You can try refreshing or head back home."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
@@ -75,13 +90,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
           >
-            Try again
+            {isAr ? "إعادة المحاولة" : "Try again"}
           </button>
           <a
             href="/"
             className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface"
           >
-            Go home
+            {isAr ? "العودة للرئيسية" : "Go home"}
           </a>
         </div>
       </div>

@@ -36,13 +36,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/store-settings")({
   head: () => ({
     meta: [
-      { title: "Store Customizer — White-Label Pet Store Template" },
+      { title: "Store Customizer — Nestia" },
       {
         name: "description",
         content:
           "Customize store branding, colors, pet categories, contact details, localization, currency, and policies live in your browser.",
       },
-      { property: "og:title", content: "Store Customizer — White-Label Pet Store Template" },
+      { property: "og:title", content: "Store Customizer — Nestia" },
       {
         property: "og:description",
         content: "Interactive white-label configuration studio for prospective pet store demos.",
@@ -96,6 +96,7 @@ function StoreSettingsPage() {
 
   const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     if (file.size > 1_500_000) {
       toast.info(
@@ -177,6 +178,7 @@ function StoreSettingsPage() {
               <button
                 key={preset.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => applyStorePreset(preset.id)}
                 className={cn(
                   "flex cursor-pointer flex-col justify-between rounded-2xl border p-4 text-start transition-colors",
@@ -252,6 +254,7 @@ function StoreSettingsPage() {
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
                   "flex h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-xl px-3.5 text-sm font-medium transition-colors whitespace-nowrap",
@@ -430,6 +433,7 @@ function StoreSettingsPage() {
                         <button
                           key={id}
                           type="button"
+                          aria-pressed={activeIcon}
                           onClick={() =>
                             updateStoreConfig((prev) => ({
                               ...prev,
@@ -465,6 +469,7 @@ function StoreSettingsPage() {
                       <button
                         key={swatch.id}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() =>
                           updateStoreConfig((prev) => ({
                             ...prev,
@@ -753,6 +758,7 @@ function StoreSettingsPage() {
                   </label>
                   <Input
                     id="biz-maps"
+                    type="url"
                     dir="ltr"
                     value={storeConfig.business.googleMapsUrl}
                     onChange={(e) =>
@@ -770,6 +776,7 @@ function StoreSettingsPage() {
                   </label>
                   <Input
                     id="biz-ig"
+                    type="url"
                     dir="ltr"
                     placeholder="https://instagram.com/..."
                     value={storeConfig.business.instagramUrl}
@@ -788,6 +795,7 @@ function StoreSettingsPage() {
                   </label>
                   <Input
                     id="biz-x"
+                    type="url"
                     dir="ltr"
                     placeholder="https://x.com/..."
                     value={storeConfig.business.xUrl}
@@ -1095,9 +1103,10 @@ function StoreSettingsPage() {
                     id="free-threshold"
                     type="number"
                     min={0}
+                    max={100000}
                     value={storeConfig.localization.freeShippingThreshold}
                     onChange={(e) => {
-                      const val = Math.max(0, Number(e.target.value) || 0);
+                      const val = Math.max(0, Math.min(100000, Number(e.target.value) || 0));
                       updateStoreConfig((prev) => ({
                         ...prev,
                         localization: { ...prev.localization, freeShippingThreshold: val },
@@ -1114,9 +1123,10 @@ function StoreSettingsPage() {
                     id="std-fee"
                     type="number"
                     min={0}
+                    max={100000}
                     value={storeConfig.localization.standardShippingFee}
                     onChange={(e) => {
-                      const val = Math.max(0, Number(e.target.value) || 0);
+                      const val = Math.max(0, Math.min(100000, Number(e.target.value) || 0));
                       updateStoreConfig((prev) => ({
                         ...prev,
                         localization: { ...prev.localization, standardShippingFee: val },

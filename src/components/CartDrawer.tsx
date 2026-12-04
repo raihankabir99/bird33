@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { getProductById } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
-import { FREE_SHIPPING_THRESHOLD_SAR } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -13,6 +12,7 @@ export function CartDrawer() {
   const {
     locale,
     isRtl,
+    storeConfig,
     cart,
     cartCount,
     cartSubtotal,
@@ -26,8 +26,10 @@ export function CartDrawer() {
     formatPrice,
   } = useStore();
   const t = COPY[locale];
-  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD_SAR - cartSubtotal);
-  const progressPct = Math.min(100, Math.round((cartSubtotal / FREE_SHIPPING_THRESHOLD_SAR) * 100));
+  const freeThreshold = storeConfig.localization.freeShippingThreshold;
+  const remainingForFree = freeThreshold > 0 ? Math.max(0, freeThreshold - cartSubtotal) : 0;
+  const progressPct =
+    freeThreshold > 0 ? Math.min(100, Math.round((cartSubtotal / freeThreshold) * 100)) : 100;
 
   return (
     <Sheet open={cartOpen} onOpenChange={setCartOpen}>
@@ -129,7 +131,7 @@ export function CartDrawer() {
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="inline-flex items-center rounded-lg border border-border bg-background">
                           <button
                             type="button"

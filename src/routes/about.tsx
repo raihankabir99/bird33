@@ -11,13 +11,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About Store — Pet Store Template" },
+      { title: "About Store — Nestia" },
       {
         name: "description",
         content:
           "Flexible white-label About page covering store mission, pet care standards, values, and customizable business details.",
       },
-      { property: "og:title", content: "About Store — Pet Store Template" },
+      { property: "og:title", content: "About Store — Nestia" },
       {
         property: "og:description",
         content: "Clean, adaptable store overview, values, and customer care standards.",

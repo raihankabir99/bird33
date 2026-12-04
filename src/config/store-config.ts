@@ -84,14 +84,14 @@ export const ALL_CATEGORY_IDS: CategoryId[] = [
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
   presetId: "clean-pet-store",
   identity: {
-    name: { en: "Sakan Pet Store", ar: "متجر سكن للحيوانات الأليفة" },
+    name: { en: "Nestia", ar: "نستيا" },
     tagline: {
       en: "Thoughtful essentials for every companion pet.",
       ar: "مستلزمات متكاملة وعناية راقية لجميع الحيوانات الأليفة.",
     },
     description: {
-      en: "White-label pet store template featuring curated essentials for cats, dogs, birds, aquatics, and small pets with Arabic RTL and English support.",
-      ar: "قالب متجر حيوانات أليفة حديث يقدم مستلزمات القطط والكلاب والطيور والأسماك والحيوانات الصغيرة بدعم كامل للغة العربية والإنجليزية.",
+      en: "Nestia pet store featuring curated essentials for cats, dogs, birds, aquatics, and small pets with Arabic RTL and English support.",
+      ar: "متجر نستيا للحيوانات الأليفة يقدم مستلزمات القطط والكلاب والطيور والأسماك والحيوانات الصغيرة بدعم كامل للغة العربية والإنجليزية.",
     },
     logoMode: "image",
     logoMark: "paw",
@@ -131,12 +131,12 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   },
   appearance: {
     announcement: {
-      en: "White-Label Pet Store Demo · Free local delivery over 300 SAR (Sample Rule)",
-      ar: "نموذج متجر الحيوانات الأليفة · توصيل مجاني للطلبات فوق 300 ر.س (عرض تجريبي)",
+      en: "Nestia Pet Store · Free local delivery over 300 SAR (Sample Rule)",
+      ar: "متجر نستيا للحيوانات الأليفة · توصيل مجاني للطلبات فوق 300 ر.س (عرض تجريبي)",
     },
     heroEyebrow: {
-      en: "Clean Premium Pet Retail Template",
-      ar: "قالب متجر حيوانات أليفة عصري ومتكامل",
+      en: "Nestia · Thoughtful Pet Care",
+      ar: "نستيا · عناية راقية بالحيوانات الأليفة",
     },
     heroTitle: {
       en: "Calm, everyday care for every pet at home.",

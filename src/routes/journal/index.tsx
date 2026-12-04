@@ -13,13 +13,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/journal/")({
   head: () => ({
     meta: [
-      { title: "Avian Care Journal — Bird Lovers (هواة الببغاء)" },
+      { title: "Pet & Avian Care Journal — Nestia" },
       {
         name: "description",
         content:
           "Read bilingual sample avian care guides covering nutrition, cage sizing, feather hydration, and daily enrichment.",
       },
-      { property: "og:title", content: "Avian Care Journal — Bird Lovers (هواة الببغاء)" },
+      { property: "og:title", content: "Pet & Avian Care Journal — Nestia" },
       {
         property: "og:description",
         content:

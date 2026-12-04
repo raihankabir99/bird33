@@ -10,16 +10,15 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/wishlist")({
   head: () => ({
     meta: [
-      { title: "Saved Wishlist — Bird Lovers (هواة الببغاء)" },
+      { title: "Saved Wishlist — Nestia" },
       {
         name: "description",
-        content:
-          "View your saved parrots, cages, organic bird food, and accessories at Bird Lovers.",
+        content: "View your saved pet essentials, nutrition, habitats, and accessories at Nestia.",
       },
-      { property: "og:title", content: "Saved Wishlist — Bird Lovers (هواة الببغاء)" },
+      { property: "og:title", content: "Saved Wishlist — Nestia" },
       {
         property: "og:description",
-        content: "Keep track of your favorite bird supplies and companion parrots.",
+        content: "Keep track of your favorite pet supplies and saved wishlist items.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,7 +69,7 @@ function WishlistPage() {
           </Button>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
           {savedProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

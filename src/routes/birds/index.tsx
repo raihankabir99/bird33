@@ -14,14 +14,19 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/birds/")({
   head: () => ({
     meta: [
-      { title: "الطيور والببغاوات — هواة الببغاء (Bird Lovers)" },
+      { title: "Birds & Parrots Catalog — Nestia" },
       {
         name: "description",
         content:
-          "استكشف الببغاوات الأليفة وطيور الزينة مع تفاصيل الأنواع والأعمار وتوفرها ومقارنة الطيور.",
+          "Explore companion parrots and ornamental birds with species profiles, temperament, age notes, availability, and side-by-side comparison.",
       },
-      { property: "og:title", content: "Birds Marketplace — Bird Lovers (هواة الببغاء)" },
+      { property: "og:title", content: "Birds & Parrots Catalog — Nestia" },
+      {
+        property: "og:description",
+        content: "Explore companion parrots and ornamental birds with side-by-side comparison.",
+      },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: BirdsMarketplacePage,

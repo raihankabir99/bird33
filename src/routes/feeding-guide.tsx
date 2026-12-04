@@ -10,13 +10,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/feeding-guide")({
   head: () => ({
     meta: [
-      { title: "Feeding & Nutrition Guide — Bird Lovers (هواة الببغاء)" },
+      { title: "Feeding & Nutrition Guide — Nestia" },
       {
         name: "description",
         content:
           "General companion bird feeding guide covering formulated pellets, fresh produce, safe vs unsafe foods, and hydration.",
       },
-      { property: "og:title", content: "Feeding & Nutrition Guide — Bird Lovers (هواة الببغاء)" },
+      { property: "og:title", content: "Feeding & Nutrition Guide — Nestia" },
       {
         property: "og:description",
         content:
@@ -204,7 +204,7 @@ function FeedingGuidePage() {
             </Link>
           </Button>
         </div>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {nutritionProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

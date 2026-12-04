@@ -16,12 +16,10 @@ export const Route = createFileRoute("/journal/$slug")({
   },
   head: ({ loaderData }) => {
     const article = loaderData?.article;
-    const title = article
-      ? `${article.title.en} — Bird Lovers Journal`
-      : "Guide Not Found — Bird Lovers";
+    const title = article ? `${article.title.en} — Nestia Journal` : "Guide Not Found — Nestia";
     const description = article
       ? article.excerpt.en
-      : "Explore avian care guides and educational articles at Bird Lovers.";
+      : "Explore avian and pet care guides and educational articles at Nestia.";
     return {
       meta: [
         { title },
