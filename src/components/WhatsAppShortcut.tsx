@@ -1,24 +1,25 @@
-import { Link } from "@tanstack/react-router";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useStore } from "@/context/store-context";
 
 export function WhatsAppShortcut() {
   const { locale, storeConfig } = useStore();
   const isAr = locale === "ar";
-  const displayPhone = storeConfig.business.whatsappNumber || storeConfig.business.phone;
-
-  if (!storeConfig.business.showContactDetails) return null;
+  const displayPhone = storeConfig.business.whatsappNumber || "+966540742748";
+  const whatsappDigits = displayPhone.replace(/\D/g, "");
 
   return (
-    <Link
-      to="/contact"
+    <a
+      href={`https://wa.me/${whatsappDigits}`}
+      target="_blank"
+      rel="noopener noreferrer"
       aria-label={
-        isAr ? `تواصل عبر صفحة المتجر (${displayPhone})` : `Quick store contact (${displayPhone})`
+        isAr
+          ? `تواصل معنا عبر واتساب على الرقم ${displayPhone}`
+          : `Chat with us on WhatsApp at ${displayPhone}`
       }
-      className="fixed bottom-5 end-5 z-30 inline-flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-border bg-card text-sm font-medium text-foreground shadow-lg transition-transform hover:scale-[1.02] hover:bg-surface sm:w-auto sm:px-4"
+      className="fixed bottom-5 end-5 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full border-0 bg-transparent p-0 shadow-none outline-offset-4 transition-transform duration-200 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary active:scale-95"
     >
-      <WhatsAppIcon className="h-6 w-6 shrink-0" aria-hidden="true" />
-      <span className="hidden sm:inline">{isAr ? "تواصل سريع" : "Quick Contact"}</span>
-    </Link>
+      <WhatsAppIcon className="h-14 w-14 shrink-0 drop-shadow-[0_3px_8px_rgba(0,0,0,0.18)]" aria-hidden="true" />
+    </a>
   );
 }
