@@ -276,9 +276,68 @@ body::-webkit-scrollbar {
   background-color: oklch(0.62 0.055 138 / 70%);
 }
 
+@keyframes whatsapp-heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.07);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.045);
+  }
+  58% {
+    transform: scale(1);
+  }
+}
+
+@keyframes whatsapp-heartbeat-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  14% {
+    transform: scale(1.02);
+    opacity: 0.32;
+  }
+  55% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+.whatsapp-heartbeat {
+  animation: whatsapp-heartbeat 2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.whatsapp-heartbeat-ring {
+  animation: whatsapp-heartbeat-ring 2s ease-out infinite;
+  transform-origin: center;
+}
+
+@media (max-width: 1023px) {
+  .whatsapp-fab {
+    bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .whatsapp-heartbeat,
+  .whatsapp-heartbeat-ring {
+    animation: none !important;
   }
 
   *,
