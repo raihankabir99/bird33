@@ -122,12 +122,13 @@ function BirdsMarketplacePage() {
       </div>
 
       {/* Species Category Pills */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+      <div className="no-scrollbar -mx-4 mt-6 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0">
         <button
           type="button"
           onClick={() => setSpeciesFilter("all")}
+          aria-pressed={speciesFilter === "all"}
           className={cn(
-            "h-10 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-colors whitespace-nowrap",
+            "h-10 shrink-0 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-colors whitespace-nowrap",
             speciesFilter === "all"
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -143,8 +144,9 @@ function BirdsMarketplacePage() {
               key={bird.id}
               type="button"
               onClick={() => setSpeciesFilter(bird.id)}
+              aria-pressed={active}
               className={cn(
-                "h-10 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-colors whitespace-nowrap",
+                "h-10 shrink-0 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-colors whitespace-nowrap",
                 active
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -157,8 +159,8 @@ function BirdsMarketplacePage() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="mt-4 grid gap-3 rounded-xl border border-border bg-surface p-4 md:grid-cols-12 md:items-center">
-        <div className="relative md:col-span-4">
+      <div className="mt-4 grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
+        <div className="relative lg:col-span-4">
           <Search
             className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -185,7 +187,7 @@ function BirdsMarketplacePage() {
           )}
         </div>
 
-        <div className="relative md:col-span-3">
+        <div className="relative lg:col-span-3">
           <select
             aria-label={t.shop.maxPrice}
             value={maxPrice ?? ""}
@@ -207,7 +209,7 @@ function BirdsMarketplacePage() {
           />
         </div>
 
-        <div className="relative md:col-span-3">
+        <div className="relative lg:col-span-3">
           <select
             aria-label={t.shop.sortLabel}
             value={sort}
@@ -225,7 +227,7 @@ function BirdsMarketplacePage() {
           />
         </div>
 
-        <div className="md:col-span-2">
+        <div className="lg:col-span-2">
           <button
             type="button"
             aria-pressed={inStockOnly}

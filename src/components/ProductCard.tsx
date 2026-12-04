@@ -30,7 +30,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
         <Link
           to="/product/$slug"
           params={{ slug: product.slug }}
-          className="block h-full w-full"
+          className="focus-ring-inset block h-full w-full"
           aria-label={product.name[locale]}
         >
           <StoreImage
@@ -49,14 +49,11 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
           aria-label={wishlisted ? t.product.savedWishlist : t.product.saveWishlist}
           aria-pressed={wishlisted}
           className={cn(
-            "absolute top-2 end-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-xs transition-colors hover:bg-background sm:top-3 sm:end-3 sm:h-10 sm:w-10",
+            "absolute top-2 end-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border bg-background/90 backdrop-blur-xs transition-colors hover:bg-background sm:top-3 sm:end-3 sm:h-10 sm:w-10",
             wishlisted ? "text-primary" : "text-muted-foreground hover:text-foreground",
           )}
         >
-          <Heart
-            className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4", wishlisted && "fill-current")}
-            aria-hidden="true"
-          />
+          <Heart className={cn("h-4 w-4", wishlisted && "fill-current")} aria-hidden="true" />
         </button>
       </div>
 
@@ -113,7 +110,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
         <div className="flex items-center gap-1.5 sm:gap-2">
           <Button
             type="button"
-            className="h-9 min-w-0 flex-1 gap-1.5 rounded-lg bg-primary px-2 text-xs font-medium text-primary-foreground hover:bg-primary-hover sm:h-10 sm:px-3 sm:text-sm"
+            className="h-10 min-w-0 flex-1 gap-1.5 rounded-lg bg-primary px-2 text-xs font-medium text-primary-foreground hover:bg-primary-hover sm:px-3 sm:text-sm"
             onClick={() => addToCart(product.id, 1)}
             disabled={!product.inStock}
           >
@@ -137,7 +134,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
               isAr ? `معاينة سريعة: ${product.name.ar}` : `Quick view: ${product.name.en}`
             }
             title={isAr ? "معاينة سريعة" : "Quick view"}
-            className="h-9 w-9 shrink-0 rounded-lg border-border bg-card text-muted-foreground hover:bg-surface hover:text-foreground sm:h-10 sm:w-10"
+            className="h-10 w-10 shrink-0 rounded-lg border-border bg-card text-muted-foreground hover:bg-surface hover:text-foreground"
           >
             <Eye className="h-4 w-4" aria-hidden="true" />
           </Button>

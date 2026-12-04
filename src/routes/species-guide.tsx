@@ -147,7 +147,7 @@ function SpeciesGuidePage() {
         </div>
 
         <div
-          className="flex flex-wrap gap-2"
+          className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0"
           role="group"
           aria-label={isAr ? "تصفية بالحجم" : "Filter by size"}
         >
@@ -157,9 +157,10 @@ function SpeciesGuidePage() {
               <button
                 key={opt.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSizeFilter(opt.id)}
                 className={cn(
-                  "h-10 cursor-pointer rounded-lg border px-4 text-xs font-medium transition-colors sm:text-sm",
+                  "h-10 shrink-0 cursor-pointer rounded-lg border px-4 text-xs font-medium whitespace-nowrap transition-colors sm:text-sm",
                   active
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-card text-foreground hover:bg-background",
@@ -337,25 +338,25 @@ function SpeciesGuidePage() {
                   {selectedSpecies.overview[locale]}
                 </p>
                 <dl className="divide-y divide-border rounded-xl border border-border bg-card text-sm">
-                  <div className="flex justify-between gap-4 px-4 py-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
                     <dt className="text-muted-foreground">
                       {isAr ? "الموطن الأصلي" : "Native Habitat"}
                     </dt>
                     <dd className="text-end font-medium">{selectedSpecies.habitat[locale]}</dd>
                   </div>
-                  <div className="flex justify-between gap-4 px-4 py-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
                     <dt className="text-muted-foreground">
                       {isAr ? "مستوى الخبرة" : "Care Level"}
                     </dt>
                     <dd className="text-end font-medium">{selectedSpecies.careLevel[locale]}</dd>
                   </div>
-                  <div className="flex justify-between gap-4 px-4 py-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
                     <dt className="text-muted-foreground">
                       {isAr ? "المسكن المناسب" : "Housing Needs"}
                     </dt>
                     <dd className="text-end font-medium">{selectedSpecies.housing[locale]}</dd>
                   </div>
-                  <div className="flex justify-between gap-4 px-4 py-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
                     <dt className="text-muted-foreground">
                       {isAr ? "النظام الغذائي" : "Daily Diet"}
                     </dt>

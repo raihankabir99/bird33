@@ -32,14 +32,25 @@ export function HomeShowcaseSections() {
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [contactMessage, setContactMessage] = useState("");
+  const [contactError, setContactError] = useState("");
   const [contactPreviewSent, setContactPreviewSent] = useState(false);
 
   const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterError, setNewsletterError] = useState("");
   const [newsletterPreview, setNewsletterPreview] = useState(false);
 
   const handleInquiry = (e: FormEvent) => {
     e.preventDefault();
-    if (!contactName.trim() || !contactMessage.trim()) return;
+    setContactError("");
+    if (!contactName.trim() || !contactMessage.trim()) {
+      setContactPreviewSent(false);
+      setContactError(
+        isAr
+          ? "يرجى إدخال الاسم والرسالة قبل المتابعة."
+          : "Please enter your name and message before previewing.",
+      );
+      return;
+    }
     setContactPreviewSent(true);
     setContactName("");
     setContactPhone("");
@@ -48,7 +59,14 @@ export function HomeShowcaseSections() {
 
   const handleNewsletter = (e: FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail.trim()) return;
+    setNewsletterError("");
+    if (!newsletterEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletterEmail.trim())) {
+      setNewsletterPreview(false);
+      setNewsletterError(
+        isAr ? "يرجى إدخال بريد إلكتروني صحيح." : "Please enter a valid email address.",
+      );
+      return;
+    }
     setNewsletterPreview(true);
     setNewsletterEmail("");
   };
@@ -199,7 +217,7 @@ export function HomeShowcaseSections() {
                     : "Frontend preview only — email subscriptions are not connected until backend integration exists."}
                 </p>
               </div>
-              <form onSubmit={handleNewsletter} className="w-full max-w-md space-y-2">
+              <form onSubmit={handleNewsletter} noValidate className="w-full max-w-md space-y-2">
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <label htmlFor="newsletter-email" className="sr-only">
                     {isAr ? "البريد الإلكتروني" : "Email address"}
@@ -210,7 +228,12 @@ export function HomeShowcaseSections() {
                     dir="ltr"
                     required
                     value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    aria-invalid={Boolean(newsletterError)}
+                    onChange={(e) => {
+                      setNewsletterEmail(e.target.value);
+                      if (newsletterError) setNewsletterError("");
+                      if (newsletterPreview) setNewsletterPreview(false);
+                    }}
                     placeholder={isAr ? "name@example.com" : "you@example.com"}
                     className="h-11 bg-surface"
                   />
@@ -221,8 +244,13 @@ export function HomeShowcaseSections() {
                     {isAr ? "معاينة الاشتراك" : "Preview Subscribe"}
                   </Button>
                 </div>
+                {newsletterError && (
+                  <p role="alert" className="text-xs font-medium text-destructive">
+                    {newsletterError}
+                  </p>
+                )}
                 {newsletterPreview && (
-                  <p className="text-xs text-primary">
+                  <p role="status" className="text-xs text-primary">
                     {isAr
                       ? "وضع المعاينة: لم يتم إرسال البريد الإلكتروني لعدم وجود خادم متصل حالياً."
                       : "Preview notice: Subscription was not transmitted; backend integration is pending."}
@@ -306,6 +334,7 @@ export function HomeShowcaseSections() {
 
             <form
               onSubmit={handleInquiry}
+              noValidate
               className="space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:col-span-7"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -323,7 +352,12 @@ export function HomeShowcaseSections() {
                     id="contact-name"
                     required
                     value={contactName}
-                    onChange={(e) => setContactName(e.target.value)}
+                    aria-invalid={Boolean(contactError && !contactName.trim())}
+                    onChange={(e) => {
+                      setContactName(e.target.value);
+                      if (contactError) setContactError("");
+                      if (contactPreviewSent) setContactPreviewSent(false);
+                    }}
                     placeholder={t.contact.namePlaceholder}
                     className="h-11 bg-background"
                   />
@@ -352,7 +386,12 @@ export function HomeShowcaseSections() {
                   required
                   rows={4}
                   value={contactMessage}
-                  onChange={(e) => setContactMessage(e.target.value)}
+                  aria-invalid={Boolean(contactError && !contactMessage.trim())}
+                  onChange={(e) => {
+                    setContactMessage(e.target.value);
+                    if (contactError) setContactError("");
+                    if (contactPreviewSent) setContactPreviewSent(false);
+                  }}
                   placeholder={t.contact.messagePlaceholder}
                   className="bg-background"
                 />
@@ -363,8 +402,13 @@ export function HomeShowcaseSections() {
               >
                 {isAr ? "معاينة الاستفسار" : "Preview Inquiry"}
               </Button>
+              {contactError && (
+                <p role="alert" className="text-xs font-medium text-destructive">
+                  {contactError}
+                </p>
+              )}
               {contactPreviewSent && (
-                <p className="text-xs text-primary">
+                <p role="status" className="text-xs text-primary">
                   {isAr
                     ? "معاينة فقط: لم يتم إرسال الرسالة لخادم فعلي."
                     : "Preview only: message was not transmitted to a server."}

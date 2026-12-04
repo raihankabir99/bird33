@@ -63,7 +63,7 @@ export function ProductQuickViewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border-border bg-card p-0 gap-0">
+      <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl max-h-[90vh] gap-0 overflow-y-auto rounded-2xl border-border bg-card p-0">
         <div className="grid md:grid-cols-12">
           {/* Media Column */}
           <div className="flex flex-col gap-3 border-b border-border bg-surface p-4 sm:p-5 md:col-span-5 md:border-b-0 md:border-e">
@@ -176,7 +176,10 @@ export function ProductQuickViewDialog({
             {product.specs.length > 0 && (
               <dl className="divide-y divide-border rounded-xl border border-border bg-surface text-xs">
                 {product.specs.slice(0, 4).map((spec, idx) => (
-                  <div key={idx} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                  <div
+                    key={idx}
+                    className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-3.5 py-2.5"
+                  >
                     <dt className="text-muted-foreground">{spec.label[locale]}</dt>
                     <dd className="text-end font-medium text-foreground">{spec.value[locale]}</dd>
                   </div>
@@ -187,7 +190,7 @@ export function ProductQuickViewDialog({
             {/* Quantity, Add to Cart, Wishlist */}
             <div className="mt-auto space-y-2.5 pt-2">
               <div className="flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex h-11 items-center rounded-lg border border-border bg-background">
+                <div className="order-1 inline-flex h-11 items-center rounded-lg border border-border bg-background">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -211,7 +214,7 @@ export function ProductQuickViewDialog({
 
                 <Button
                   type="button"
-                  className="h-11 min-w-[10rem] flex-1 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+                  className="order-3 h-11 w-full min-w-0 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover sm:order-2 sm:w-auto sm:flex-1"
                   disabled={!product.inStock}
                   onClick={() => addToCart(product.id, quantity)}
                 >
@@ -230,7 +233,7 @@ export function ProductQuickViewDialog({
                   aria-label={wishlisted ? t.product.savedWishlist : t.product.saveWishlist}
                   aria-pressed={wishlisted}
                   className={cn(
-                    "h-11 w-11 shrink-0 rounded-lg bg-background",
+                    "order-2 ms-auto h-11 w-11 shrink-0 rounded-lg bg-background sm:order-3 sm:ms-0",
                     wishlisted && "border-primary text-primary",
                   )}
                   onClick={() => toggleWishlist(product.id)}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, Clock, Info, Package, Search, Truck } from "lucide-react";
+import { CheckCircle2, Clock, Info, Package, Search, Truck, X } from "lucide-react";
 import { getStoreMetaTags } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -114,8 +114,21 @@ function OrderTrackingPage() {
                   value={lookupInput}
                   onChange={(e) => setLookupInput(e.target.value)}
                   placeholder="BL-2026-1042"
-                  className="h-11 bg-background ps-9"
+                  className="h-11 bg-background ps-9 pe-9"
                 />
+                {lookupInput && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLookupInput("");
+                      setSelectedId("");
+                    }}
+                    aria-label={isAr ? "مسح البحث" : "Clear search"}
+                    className="absolute top-1/2 end-2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
               </div>
               <Button
                 type="submit"
@@ -164,7 +177,7 @@ function OrderTrackingPage() {
                   <p className="text-xs text-muted-foreground">
                     {isAr ? "مرجع الطلب (معاينة)" : "Order Reference (Demo)"}
                   </p>
-                  <h2 dir="ltr" className="font-display text-2xl font-semibold text-foreground">
+                  <h2 dir="ltr" className="font-mono text-2xl font-semibold text-foreground">
                     {matchedOrder.id}
                   </h2>
                 </div>

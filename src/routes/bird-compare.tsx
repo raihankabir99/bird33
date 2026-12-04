@@ -270,7 +270,7 @@ function BirdComparePage() {
                   {rows.map((row) => (
                     <div
                       key={`${bird.id}-m-${row.key}`}
-                      className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                      className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
                     >
                       <dt className="text-muted-foreground">{row.label}</dt>
                       <dd className="tabular-nums text-end font-medium text-foreground">

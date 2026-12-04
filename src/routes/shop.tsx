@@ -131,13 +131,13 @@ function ShopPage() {
       </div>
 
       {/* Category Segmented Tabs */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+      <div className="no-scrollbar -mx-4 mt-6 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0">
         <button
           type="button"
           onClick={() => updateSearch({ category: undefined })}
           aria-pressed={!search.category}
           className={cn(
-            "h-10 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-colors whitespace-nowrap",
+            "h-10 shrink-0 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-colors whitespace-nowrap",
             !search.category
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -154,7 +154,7 @@ function ShopPage() {
               onClick={() => updateSearch({ category: cat.id })}
               aria-pressed={active}
               className={cn(
-                "h-10 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-colors whitespace-nowrap",
+                "h-10 shrink-0 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-colors whitespace-nowrap",
                 active
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -267,8 +267,18 @@ function ShopPage() {
           onChange={(e) => updateSearch({ q: e.target.value })}
           placeholder={t.nav.searchPlaceholder}
           aria-label={t.shop.searchLabel}
-          className="h-11 bg-surface ps-9"
+          className="h-11 bg-surface ps-9 pe-9"
         />
+        {search.q && (
+          <button
+            type="button"
+            onClick={() => updateSearch({ q: undefined })}
+            aria-label={t.nav.closeSearch}
+            className="absolute top-1/2 end-2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Mobile Filter Drawer */}
@@ -279,43 +289,62 @@ function ShopPage() {
           </SheetHeader>
           <div className="mt-5 space-y-5">
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-foreground">{t.shop.maxPrice}</label>
-              <select
-                value={search.maxPrice ?? ""}
-                onChange={(e) =>
-                  updateSearch({ maxPrice: e.target.value ? Number(e.target.value) : undefined })
-                }
-                className="h-11 w-full rounded-md border border-input bg-surface px-3 text-sm"
-              >
-                <option value="">{t.shop.anyPrice}</option>
-                <option value="200">
-                  {t.shop.underAmount.replace("{amount}", formatPrice(200))}
-                </option>
-                <option value="500">
-                  {t.shop.underAmount.replace("{amount}", formatPrice(500))}
-                </option>
-                <option value="1500">
-                  {t.shop.underAmount.replace("{amount}", formatPrice(1500))}
-                </option>
-              </select>
+              <label htmlFor="mobile-max-price" className="text-xs font-semibold text-foreground">
+                {t.shop.maxPrice}
+              </label>
+              <div className="relative">
+                <select
+                  id="mobile-max-price"
+                  value={search.maxPrice ?? ""}
+                  onChange={(e) =>
+                    updateSearch({ maxPrice: e.target.value ? Number(e.target.value) : undefined })
+                  }
+                  className="h-11 w-full cursor-pointer appearance-none rounded-md border border-input bg-surface ps-3 pe-9 text-sm text-foreground"
+                >
+                  <option value="">{t.shop.anyPrice}</option>
+                  <option value="200">
+                    {t.shop.underAmount.replace("{amount}", formatPrice(200))}
+                  </option>
+                  <option value="500">
+                    {t.shop.underAmount.replace("{amount}", formatPrice(500))}
+                  </option>
+                  <option value="1500">
+                    {t.shop.underAmount.replace("{amount}", formatPrice(1500))}
+                  </option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute top-1/2 end-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-foreground">{t.shop.sortLabel}</label>
-              <select
-                value={search.sort ?? "featured"}
-                onChange={(e) => updateSearch({ sort: e.target.value })}
-                className="h-11 w-full rounded-md border border-input bg-surface px-3 text-sm"
-              >
-                <option value="featured">{t.shop.sortFeatured}</option>
-                <option value="price-asc">{t.shop.sortPriceAsc}</option>
-                <option value="price-desc">{t.shop.sortPriceDesc}</option>
-                <option value="rating">{t.shop.sortRating}</option>
-              </select>
+              <label htmlFor="mobile-sort-select" className="text-xs font-semibold text-foreground">
+                {t.shop.sortLabel}
+              </label>
+              <div className="relative">
+                <select
+                  id="mobile-sort-select"
+                  value={search.sort ?? "featured"}
+                  onChange={(e) => updateSearch({ sort: e.target.value })}
+                  className="h-11 w-full cursor-pointer appearance-none rounded-md border border-input bg-surface ps-3 pe-9 text-sm text-foreground"
+                >
+                  <option value="featured">{t.shop.sortFeatured}</option>
+                  <option value="price-asc">{t.shop.sortPriceAsc}</option>
+                  <option value="price-desc">{t.shop.sortPriceDesc}</option>
+                  <option value="rating">{t.shop.sortRating}</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute top-1/2 end-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
 
             <button
               type="button"
+              aria-pressed={Boolean(search.inStock)}
               onClick={() => updateSearch({ inStock: search.inStock ? undefined : true })}
               className={cn(
                 "flex h-11 w-full cursor-pointer items-center justify-between rounded-md border px-3.5 text-sm font-medium",

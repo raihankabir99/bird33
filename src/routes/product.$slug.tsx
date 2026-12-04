@@ -291,7 +291,7 @@ function ProductDetailPage() {
           {/* Quantity + Cart + Wishlist + WhatsApp Enquiry */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex h-12 items-center rounded-lg border border-border bg-card">
+              <div className="order-1 inline-flex h-12 items-center rounded-lg border border-border bg-card">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -316,12 +316,12 @@ function ProductDetailPage() {
               <Button
                 type="button"
                 size="lg"
-                className="h-12 min-w-[12rem] flex-1 rounded-lg bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+                className="order-3 h-12 w-full min-w-0 rounded-lg bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary-hover sm:order-2 sm:w-auto sm:flex-1"
                 disabled={!product.inStock}
                 onClick={() => addToCart(product.id, quantity)}
               >
-                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                <span className="tabular-nums">
+                <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="tabular-nums truncate">
                   {t.product.addToCart} — {formatPrice(product.priceSar * quantity)}
                 </span>
               </Button>
@@ -333,7 +333,7 @@ function ProductDetailPage() {
                 aria-label={wishlisted ? t.product.savedWishlist : t.product.saveWishlist}
                 aria-pressed={wishlisted}
                 className={cn(
-                  "h-12 w-12 shrink-0 rounded-lg bg-card",
+                  "order-2 ms-auto h-12 w-12 shrink-0 rounded-lg bg-card sm:order-3 sm:ms-0",
                   wishlisted && "border-primary text-primary",
                 )}
                 onClick={() => toggleWishlist(product.id)}
@@ -375,7 +375,7 @@ function ProductDetailPage() {
                 {product.specs.map((spec, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
                   >
                     <dt className="text-muted-foreground">{spec.label[locale]}</dt>
                     <dd className="text-end font-medium text-foreground">{spec.value[locale]}</dd>

@@ -161,8 +161,9 @@ function BirdDetailPage() {
                   type="button"
                   onClick={() => setSelectedImageIdx(idx)}
                   aria-label={t.product.imageThumb.replace("{index}", String(idx + 1))}
+                  aria-current={idx === selectedImageIdx ? "true" : undefined}
                   className={cn(
-                    "cursor-pointer overflow-hidden rounded-xl border bg-surface transition-all",
+                    "focus-ring-inset cursor-pointer overflow-hidden rounded-xl border bg-surface transition-all",
                     idx === selectedImageIdx
                       ? "border-primary ring-2 ring-primary/25"
                       : "border-border opacity-75 hover:opacity-100",
@@ -275,7 +276,7 @@ function BirdDetailPage() {
               {infoRows.map((row) => (
                 <div
                   key={row.label}
-                  className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
                 >
                   <dt className="text-muted-foreground">{row.label}</dt>
                   <dd className="text-end font-medium text-foreground">{row.value}</dd>
@@ -296,7 +297,7 @@ function BirdDetailPage() {
               {docRows.map((doc) => (
                 <div
                   key={doc.label}
-                  className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
                 >
                   <dt className="text-muted-foreground">{doc.label}</dt>
                   <dd className="text-end text-xs font-medium text-muted-foreground">

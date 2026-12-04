@@ -83,6 +83,7 @@ export function CartDrawer() {
               <div
                 className="h-1.5 w-full overflow-hidden rounded-full bg-border"
                 role="progressbar"
+                aria-label={locale === "ar" ? "تقدم التوصيل المجاني" : "Free shipping progress"}
                 aria-valuenow={progressPct}
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -104,7 +105,7 @@ export function CartDrawer() {
                       to="/product/$slug"
                       params={{ slug: product.slug }}
                       onClick={() => setCartOpen(false)}
-                      className="h-22 w-18 shrink-0 overflow-hidden rounded-lg border border-border bg-surface"
+                      className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-surface"
                     >
                       <StoreImage
                         src={product.images[0] ?? ""}
@@ -126,7 +127,7 @@ export function CartDrawer() {
                           type="button"
                           onClick={() => removeFromCart(line.productId)}
                           aria-label={`${t.cart.remove}: ${product.name[locale]}`}
-                          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-destructive"
+                          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>

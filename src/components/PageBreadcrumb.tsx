@@ -27,7 +27,12 @@ export function PageBreadcrumb({ items, className }: PageBreadcrumbProps) {
                   <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
                 </li>
               )}
-              <li className={cn(isLast && "max-w-[18rem] truncate font-medium text-foreground")}>
+              <li
+                className={cn(
+                  isLast &&
+                    "max-w-[11.5rem] truncate font-medium text-foreground sm:max-w-[20rem] md:max-w-md",
+                )}
+              >
                 {item.to && !isLast ? (
                   <Link
                     to={item.to as never}

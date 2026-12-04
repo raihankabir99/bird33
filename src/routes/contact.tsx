@@ -142,12 +142,12 @@ function ContactPage() {
               {business.email && (
                 <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5">
                   <Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                  <div className="space-y-1 text-sm">
+                  <div className="min-w-0 space-y-1 text-sm">
                     <p className="font-semibold text-foreground">{t.contact.emailLabel}</p>
                     <a
                       href={`mailto:${business.email}`}
                       dir="ltr"
-                      className="inline-block font-medium text-primary hover:underline"
+                      className="inline-block break-all font-medium text-primary hover:underline"
                     >
                       {business.email}
                     </a>
@@ -222,7 +222,10 @@ function ContactPage() {
                 <Input
                   id="contact-name"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (errorMsg) setErrorMsg("");
+                  }}
                   placeholder={t.contact.namePlaceholder}
                   className="h-11 bg-background"
                 />
@@ -236,7 +239,10 @@ function ContactPage() {
                   type="tel"
                   dir="ltr"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (errorMsg) setErrorMsg("");
+                  }}
                   placeholder={t.contact.phonePlaceholder}
                   className="h-11 bg-background"
                 />
@@ -253,7 +259,10 @@ function ContactPage() {
                   type="email"
                   dir="ltr"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errorMsg) setErrorMsg("");
+                  }}
                   placeholder="name@example.com"
                   className="h-11 bg-background"
                 />
@@ -280,20 +289,26 @@ function ContactPage() {
                 id="contact-message"
                 rows={4}
                 value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  if (errorMsg) setErrorMsg("");
+                }}
                 placeholder={t.contact.messagePlaceholder}
                 className="bg-background"
               />
             </div>
 
             {errorMsg && (
-              <p aria-live="polite" className="text-xs font-medium text-destructive">
+              <p role="alert" className="text-xs font-medium text-destructive">
                 {errorMsg}
               </p>
             )}
 
             {previewSubmitted && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-primary/25 bg-card p-3.5 text-xs text-foreground">
+              <div
+                role="status"
+                className="flex items-start gap-2.5 rounded-xl border border-primary/25 bg-card p-3.5 text-xs text-foreground"
+              >
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <p>
                   {isAr

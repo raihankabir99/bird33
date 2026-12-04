@@ -91,7 +91,7 @@ function JournalIndexPage() {
           <Link
             to="/journal/$slug"
             params={{ slug: featured.slug }}
-            className="block aspect-[16/10] overflow-hidden bg-card lg:col-span-6 lg:aspect-auto lg:h-full"
+            className="focus-ring-inset block aspect-[16/10] overflow-hidden bg-card lg:col-span-6 lg:aspect-auto lg:h-full"
           >
             <StoreImage
               src={featured.image}
@@ -158,16 +158,17 @@ function JournalIndexPage() {
 
       {/* Search & Category Tabs */}
       <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
+        <div className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0">
           {categories.map((cat) => {
             const active = category === cat.id;
             return (
               <button
                 key={cat.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setCategory(cat.id)}
                 className={cn(
-                  "h-10 cursor-pointer rounded-lg border px-3.5 text-xs font-medium transition-colors sm:text-sm",
+                  "h-10 shrink-0 cursor-pointer rounded-lg border px-3.5 text-xs font-medium whitespace-nowrap transition-colors sm:text-sm",
                   active
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-card text-foreground hover:bg-surface",
@@ -235,7 +236,7 @@ function JournalIndexPage() {
                 <Link
                   to="/journal/$slug"
                   params={{ slug: article.slug }}
-                  className="aspect-[16/10] shrink-0 overflow-hidden bg-surface sm:aspect-auto sm:w-48"
+                  className="focus-ring-inset aspect-[16/10] shrink-0 overflow-hidden bg-surface sm:aspect-auto sm:min-h-[12rem] sm:w-48"
                 >
                   <StoreImage
                     src={article.image}

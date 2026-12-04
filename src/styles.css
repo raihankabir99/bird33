@@ -206,6 +206,20 @@
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
+
+  .focus-ring-inset:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: -2px;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Hide default scrollbars globally on root viewports */

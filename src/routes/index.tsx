@@ -193,11 +193,11 @@ function Index() {
               {storeConfig.appearance.heroSubtitle[locale]}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
                 asChild
                 size="lg"
-                className="h-12 max-w-full rounded-lg bg-primary px-5 text-center text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover sm:px-7 whitespace-normal sm:whitespace-nowrap"
+                className="h-12 w-full rounded-lg bg-primary px-5 text-center text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover sm:w-auto sm:px-7 whitespace-normal sm:whitespace-nowrap"
               >
                 <Link to="/shop" search={{}}>
                   <span>{storeConfig.appearance.heroPrimaryCta[locale]}</span>
@@ -208,7 +208,7 @@ function Index() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12 max-w-full rounded-lg border border-white/75 bg-background px-5 text-center text-sm font-semibold text-foreground shadow-sm hover:bg-surface sm:px-7 lg:border-border lg:bg-card lg:hover:bg-surface-strong whitespace-normal sm:whitespace-nowrap"
+                className="h-12 w-full rounded-lg border border-white/75 bg-background px-5 text-center text-sm font-semibold text-foreground shadow-sm hover:bg-surface sm:w-auto sm:px-7 lg:border-border lg:bg-card lg:hover:bg-surface-strong whitespace-normal sm:whitespace-nowrap"
               >
                 <Link to={visibleSections.careGuides ? "/journal" : "/about"}>
                   <BookOpen className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -274,7 +274,7 @@ function Index() {
                   key={category.id}
                   to="/shop"
                   search={{ category: category.id }}
-                  className="card-product group overflow-hidden rounded-xl border border-border bg-card"
+                  className="card-product focus-ring-inset group overflow-hidden rounded-xl border border-border bg-card"
                 >
                   <div className="aspect-[4/3.6] overflow-hidden bg-surface">
                     <StoreImage
@@ -314,11 +314,11 @@ function Index() {
                 <p className="text-sm text-muted-foreground">{currentTab.subtitle}</p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div
                   role="tablist"
                   aria-label={t.sections.collectionTitle}
-                  className="inline-flex flex-wrap rounded-xl border border-border bg-background p-1"
+                  className="no-scrollbar flex w-full max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-border bg-background p-1 sm:inline-flex sm:w-auto"
                 >
                   {(["featured", "bestseller", "new-arrival", "special-offer"] as const).map(
                     (tabKey) => {
@@ -331,7 +331,7 @@ function Index() {
                           aria-selected={selected}
                           onClick={() => setActiveTab(tabKey)}
                           className={cn(
-                            "h-9 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors whitespace-nowrap sm:px-3.5 sm:text-sm",
+                            "h-9 shrink-0 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors whitespace-nowrap sm:px-3.5 sm:text-sm",
                             selected
                               ? "bg-primary text-primary-foreground shadow-xs"
                               : "text-muted-foreground hover:text-foreground",
@@ -347,7 +347,7 @@ function Index() {
                 <Link
                   to="/shop"
                   search={{}}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-primary underline-offset-4 hover:underline whitespace-nowrap sm:self-auto"
                 >
                   <span>{t.sections.viewAll}</span>
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
@@ -442,9 +442,9 @@ function Index() {
                   key={article.slug}
                   to="/journal/$slug"
                   params={{ slug: article.slug }}
-                  className="card-product group flex flex-col overflow-hidden rounded-xl border border-border bg-card sm:flex-row"
+                  className="card-product focus-ring-inset group flex flex-col overflow-hidden rounded-xl border border-border bg-card sm:flex-row"
                 >
-                  <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-surface sm:w-48">
+                  <div className="aspect-[4/3] w-full shrink-0 overflow-hidden bg-surface sm:aspect-auto sm:min-h-[11rem] sm:w-48">
                     <StoreImage
                       src={article.image}
                       alt={article.title[locale]}

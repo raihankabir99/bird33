@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Building2, Clock, Info, MapPin, Phone, Search } from "lucide-react";
+import { Building2, Clock, Info, MapPin, Phone, Search, X } from "lucide-react";
 import { getStoreMetaTags } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -80,8 +80,18 @@ function VeterinaryClinicsPage() {
               isAr ? "ابحث باسم العيادة أو الحي..." : "Search by clinic name or district..."
             }
             aria-label={isAr ? "البحث عن عيادة بيطرية" : "Search veterinary clinics"}
-            className="h-11 bg-background ps-9"
+            className="h-11 bg-background ps-9 pe-9"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              aria-label={isAr ? "مسح البحث" : "Clear search"}
+              className="absolute top-1/2 end-2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
         <div className="sm:col-span-5">
           <Select value={city} onValueChange={setCity}>

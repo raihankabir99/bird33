@@ -116,14 +116,17 @@ export function SiteHeader() {
                 <button
                   type="button"
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors",
+                    "group inline-flex cursor-pointer items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors data-[state=open]:text-primary",
                     location.pathname === "/shop"
                       ? "font-semibold text-primary"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <span>{t.nav.shop}</span>
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ChevronDown
+                    className="h-3.5 w-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180"
+                    aria-hidden="true"
+                  />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-56">
@@ -151,14 +154,17 @@ export function SiteHeader() {
                 <button
                   type="button"
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors",
+                    "group inline-flex cursor-pointer items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors data-[state=open]:text-primary",
                     isCareActive
                       ? "font-semibold text-primary"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <span>{t.nav.care}</span>
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ChevronDown
+                    className="h-3.5 w-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180"
+                    aria-hidden="true"
+                  />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-52">
@@ -300,8 +306,18 @@ export function SiteHeader() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t.nav.searchPlaceholder}
                   aria-label={t.shop.searchLabel}
-                  className="h-11 rounded-lg bg-background ps-9 pe-24 text-sm"
+                  className="h-11 rounded-lg bg-background ps-9 pe-28 text-sm"
                 />
+                {query.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label={isAr ? "مسح البحث" : "Clear search"}
+                    className="absolute top-1/2 end-20 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
                 <Button
                   type="submit"
                   size="sm"
@@ -334,20 +350,30 @@ export function SiteHeader() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t.nav.searchPlaceholder}
                   aria-label={t.shop.searchLabel}
-                  className="h-11 bg-surface ps-9"
+                  className="h-11 bg-surface ps-9 pe-9"
                 />
+                {query.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label={isAr ? "مسح البحث" : "Clear search"}
+                    className="absolute top-1/2 end-2.5 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
               </form>
 
               <nav
                 aria-label={isAr ? "قائمة الجوال" : "Mobile navigation"}
-                className="flex flex-col gap-1 text-sm font-medium"
+                className="flex flex-col gap-0.5 text-sm font-medium"
               >
                 <Link
                   to="/"
                   aria-current={location.pathname === "/" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "rounded-lg px-3 py-2.5 hover:bg-surface",
+                    "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
                     location.pathname === "/" && "bg-surface font-semibold text-primary",
                   )}
                 >
@@ -359,14 +385,14 @@ export function SiteHeader() {
                   aria-current={location.pathname === "/shop" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "rounded-lg px-3 py-2.5 hover:bg-surface",
+                    "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
                     location.pathname === "/shop" && "bg-surface font-semibold text-primary",
                   )}
                 >
                   {t.nav.shop}
                 </Link>
 
-                <p className="mt-2 px-3 text-xs font-semibold text-muted-foreground">
+                <p className="mt-2.5 px-3 pb-1 text-xs font-semibold text-muted-foreground">
                   {t.sections.categoriesTitle}
                 </p>
                 {enabledCategories.map((cat) => (
@@ -375,13 +401,13 @@ export function SiteHeader() {
                     to="/shop"
                     search={{ category: cat.id }}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-lg px-3 py-2 text-muted-foreground hover:bg-surface hover:text-foreground"
+                    className="flex min-h-10 items-center rounded-lg px-3 py-2 text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
                   >
                     {cat.name[locale]}
                   </Link>
                 ))}
 
-                <p className="mt-3 px-3 text-xs font-semibold text-muted-foreground">
+                <p className="mt-3 px-3 pb-1 text-xs font-semibold text-muted-foreground">
                   {t.nav.care}
                 </p>
                 {careRoutes.map((item) => (
@@ -391,7 +417,7 @@ export function SiteHeader() {
                     aria-current={location.pathname.startsWith(item.to) ? "page" : undefined}
                     onClick={() => setMobileMenuOpen(false)}
                     className={cn(
-                      "rounded-lg px-3 py-2 hover:bg-surface",
+                      "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
                       location.pathname.startsWith(item.to)
                         ? "bg-surface font-semibold text-primary"
                         : "text-muted-foreground hover:text-foreground",
@@ -407,7 +433,7 @@ export function SiteHeader() {
                   aria-current={location.pathname === "/order-tracking" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "rounded-lg px-3 py-2 hover:bg-surface",
+                    "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
                     location.pathname === "/order-tracking" &&
                       "bg-surface font-semibold text-primary",
                   )}
@@ -419,7 +445,7 @@ export function SiteHeader() {
                   aria-current={location.pathname === "/about" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "rounded-lg px-3 py-2 hover:bg-surface",
+                    "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
                     location.pathname === "/about" && "bg-surface font-semibold text-primary",
                   )}
                 >
@@ -430,7 +456,7 @@ export function SiteHeader() {
                   aria-current={location.pathname === "/contact" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "rounded-lg px-3 py-2 hover:bg-surface",
+                    "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
                     location.pathname === "/contact" && "bg-surface font-semibold text-primary",
                   )}
                 >
@@ -441,7 +467,7 @@ export function SiteHeader() {
                   aria-current={location.pathname === "/account" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    "rounded-lg px-3 py-2 hover:bg-surface",
+                    "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
                     location.pathname === "/account" && "bg-surface font-semibold text-primary",
                   )}
                 >

@@ -104,7 +104,7 @@ function AccountPage() {
       </div>
 
       {/* Tab Bar */}
-      <div className="mt-6 flex flex-wrap gap-2 border-b border-border pb-4">
+      <div className="no-scrollbar -mx-4 mt-6 flex flex-nowrap gap-2 overflow-x-auto border-b border-border px-4 pb-3 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-4">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -115,7 +115,7 @@ function AccountPage() {
               aria-pressed={active}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors sm:text-sm",
+                "inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-xs font-medium whitespace-nowrap transition-colors sm:text-sm",
                 active
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-foreground hover:bg-surface",
@@ -200,7 +200,9 @@ function AccountPage() {
                     className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm"
                   >
                     <div>
-                      <p className="font-semibold text-foreground">{order.id}</p>
+                      <p dir="ltr" className="inline-block font-mono font-semibold text-foreground">
+                        {order.id}
+                      </p>
                       <p className="tabular-nums mt-0.5 text-xs text-muted-foreground">
                         {order.date} · {order.itemCount} {t.account.itemsLabel}
                       </p>

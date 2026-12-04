@@ -75,6 +75,10 @@ function CartPage() {
     },
   ].filter((x): x is { id: "mada" | "applepay" | "cod"; label: string } => Boolean(x));
 
+  const activePaymentMethod = enabledPayments.some((opt) => opt.id === paymentMethod)
+    ? paymentMethod
+    : (enabledPayments[0]?.id ?? "mada");
+
   const handleCheckoutSubmit = (e: FormEvent) => {
     e.preventDefault();
     setFormError("");
@@ -143,7 +147,9 @@ function CartPage() {
             {t.cart.orderConfirmedBody}
           </p>
           <div className="mx-auto mt-6 flex max-w-sm items-center justify-between rounded-xl border border-border bg-card px-5 py-3.5 text-sm">
-            <span className="font-semibold text-foreground">{lastOrder.id}</span>
+            <span dir="ltr" className="font-mono font-semibold text-foreground">
+              {lastOrder.id}
+            </span>
             <span className="tabular-nums font-semibold text-primary">
               {formatPrice(lastOrder.totalSar)}
             </span>
@@ -195,6 +201,7 @@ function CartPage() {
               <div
                 className="h-1.5 w-full overflow-hidden rounded-full bg-border"
                 role="progressbar"
+                aria-label={isAr ? "تقدم التوصيل المجاني" : "Free shipping progress"}
                 aria-valuenow={progressPct}
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -218,7 +225,7 @@ function CartPage() {
                     <Link
                       to="/product/$slug"
                       params={{ slug: product.slug }}
-                      className="h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-surface"
+                      className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-surface sm:h-24 sm:w-24"
                     >
                       <StoreImage
                         src={product.images[0] ?? ""}
@@ -434,11 +441,11 @@ function CartPage() {
                         <button
                           key={opt.id}
                           type="button"
-                          aria-pressed={paymentMethod === opt.id}
+                          aria-pressed={activePaymentMethod === opt.id}
                           onClick={() => setPaymentMethod(opt.id)}
                           className={cn(
                             "cursor-pointer rounded-xl border px-3 py-2.5 text-xs transition-colors",
-                            paymentMethod === opt.id
+                            activePaymentMethod === opt.id
                               ? "border-primary bg-card font-semibold text-primary"
                               : "border-border bg-background text-muted-foreground",
                           )}
@@ -453,7 +460,10 @@ function CartPage() {
                 <label className="flex cursor-pointer items-center gap-2.5 text-xs text-muted-foreground">
                   <Checkbox
                     checked={termsAccepted}
-                    onCheckedChange={(checked) => setTermsAccepted(checked === true)}
+                    onCheckedChange={(checked) => {
+                      setTermsAccepted(checked === true);
+                      if (formError) setFormError("");
+                    }}
                   />
                   <span>
                     {isAr
@@ -463,7 +473,7 @@ function CartPage() {
                 </label>
 
                 {formError && (
-                  <p aria-live="polite" className="text-xs font-medium text-destructive">
+                  <p role="alert" className="text-xs font-medium text-destructive">
                     {formError}
                   </p>
                 )}

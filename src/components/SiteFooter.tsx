@@ -12,7 +12,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-border bg-surface">
-      <div className="container-store py-14 lg:py-16">
+      <div className="container-store pt-14 pb-20 lg:py-16">
         <h2 className="sr-only">{isAr ? "روابط ومعلومات المتجر" : "Store footer navigation"}</h2>
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
@@ -29,7 +29,7 @@ export function SiteFooter() {
               <button
                 type="button"
                 onClick={toggleLocale}
-                className="inline-flex h-9 cursor-pointer items-center text-xs font-medium text-primary underline-offset-4 hover:underline"
+                className="inline-flex h-10 cursor-pointer items-center text-xs font-medium text-primary underline-offset-4 hover:underline"
               >
                 {t.nav.languageSwitch}
               </button>
@@ -38,9 +38,13 @@ export function SiteFooter() {
 
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-foreground">{t.footer.shopCol}</h3>
-            <ul className="space-y-2.5 text-sm text-muted-foreground">
+            <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link to="/shop" search={{}} className="transition-colors hover:text-foreground">
+                <Link
+                  to="/shop"
+                  search={{}}
+                  className="inline-block py-0.5 transition-colors hover:text-foreground"
+                >
                   {t.shop.allCategories}
                 </Link>
               </li>
@@ -49,7 +53,7 @@ export function SiteFooter() {
                   <Link
                     to="/shop"
                     search={{ category: cat.id }}
-                    className="transition-colors hover:text-foreground"
+                    className="inline-block py-0.5 transition-colors hover:text-foreground"
                   >
                     {cat.name[locale]}
                   </Link>
@@ -57,7 +61,10 @@ export function SiteFooter() {
               ))}
               {enabledCategories.some((c) => c.id === "birds") && (
                 <li>
-                  <Link to="/birds" className="transition-colors hover:text-foreground">
+                  <Link
+                    to="/birds"
+                    className="inline-block py-0.5 transition-colors hover:text-foreground"
+                  >
                     {isAr ? "قسم الطيور المتخصص" : "Birds Catalog"}
                   </Link>
                 </li>
@@ -67,34 +74,52 @@ export function SiteFooter() {
 
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-foreground">{t.footer.storeCol}</h3>
-            <ul className="space-y-2.5 text-sm text-muted-foreground">
+            <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link to="/faq" className="transition-colors hover:text-foreground">
+                <Link
+                  to="/faq"
+                  className="inline-block py-0.5 transition-colors hover:text-foreground"
+                >
                   {isAr ? "الأسئلة الشائعة" : "FAQ"}
                 </Link>
               </li>
               <li>
-                <Link to="/order-tracking" className="transition-colors hover:text-foreground">
+                <Link
+                  to="/order-tracking"
+                  className="inline-block py-0.5 transition-colors hover:text-foreground"
+                >
                   {isAr ? "تتبع الطلب (معاينة)" : "Order Tracking (Demo)"}
                 </Link>
               </li>
               <li>
-                <Link to="/shipping-policy" className="transition-colors hover:text-foreground">
+                <Link
+                  to="/shipping-policy"
+                  className="inline-block py-0.5 transition-colors hover:text-foreground"
+                >
                   {isAr ? "سياسة الشحن" : "Shipping Policy"}
                 </Link>
               </li>
               <li>
-                <Link to="/returns-policy" className="transition-colors hover:text-foreground">
+                <Link
+                  to="/returns-policy"
+                  className="inline-block py-0.5 transition-colors hover:text-foreground"
+                >
                   {isAr ? "سياسة الاسترجاع" : "Return & Refund Policy"}
                 </Link>
               </li>
               <li>
-                <Link to="/privacy-policy" className="transition-colors hover:text-foreground">
+                <Link
+                  to="/privacy-policy"
+                  className="inline-block py-0.5 transition-colors hover:text-foreground"
+                >
                   {isAr ? "سياسة الخصوصية" : "Privacy Policy"}
                 </Link>
               </li>
               <li>
-                <Link to="/terms" className="transition-colors hover:text-foreground">
+                <Link
+                  to="/terms"
+                  className="inline-block py-0.5 transition-colors hover:text-foreground"
+                >
                   {isAr ? "الشروط والأحكام" : "Terms & Conditions"}
                 </Link>
               </li>
@@ -127,9 +152,9 @@ export function SiteFooter() {
                     <a
                       href={`mailto:${business.email}`}
                       dir="ltr"
-                      className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+                      className="inline-flex items-center gap-2 break-all text-muted-foreground transition-colors hover:text-foreground"
                     >
-                      <Mail className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                       <span>{business.email}</span>
                     </a>
                   </p>
@@ -166,14 +191,14 @@ export function SiteFooter() {
                   : "Store contact details are currently hidden."}
               </p>
             )}
-            <div className="flex flex-wrap gap-3 pt-2 text-xs">
-              <Link to="/about" className="hover:text-foreground hover:underline">
+            <div className="flex flex-wrap gap-4 pt-2 text-xs">
+              <Link to="/about" className="py-0.5 hover:text-foreground hover:underline">
                 {isAr ? "عن المتجر" : "About"}
               </Link>
-              <Link to="/contact" className="hover:text-foreground hover:underline">
+              <Link to="/contact" className="py-0.5 hover:text-foreground hover:underline">
                 {isAr ? "تواصل" : "Contact"}
               </Link>
-              <Link to="/journal" className="hover:text-foreground hover:underline">
+              <Link to="/journal" className="py-0.5 hover:text-foreground hover:underline">
                 {isAr ? "مجلة العناية" : "Care Journal"}
               </Link>
             </div>

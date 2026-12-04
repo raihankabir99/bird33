@@ -37,10 +37,12 @@ export function CustomerEngagementSection({
   const [draftRating, setDraftRating] = useState(5);
   const [draftTitle, setDraftTitle] = useState("");
   const [draftBody, setDraftBody] = useState("");
+  const [reviewFormError, setReviewFormError] = useState("");
   const [reviewPreviewNotice, setReviewPreviewNotice] = useState(false);
 
   const [questionFormOpen, setQuestionFormOpen] = useState(false);
   const [questionDraft, setQuestionDraft] = useState("");
+  const [questionFormError, setQuestionFormError] = useState("");
   const [questionPreviewNotice, setQuestionPreviewNotice] = useState(false);
 
   const [photoDialogOpen, setPhotoDialogOpen] = useState(false);
@@ -73,6 +75,16 @@ export function CustomerEngagementSection({
 
   const handleReviewSubmit = (e: FormEvent) => {
     e.preventDefault();
+    setReviewFormError("");
+    if (!draftTitle.trim() && !draftBody.trim()) {
+      setReviewPreviewNotice(false);
+      setReviewFormError(
+        isAr
+          ? "يرجى كتابة عنوان أو نص للتقييم قبل المعاينة."
+          : "Please enter a review headline or note before previewing.",
+      );
+      return;
+    }
     setReviewPreviewNotice(true);
     setDraftTitle("");
     setDraftBody("");
@@ -80,7 +92,14 @@ export function CustomerEngagementSection({
 
   const handleQuestionSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!questionDraft.trim()) return;
+    setQuestionFormError("");
+    if (!questionDraft.trim()) {
+      setQuestionPreviewNotice(false);
+      setQuestionFormError(
+        isAr ? "يرجى كتابة سؤالك أولاً." : "Please type your question before previewing.",
+      );
+      return;
+    }
     setQuestionPreviewNotice(true);
     setQuestionDraft("");
   };
@@ -159,9 +178,10 @@ export function CustomerEngagementSection({
                 <button
                   key={stars}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setRatingFilter(active ? null : stars)}
                   className={cn(
-                    "flex w-full cursor-pointer items-center gap-3 rounded-md px-2 py-1 text-xs transition-colors",
+                    "flex w-full cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-xs transition-colors",
                     active ? "bg-background font-semibold text-primary" : "hover:bg-background/70",
                   )}
                 >
@@ -191,14 +211,19 @@ export function CustomerEngagementSection({
                 {isAr ? "لا يتم الحفظ في قاعدة بيانات" : "Not saved to database yet"}
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div
+              className="flex items-center gap-1"
+              role="group"
+              aria-label={isAr ? "التقييم بالنجوم" : "Star rating"}
+            >
               {[1, 2, 3, 4, 5].map((value) => (
                 <button
                   key={value}
                   type="button"
                   onClick={() => setDraftRating(value)}
                   aria-label={`${value} / 5`}
-                  className="cursor-pointer p-1"
+                  aria-pressed={draftRating === value}
+                  className="cursor-pointer rounded-md p-1.5 hover:bg-surface"
                 >
                   <Star
                     className={cn(
@@ -207,20 +232,29 @@ export function CustomerEngagementSection({
                         ? "fill-accent-gold text-accent-gold"
                         : "text-muted-foreground",
                     )}
+                    aria-hidden="true"
                   />
                 </button>
               ))}
             </div>
             <Input
               value={draftTitle}
-              onChange={(e) => setDraftTitle(e.target.value)}
+              aria-label={isAr ? "عنوان مختصر للتجربة" : "Short review headline"}
+              onChange={(e) => {
+                setDraftTitle(e.target.value);
+                if (reviewFormError) setReviewFormError("");
+              }}
               placeholder={isAr ? "عنوان مختصر للتجربة" : "Short review headline"}
               className="h-11 bg-background"
             />
             <Textarea
               rows={3}
               value={draftBody}
-              onChange={(e) => setDraftBody(e.target.value)}
+              aria-label={isAr ? "ملاحظات التقييم" : "Review notes"}
+              onChange={(e) => {
+                setDraftBody(e.target.value);
+                if (reviewFormError) setReviewFormError("");
+              }}
               placeholder={isAr ? "شارك ملاحظاتك حول الجودة..." : "Share notes on quality..."}
               className="bg-background"
             />
@@ -231,8 +265,13 @@ export function CustomerEngagementSection({
               >
                 {isAr ? "معاينة الإرسال" : "Preview Submit"}
               </Button>
+              {reviewFormError && (
+                <p role="alert" className="text-xs font-medium text-destructive">
+                  {reviewFormError}
+                </p>
+              )}
               {reviewPreviewNotice && (
-                <p className="text-xs text-primary">
+                <p role="status" className="text-xs text-primary">
                   {isAr
                     ? "وضع المعاينة: سيتم ربط إرسال التقييمات والتحقق من الشراء في المرحلة القادمة."
                     : "Preview mode: real review publishing will be enabled after backend integration."}
@@ -247,9 +286,10 @@ export function CustomerEngagementSection({
             <span className="text-muted-foreground">{isAr ? "ترتيب:" : "Sort:"}</span>
             <button
               type="button"
+              aria-pressed={sortReviews === "recent"}
               onClick={() => setSortReviews("recent")}
               className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1",
+                "cursor-pointer rounded-md px-2.5 py-1.5",
                 sortReviews === "recent"
                   ? "bg-secondary font-medium text-primary"
                   : "text-muted-foreground hover:text-foreground",
@@ -259,9 +299,10 @@ export function CustomerEngagementSection({
             </button>
             <button
               type="button"
+              aria-pressed={sortReviews === "rating"}
               onClick={() => setSortReviews("rating")}
               className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1",
+                "cursor-pointer rounded-md px-2.5 py-1.5",
                 sortReviews === "rating"
                   ? "bg-secondary font-medium text-primary"
                   : "text-muted-foreground hover:text-foreground",
@@ -339,7 +380,11 @@ export function CustomerEngagementSection({
               <Textarea
                 rows={2}
                 value={questionDraft}
-                onChange={(e) => setQuestionDraft(e.target.value)}
+                aria-label={isAr ? "نص السؤال" : "Question text"}
+                onChange={(e) => {
+                  setQuestionDraft(e.target.value);
+                  if (questionFormError) setQuestionFormError("");
+                }}
                 placeholder={
                   isAr
                     ? "اكتب سؤالك حول المنتج أو العناية..."
@@ -355,8 +400,13 @@ export function CustomerEngagementSection({
                 >
                   {isAr ? "معاينة السؤال" : "Preview Question"}
                 </Button>
+                {questionFormError && (
+                  <p role="alert" className="text-xs font-medium text-destructive">
+                    {questionFormError}
+                  </p>
+                )}
                 {questionPreviewNotice && (
-                  <p className="text-xs text-primary">
+                  <p role="status" className="text-xs text-primary">
                     {isAr
                       ? "وضع المعاينة: لن يتم إرسال السؤال فعلياً حتى ربط الخادم."
                       : "Preview only: questions are not submitted until backend integration."}
@@ -437,6 +487,7 @@ export function CustomerEngagementSection({
             <Input
               type="file"
               accept="image/*"
+              aria-label={isAr ? "اختيار صورة للمعاينة" : "Select image file"}
               onChange={handleFileChange}
               className="bg-surface"
             />
@@ -451,6 +502,7 @@ export function CustomerEngagementSection({
             )}
             <Input
               value={photoCaption}
+              aria-label={isAr ? "وصف مختصر للصورة" : "Short photo caption"}
               onChange={(e) => setPhotoCaption(e.target.value)}
               placeholder={isAr ? "وصف مختصر للصورة" : "Short photo caption"}
             />

@@ -33,13 +33,15 @@ export function BirdCard({ bird, layout = "grid" }: BirdCardProps) {
       <div
         className={cn(
           "relative overflow-hidden bg-surface",
-          layout === "list" ? "aspect-[4/3] w-full shrink-0 sm:w-64" : "aspect-[4/5]",
+          layout === "list"
+            ? "aspect-[4/3] w-full shrink-0 sm:aspect-auto sm:min-h-[14rem] sm:w-64"
+            : "aspect-[4/5]",
         )}
       >
         <Link
           to="/birds/$id"
           params={{ id: bird.slug }}
-          className="block h-full w-full"
+          className="focus-ring-inset block h-full w-full"
           aria-label={bird.name[locale]}
         >
           <StoreImage
