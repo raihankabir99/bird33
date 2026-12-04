@@ -1,15 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Check,
-  Expand,
-  FileText,
-  GitCompareArrows,
-  Heart,
-  MessageCircle,
-  ShoppingBag,
-  Star,
-} from "lucide-react";
+import { Check, Expand, FileText, GitCompareArrows, Heart, ShoppingBag, Star } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { BIRD_PROFILES, getBirdByIdOrSlug, getBirdProducts } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -239,7 +231,7 @@ function BirdDetailPage() {
 
             <Button asChild size="lg" variant="outline" className="h-12 bg-card">
               <Link to="/contact">
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" aria-hidden="true" />
                 <span>{isAr ? "استفسار عن الطائر" : "Inquire About Bird"}</span>
               </Link>
             </Button>

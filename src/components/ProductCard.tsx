@@ -1,18 +1,22 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart, ShoppingBag, Star } from "lucide-react";
+import { Eye, Heart, ShoppingBag, Star } from "lucide-react";
 import { getCategoryById, type Product } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
+import { ProductQuickViewDialog } from "@/components/ProductQuickViewDialog";
 import { StoreImage } from "@/components/StoreImage";
 import { cn } from "@/lib/utils";
 
 interface ProductCardProps {
   product: Product;
+  onQuickView?: (product: Product) => void;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, onQuickView }: ProductCardProps) {
   const { locale, addToCart, isWishlisted, toggleWishlist, formatPrice } = useStore();
+  const [localQuickViewOpen, setLocalQuickViewOpen] = useState(false);
   const isAr = locale === "ar";
   const t = COPY[locale];
   const category = getCategoryById(product.category);
@@ -103,16 +107,47 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
 
-        <Button
-          type="button"
-          className="h-10 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
-          onClick={() => addToCart(product.id, 1)}
-          disabled={!product.inStock}
-        >
-          <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-          <span>{product.inStock ? t.product.addToCart : t.product.outOfStock}</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            className="h-10 min-w-0 flex-1 rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-hover"
+            onClick={() => addToCart(product.id, 1)}
+            disabled={!product.inStock}
+          >
+            <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {product.inStock ? t.product.addToCart : t.product.outOfStock}
+            </span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => {
+              if (onQuickView) {
+                onQuickView(product);
+              } else {
+                setLocalQuickViewOpen(true);
+              }
+            }}
+            aria-label={
+              isAr ? `معاينة سريعة: ${product.name.ar}` : `Quick view: ${product.name.en}`
+            }
+            title={isAr ? "معاينة سريعة" : "Quick view"}
+            className="h-10 w-10 shrink-0 rounded-lg border-border bg-card text-muted-foreground hover:bg-surface hover:text-foreground"
+          >
+            <Eye className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </div>
       </div>
+
+      {!onQuickView && localQuickViewOpen && (
+        <ProductQuickViewDialog
+          product={product}
+          open={localQuickViewOpen}
+          onOpenChange={setLocalQuickViewOpen}
+        />
+      )}
     </article>
   );
 }

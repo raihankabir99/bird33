@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { MessageCircle } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useStore } from "@/context/store-context";
 
 export function WhatsAppShortcut() {
@@ -15,9 +15,9 @@ export function WhatsAppShortcut() {
       aria-label={
         isAr ? `تواصل عبر صفحة المتجر (${displayPhone})` : `Quick store contact (${displayPhone})`
       }
-      className="fixed bottom-5 end-5 z-30 inline-flex h-12 items-center gap-2 rounded-full border border-border bg-primary px-4 text-sm font-medium text-primary-foreground shadow-lg transition-transform hover:scale-[1.02] hover:bg-primary-hover"
+      className="fixed bottom-5 end-5 z-30 inline-flex h-12 w-12 items-center justify-center gap-2.5 rounded-full border border-border bg-card text-sm font-medium text-foreground shadow-lg transition-transform hover:scale-[1.02] hover:bg-surface sm:w-auto sm:px-4"
     >
-      <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <WhatsAppIcon className="h-6 w-6 shrink-0" aria-hidden="true" />
       <span className="hidden sm:inline">{isAr ? "تواصل سريع" : "Quick Contact"}</span>
     </Link>
   );

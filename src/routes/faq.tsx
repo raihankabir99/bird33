@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { HelpCircle, MessageCircle, Sliders } from "lucide-react";
+import { HelpCircle, Sliders } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -136,7 +137,10 @@ function FaqPage() {
               className="h-11 bg-primary text-primary-foreground hover:bg-primary-hover"
             >
               <Link to="/contact" className="gap-2">
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <WhatsAppIcon
+                  className="h-4 w-4 shrink-0 text-primary-foreground"
+                  aria-hidden="true"
+                />
                 <span>{isAr ? "صفحة التواصل" : "Contact Store"}</span>
               </Link>
             </Button>

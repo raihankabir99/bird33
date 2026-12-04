@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Clock, ExternalLink, Info, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock, ExternalLink, Info, Mail, MapPin, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { toast } from "sonner";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -165,7 +166,7 @@ function ContactPage() {
 
           <div className="rounded-2xl border border-border bg-surface p-5 text-sm">
             <div className="flex items-center gap-2 font-semibold text-foreground">
-              <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
+              <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" aria-hidden="true" />
               <span>{isAr ? "واتساب ووسائل التواصل" : "WhatsApp & Social Links"}</span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">

@@ -135,25 +135,26 @@ function Index() {
 
   return (
     <div>
-      {/* Hero Split Showcase */}
-      <section className="border-b border-border bg-surface">
-        <div className="container-store grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-12 lg:gap-14 lg:py-16">
-          <div className="space-y-6 lg:col-span-6">
-            <div className="flex items-center gap-3">
-              <BrandLogo size="lg" />
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-foreground">
-                  {storeConfig.identity.name[locale]}
-                </p>
-                <p className="text-xs font-medium text-primary">
-                  {storeConfig.appearance.heroEyebrow[locale]}
-                </p>
-              </div>
-            </div>
-            <h1 className="font-display text-[clamp(2.15rem,4vw,3.5rem)] leading-[1.12] font-semibold tracking-tight text-foreground [text-wrap:balance]">
+      {/* Hero Split Showcase with Mobile Background Image Optimization */}
+      <section className="relative overflow-hidden border-b border-border bg-surface">
+        {/* Mobile Background Image Layer */}
+        <div
+          className="absolute inset-0 bg-cover bg-center lg:hidden"
+          style={{ backgroundImage: `url(${heroImage})` }}
+          aria-hidden="true"
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/75" />
+        </div>
+
+        <div className="container-store relative z-10 grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-12 lg:gap-14 lg:py-16">
+          <div className="min-w-0 space-y-5 text-start sm:space-y-6 lg:col-span-6">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent-gold lg:text-primary">
+              {storeConfig.appearance.heroEyebrow[locale]}
+            </p>
+            <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.14] font-semibold tracking-tight text-white lg:text-foreground [text-wrap:balance]">
               {storeConfig.appearance.heroTitle[locale]}
             </h1>
-            <p className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="max-w-lg text-base leading-relaxed text-white/90 lg:text-muted-foreground sm:text-lg">
               {storeConfig.appearance.heroSubtitle[locale]}
             </p>
 
@@ -161,43 +162,50 @@ function Index() {
               <Button
                 asChild
                 size="lg"
-                className="h-12 rounded-lg bg-primary px-7 text-sm font-medium text-primary-foreground hover:bg-primary-hover whitespace-nowrap"
+                className="h-12 max-w-full rounded-lg bg-primary px-5 text-center text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover sm:px-7 whitespace-normal sm:whitespace-nowrap"
               >
                 <Link to="/shop" search={{}}>
                   <span>{storeConfig.appearance.heroPrimaryCta[locale]}</span>
-                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
                 </Link>
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12 rounded-lg bg-background px-7 text-sm font-medium whitespace-nowrap"
+                className="h-12 max-w-full rounded-lg border border-white/75 bg-background px-5 text-center text-sm font-semibold text-foreground shadow-sm hover:bg-surface sm:px-7 lg:border-border lg:bg-card lg:hover:bg-surface-strong whitespace-normal sm:whitespace-nowrap"
               >
                 <Link to="/store-settings">
-                  <Sliders className="h-4 w-4" aria-hidden="true" />
+                  <Sliders className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                   <span>{storeConfig.appearance.heroSecondaryCta[locale]}</span>
                 </Link>
               </Button>
             </div>
 
-            <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-5 text-xs text-muted-foreground sm:text-sm">
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-white/20 pt-5 text-xs text-white/90 sm:gap-x-5 sm:text-sm lg:border-border lg:text-muted-foreground">
               {t.hero.trustItems.map((item) => (
-                <li key={item} className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                  <span>{item}</span>
+                <li
+                  key={item}
+                  className="inline-flex max-w-full items-start gap-1.5 sm:items-center"
+                >
+                  <Check
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-gold lg:mt-0 lg:text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 leading-snug">{item}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="lg:col-span-6">
+          {/* Desktop separate image column (hidden on mobile below lg) */}
+          <div className="hidden lg:col-span-6 lg:block">
             <div className="overflow-hidden rounded-2xl border border-border bg-surface-strong">
               <StoreImage
                 src={heroImage}
                 priority
                 alt={storeConfig.identity.name[locale]}
-                className="aspect-[16/11] w-full object-cover lg:aspect-[4/3.6]"
+                className="aspect-[4/3.6] w-full object-cover"
               />
             </div>
           </div>

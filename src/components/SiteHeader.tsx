@@ -69,23 +69,15 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="bg-primary text-primary-foreground">
+      <div className="hidden bg-primary text-primary-foreground lg:block">
         <div className="container-store flex min-h-9 items-center justify-between gap-4 py-1.5 text-xs">
           <p className="truncate font-medium">{storeConfig.appearance.announcement[locale]}</p>
-          <button
-            type="button"
-            onClick={toggleLocale}
-            className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 font-medium underline-offset-4 transition-colors hover:bg-white/10 hover:underline whitespace-nowrap"
-          >
-            <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t.nav.languageSwitch}</span>
-          </button>
         </div>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-md">
-        <div className="container-store flex h-16 items-center justify-between gap-4 lg:gap-8">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      <header className="sticky top-0 z-45 border-b border-border/60 bg-background/85 backdrop-blur-md">
+        <div className="container-store flex h-16 items-center justify-between gap-2 sm:gap-3 lg:gap-8">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3 lg:flex-initial">
             <Button
               type="button"
               variant="ghost"
@@ -98,12 +90,10 @@ export function SiteHeader() {
             </Button>
             <Link
               to="/"
-              className="inline-flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-foreground whitespace-nowrap shrink-0 sm:text-xl"
+              className="inline-flex min-w-0 items-center gap-2 font-display text-base font-semibold tracking-tight text-foreground sm:gap-2.5 sm:text-xl lg:shrink-0"
             >
               <BrandLogo size="md" />
-              <span className="truncate max-w-[10.5rem] sm:max-w-none">
-                {storeConfig.identity.name[locale]}
-              </span>
+              <span className="truncate">{storeConfig.identity.name[locale]}</span>
             </Link>
           </div>
 
@@ -222,7 +212,17 @@ export function SiteHeader() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+            <button
+              type="button"
+              onClick={toggleLocale}
+              aria-label={t.nav.languageSwitch}
+              className="inline-flex h-10 min-w-[2.5rem] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface whitespace-nowrap"
+            >
+              <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="hidden sm:inline">{t.nav.languageSwitch}</span>
+            </button>
+
             <Button
               type="button"
               variant="ghost"

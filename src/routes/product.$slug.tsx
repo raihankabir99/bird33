@@ -4,7 +4,6 @@ import {
   Check,
   Expand,
   Heart,
-  MessageCircle,
   Minus,
   Plus,
   RotateCcw,
@@ -12,6 +11,7 @@ import {
   Star,
   Truck,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { toast } from "sonner";
 import { getCategoryById, getProductBySlug, PRODUCTS } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
@@ -351,7 +351,7 @@ function ProductDetailPage() {
               onClick={handleWhatsAppEnquiry}
               className="h-11 w-full bg-card text-sm font-medium"
             >
-              <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
+              <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" aria-hidden="true" />
               <span>
                 {isAr ? "استفسار سريع عبر واتساب (معاينة)" : "WhatsApp Enquiry (Preview)"}
               </span>

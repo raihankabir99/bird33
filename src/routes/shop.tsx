@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Check, ChevronDown, Filter, Search, SlidersHorizontal, X } from "lucide-react";
-import { getCategoryById, PRODUCTS, type CategoryId } from "@/data/catalog";
+import { getCategoryById, PRODUCTS, type CategoryId, type Product } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { ALL_CATEGORY_IDS } from "@/config/store-config";
 import { filterProducts, type SortOption } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductQuickViewDialog } from "@/components/ProductQuickViewDialog";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,6 +75,7 @@ function ShopPage() {
   const isAr = locale === "ar";
   const t = COPY[locale];
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
   const updateSearch = (patch: Partial<Record<keyof ShopSearch, unknown>>) => {
     const merged: Record<string, unknown> = { ...search, ...patch };
@@ -427,10 +429,18 @@ function ShopPage() {
       ) : (
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} onQuickView={setQuickViewProduct} />
           ))}
         </div>
       )}
+
+      <ProductQuickViewDialog
+        product={quickViewProduct}
+        open={Boolean(quickViewProduct)}
+        onOpenChange={(open) => {
+          if (!open) setQuickViewProduct(null);
+        }}
+      />
     </div>
   );
 }

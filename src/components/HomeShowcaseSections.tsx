@@ -2,9 +2,9 @@ import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Clock,
+  Globe,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
   RotateCcw,
   ShieldCheck,
@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { StoreImage } from "@/components/StoreImage";
 import { BrandLogo } from "@/components/BrandLogo";
 
-const BENEFIT_ICONS = [Truck, ShieldCheck, MessageCircle, RotateCcw];
+const BENEFIT_ICONS = [Truck, ShieldCheck, Globe, RotateCcw];
 
 export function HomeShowcaseSections() {
   const { locale, storeConfig } = useStore();
