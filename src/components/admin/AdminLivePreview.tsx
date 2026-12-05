@@ -370,7 +370,7 @@ export function AdminLivePreview() {
                 return (
                   <div key="brands" className="space-y-2 p-4">
                     <p className="text-[11px] font-semibold text-foreground">
-                      {previewIsAr ? "العلامات المختارة" : "Partner Brands"}
+                      {previewIsAr ? "علامات مقترحة (عرض تجريبي)" : "Sample Brands (Demo Preview)"}
                     </p>
                     <div
                       className={cn(

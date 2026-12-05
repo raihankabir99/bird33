@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, PRODUCTS } from "@/data/catalog";
+import { CATEGORIES, getProductById, PRODUCTS } from "@/data/catalog";
+import { BIRD_PROFILES, JOURNAL_ARTICLES, SPECIES_GUIDE } from "@/data/avian-care";
+import { INITIAL_DEMO_ORDERS } from "@/data/store-copy";
 import {
   DEFAULT_SECTION_ORDER,
   DEFAULT_STORE_CONFIG,
@@ -98,5 +100,49 @@ describe("White-label pet store commerce rules", () => {
 
     const adminMeta = getStoreMetaTags({ pageTitle: "Admin", noIndex: true });
     expect(adminMeta).toContainEqual({ name: "robots", content: "noindex, nofollow" });
+  });
+
+  it("maps avian care guides, species images, NST- demo orders, and all 11 categories accurately", () => {
+    expect(CATEGORIES.map((c) => c.id)).toEqual([
+      "cats",
+      "dogs",
+      "birds",
+      "fish",
+      "small-pets",
+      "food",
+      "toys",
+      "accessories",
+      "care",
+      "grooming",
+      "cages",
+    ]);
+
+    expect(SPECIES_GUIDE.find((s) => s.id === "sp-african-grey")?.image).toBe(
+      getProductById("p-african-grey")?.images[0],
+    );
+    expect(SPECIES_GUIDE.find((s) => s.id === "sp-amazon")?.image).toBe(
+      getProductById("p-amazon-parrot")?.images[0],
+    );
+    expect(SPECIES_GUIDE.find((s) => s.id === "sp-sun-conure")?.image).toBe(
+      getProductById("p-sun-conure")?.images[0],
+    );
+    expect(SPECIES_GUIDE.find((s) => s.id === "sp-cockatiel")?.image).toBe(
+      getProductById("p-lutino-cockatiel")?.images[0],
+    );
+    expect(SPECIES_GUIDE.find((s) => s.id === "sp-lovebird")?.image).toBe(
+      getProductById("p-peach-lovebird")?.images[0],
+    );
+
+    expect(JOURNAL_ARTICLES[0]?.image).toBe(getProductById("p-organic-pellets")?.images[0]);
+    expect(JOURNAL_ARTICLES[1]?.image).toBe(getProductById("p-olive-perch-set")?.images[0]);
+    expect(JOURNAL_ARTICLES[2]?.image).toBe(getProductById("p-care-kit")?.images[0]);
+    expect(JOURNAL_ARTICLES[3]?.image).toBe(getProductById("p-oak-playstand")?.images[0]);
+
+    expect(getProductById("p-organic-pellets")?.description.en).not.toContain("coat & feather");
+    expect(BIRD_PROFILES["p-peach-lovebird"]?.species.ar).toBe("طائر الروز الأخضر");
+    expect(JOURNAL_ARTICLES[0]?.sections[1]?.paragraphs[0]?.ar).toContain("الفضلات");
+    expect(JOURNAL_ARTICLES[2]?.sections[0]?.paragraphs[0]?.ar).toContain("الألوفيرا");
+
+    expect(INITIAL_DEMO_ORDERS.every((order) => order.id.startsWith("NST-"))).toBe(true);
   });
 });

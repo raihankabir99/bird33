@@ -1,4 +1,4 @@
-import { PRODUCTS, STORE_MEDIA, type BilingualText, type Product } from "./catalog";
+import { getProductById, PRODUCTS, STORE_MEDIA, type BilingualText, type Product } from "./catalog";
 
 export interface BirdProfileMeta {
   productId: string;
@@ -121,7 +121,7 @@ export const BIRD_PROFILES: Record<string, BirdProfileMeta> = {
   },
   "p-peach-lovebird": {
     productId: "p-peach-lovebird",
-    species: { en: "Peach-Faced Lovebird", ar: "روز أخضر (لاڤ بيرد)" },
+    species: { en: "Peach-Faced Lovebird", ar: "طائر الروز الأخضر" },
     scientificName: "Agapornis roseicollis",
     age: { en: "3 months (Demo)", ar: "٣ أشهر (تجريبي)" },
     colorMutation: { en: "Emerald plumage with peach cheeks", ar: "ريش أخضر مشرق ووجه وردي" },
@@ -194,7 +194,7 @@ export const SPECIES_GUIDE: SpeciesGuideEntry[] = [
       en: "Widely appreciated for vocal mimicry and cognitive awareness. Needs calm enrichment, predictable routines, and attentive daily social engagement.",
       ar: "يشتهر بقدرته العالية على المحاكاة والوعي. يحتاج إلى بيئة هادئة وأنشطة ذهنية يومية وروتين مستقر.",
     },
-    image: PRODUCTS[0]?.images[0] ?? STORE_MEDIA.heroParrot,
+    image: getProductById("p-african-grey")?.images[0] ?? STORE_MEDIA.heroParrot,
     relatedProductSlug: "congo-african-grey-parrot",
   },
   {
@@ -223,7 +223,7 @@ export const SPECIES_GUIDE: SpeciesGuideEntry[] = [
       en: "Confident companions that enjoy family presence, chewing olive-wood perches, and clear vocal cues.",
       ar: "رفيق واثق يستمتع بالتواجد العائلي ومضغ أخشاب الزيتون الطبيعية والتفاعل الصوتي.",
     },
-    image: STORE_MEDIA.heroParrot,
+    image: getProductById("p-amazon-parrot")?.images[0] ?? STORE_MEDIA.heroParrot,
     relatedProductSlug: "yellow-crowned-amazon-parrot",
   },
   {
@@ -252,7 +252,7 @@ export const SPECIES_GUIDE: SpeciesGuideEntry[] = [
       en: "Vibrant medium parrots that bond tightly with caregivers and require daily toys to prevent boredom.",
       ar: "ببغاء متوسط نابض بالألوان يرتبط بمربيه ويحتاج ألعاب مضغ وتفاعل يومي.",
     },
-    image: PRODUCTS[2]?.images[0] ?? STORE_MEDIA.heroParrot,
+    image: getProductById("p-sun-conure")?.images[0] ?? STORE_MEDIA.heroParrot,
     relatedProductSlug: "sun-conure-parrot",
   },
   {
@@ -281,12 +281,12 @@ export const SPECIES_GUIDE: SpeciesGuideEntry[] = [
       en: "One of the gentlest companion birds for apartments and families, easily recognizable by its expressive crest.",
       ar: "من ألطف الطيور المنزلية للعائلات، يتميز بعرفه المعبر وصوته الهادئ.",
     },
-    image: PRODUCTS[3]?.images[0] ?? STORE_MEDIA.heroParrot,
+    image: getProductById("p-lutino-cockatiel")?.images[0] ?? STORE_MEDIA.heroParrot,
     relatedProductSlug: "lutino-pearl-cockatiel",
   },
   {
     id: "sp-lovebird",
-    name: { en: "Peach-Faced Lovebird", ar: "طائر الروز (طيور الحب)" },
+    name: { en: "Peach-Faced Lovebird", ar: "طائر الروز الأخضر (طيور الحب)" },
     scientificName: "Agapornis roseicollis",
     sizeClass: "small",
     careLevel: { en: "Beginner to Intermediate", ar: "مبتدئ إلى متوسط" },
@@ -310,7 +310,7 @@ export const SPECIES_GUIDE: SpeciesGuideEntry[] = [
       en: "Compact, energetic parrots that thrive when given safe foraging toys, shallow bath dishes, and consistent interaction.",
       ar: "ببغاء صغير مفعم بالنشاط يسعد بألعاب التمزيق الآمنة والاستحمام المنتظم.",
     },
-    image: PRODUCTS[4]?.images[0] ?? STORE_MEDIA.heroParrot,
+    image: getProductById("p-peach-lovebird")?.images[0] ?? STORE_MEDIA.heroParrot,
     relatedProductSlug: "peach-faced-lovebird",
   },
 ];
@@ -358,7 +358,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     date: "2026-11-12",
     readMinutes: 5,
     author: { en: "NESTIA Care Team (Sample)", ar: "فريق العناية في نستيا (نموذج)" },
-    image: PRODUCTS[7]?.images[0] ?? STORE_MEDIA.heroParrot,
+    image: getProductById("p-organic-pellets")?.images[0] ?? STORE_MEDIA.heroParrot,
     sections: [
       {
         id: "why-pellets",
@@ -376,7 +376,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
         paragraphs: [
           {
             en: "Begin by replacing 25% of the morning bowl with pellets while keeping fresh water nearby. Increase to 50% during week two and 70% by week three, always observing daily droppings and appetite.",
-            ar: "ابدأ باستبدال ٢٥٪ من حصة الصباح بالحبيبات مع توفر الماء النقي، ثم ارفع النسبة إلى ٥٠٪ في الأسبوع الثاني و٧٠٪ في الأسبوع الثالث مع مراقبة الشهية والنشاط يومياً.",
+            ar: "ابدأ باستبدال ٢٥٪ من حصة الصباح بالحبيبات مع توفر الماء النقي، ثم ارفع النسبة إلى ٥٠٪ في الأسبوع الثاني و٧٠٪ في الأسبوع الثالث مع مراقبة الفضلات والشهية يومياً.",
           },
         ],
       },
@@ -397,7 +397,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     date: "2026-11-04",
     readMinutes: 4,
     author: { en: "NESTIA Care Team (Sample)", ar: "فريق العناية في نستيا (نموذج)" },
-    image: PRODUCTS[5]?.images[0] ?? STORE_MEDIA.heroParrot,
+    image: getProductById("p-olive-perch-set")?.images[0] ?? STORE_MEDIA.heroParrot,
     sections: [
       {
         id: "bar-spacing",
@@ -436,7 +436,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     date: "2026-10-25",
     readMinutes: 4,
     author: { en: "NESTIA Care Team (Sample)", ar: "فريق العناية في نستيا (نموذج)" },
-    image: PRODUCTS[12]?.images[0] ?? STORE_MEDIA.heroParrot,
+    image: getProductById("p-care-kit")?.images[0] ?? STORE_MEDIA.heroParrot,
     sections: [
       {
         id: "indoor-humidity",
@@ -444,7 +444,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
         paragraphs: [
           {
             en: "Continuous air conditioning dries indoor air quickly. Light morning misting with purified water and pure botanical aloe supports comfortable preening—just ensure your bird dries in a warm, draft-free room.",
-            ar: "يقلل التكييف المستمر رطوبة الهواء الداخلي؛ لذا يساعد الرذاذ الصباحي الخفيف بماء نقي على راحة الريش بشرط إبعاد القفص عن تيارات الهواء المباشرة.",
+            ar: "يقلل التكييف المستمر رطوبة الهواء الداخلي؛ لذا يساعد الرذاذ الصباحي الخفيف بماء نقي وخلاصة الألوفيرا الطبيعية على راحة الريش بشرط إبعاد القفص عن تيارات الهواء المباشرة.",
           },
         ],
       },
@@ -465,7 +465,10 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     date: "2026-10-14",
     readMinutes: 3,
     author: { en: "NESTIA Care Team (Sample)", ar: "فريق العناية في نستيا (نموذج)" },
-    image: PRODUCTS[8]?.images[0] ?? STORE_MEDIA.heroParrot,
+    image:
+      getProductById("p-oak-playstand")?.images[0] ??
+      getProductById("p-olive-perch-set")?.images[0] ??
+      STORE_MEDIA.heroParrot,
     sections: [
       {
         id: "foraging-habits",

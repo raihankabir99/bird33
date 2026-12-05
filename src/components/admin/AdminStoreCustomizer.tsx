@@ -1074,7 +1074,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                 {!heroUrlValid && (
                   <p className="text-[11px] font-medium text-destructive">
                     {isAr
-                      ? "يجب أن يبدأ الرابط بـ https:// أو / أو data:image/"
+                      ? "يجب أن يبدأ الرابط بـ https:// أو http:// أو / أو data:image/"
                       : "URL must start with https://, http://, /, or data:image/"}
                   </p>
                 )}

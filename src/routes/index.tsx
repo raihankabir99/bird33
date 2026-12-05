@@ -325,10 +325,12 @@ function Index() {
           <div className="container-store space-y-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
-                {isAr ? "علامات تجارية مختارة" : "Curated Companion Brands"}
+                {isAr ? "علامات تجارية مقترحة (نماذج عرض)" : "Sample Companion Brands (Demo)"}
               </h2>
               <span className="text-xs text-muted-foreground">
-                {isAr ? "علامات موثوقة في المتجر" : "Selected pet care lines"}
+                {isAr
+                  ? "أمثلة تجريبية للعرض فقط ولا تمثل شراكات فعلية"
+                  : "Sample demo lines only — not active brand partnerships"}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

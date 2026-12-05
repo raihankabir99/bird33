@@ -176,11 +176,30 @@ export function CartDrawer() {
                     {shippingSar === 0 ? t.cart.freeShipping : formatPrice(shippingSar)}
                   </span>
                 </div>
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>
+                    {locale === "ar"
+                      ? `ضريبة القيمة المضافة (${storeConfig.localization.vatPercent}٪)`
+                      : `Configured VAT (${storeConfig.localization.vatPercent}%)`}
+                  </span>
+                  <span>
+                    {storeConfig.localization.vatPercent > 0
+                      ? locale === "ar"
+                        ? "مشمولة بالسعر"
+                        : "Included"
+                      : locale === "ar"
+                        ? "غير مضافة"
+                        : "Not applied"}
+                  </span>
+                </div>
                 <div className="flex justify-between border-t border-border pt-2.5 text-base font-semibold text-foreground">
                   <span>{t.cart.total}</span>
                   <span className="tabular-nums">{formatPrice(cartTotal)}</span>
                 </div>
               </div>
+              {storeConfig.localization.vatPercent > 0 && (
+                <p className="text-xs text-muted-foreground">{t.cart.vatNote}</p>
+              )}
               <p className="text-xs text-muted-foreground">{t.cart.demoCheckoutNote}</p>
               <div className="grid gap-2">
                 <Button

@@ -113,7 +113,7 @@ function OrderTrackingPage() {
                   dir="ltr"
                   value={lookupInput}
                   onChange={(e) => setLookupInput(e.target.value)}
-                  placeholder="BL-2026-1042"
+                  placeholder="NST-2026-1042"
                   className="h-11 bg-background ps-9 pe-9"
                 />
                 {lookupInput && (

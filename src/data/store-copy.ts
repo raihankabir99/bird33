@@ -97,14 +97,14 @@ export interface DemoOrder {
 
 export const INITIAL_DEMO_ORDERS: DemoOrder[] = [
   {
-    id: "BL-2026-1042",
+    id: "NST-2026-1042",
     date: "2026-11-18",
     status: { en: "Demo Sample Order", ar: "طلب تجريبي للعرض" },
     totalSar: 1025,
     itemCount: 2,
   },
   {
-    id: "BL-2026-0987",
+    id: "NST-2026-0987",
     date: "2026-10-29",
     status: { en: "Demo Sample Order", ar: "طلب تجريبي للعرض" },
     totalSar: 280,

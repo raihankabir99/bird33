@@ -479,7 +479,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const placeDemoOrder = (): DemoOrder | null => {
     if (cart.length === 0) return null;
     const now = new Date();
-    const code = `BL-${now.getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+    const code = `NST-${now.getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
     const newOrder: DemoOrder = {
       id: code,
       date: now.toISOString().slice(0, 10),

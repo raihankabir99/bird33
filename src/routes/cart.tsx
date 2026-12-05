@@ -582,11 +582,30 @@ function CartPage() {
                     {shippingSar === 0 ? t.cart.freeShipping : formatPrice(shippingSar)}
                   </span>
                 </div>
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>
+                    {isAr
+                      ? `ضريبة القيمة المضافة (${storeConfig.localization.vatPercent}٪)`
+                      : `Configured VAT (${storeConfig.localization.vatPercent}%)`}
+                  </span>
+                  <span>
+                    {storeConfig.localization.vatPercent > 0
+                      ? isAr
+                        ? "مشمولة بالسعر"
+                        : "Included"
+                      : isAr
+                        ? "غير مضافة"
+                        : "Not applied"}
+                  </span>
+                </div>
                 <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold text-foreground">
                   <span>{t.cart.total}</span>
                   <span className="tabular-nums">{formatPrice(cartTotal)}</span>
                 </div>
               </div>
+              {storeConfig.localization.vatPercent > 0 && (
+                <p className="text-xs text-muted-foreground">{t.cart.vatNote}</p>
+              )}
               <p className="text-xs text-muted-foreground">
                 {storeConfig.policies.shipping[locale]}
               </p>

@@ -111,7 +111,7 @@ export const CATEGORIES: CategoryItem[] = [
   {
     id: "small-pets",
     name: { en: "Small Pets", ar: "الحيوانات الصغيرة" },
-    subtitle: { en: "Clean wood habitats & chews", ar: "مساكن خشبية ومستلزمات صغيرة" },
+    subtitle: { en: "Clean wood habitats & chews", ar: "مساكن خشبية ومستلزمات قضم وعناية" },
     image: smallPetHabitatImg,
   },
   {
@@ -129,7 +129,7 @@ export const CATEGORIES: CategoryItem[] = [
   {
     id: "accessories",
     name: { en: "Accessories", ar: "الإكسسوارات" },
-    subtitle: { en: "Bowls, perches & carriers", ar: "أوعية ومجاثم وحقائب تنقل" },
+    subtitle: { en: "Bowls, perches & playstands", ar: "أوعية ومجاثم وستاندات لعب" },
     image: ceramicFeederImg,
   },
   {
@@ -152,6 +152,7 @@ export const CATEGORIES: CategoryItem[] = [
   },
 ];
 
+// Illustrative sample brand labels for demo preview only (not active supplier partnerships)
 export const SAMPLE_BRANDS: { id: string; name: string; focus: BilingualText }[] = [
   { id: "br-1", name: "NESTIA Naturals", focus: { en: "Organic Nutrition", ar: "تغذية عضوية" } },
   { id: "br-2", name: "Olive & Feather", focus: { en: "Perches & Aviaries", ar: "أقفاص ومجاثم" } },
@@ -571,7 +572,7 @@ export const PRODUCTS: Product[] = [
       ar: "حبيبات يومية معصورة على البارد مع اللوز الخام والتوت دون ألوان صناعية.",
     },
     description: {
-      en: "Demo product. Formulated to support coat & feather sheen, steady energy, and digestive balance.",
+      en: "Demo product. Formulated to support feather sheen, steady energy, and digestive balance.",
       ar: "منتج تجريبي. تركيبة متوازنة تدعم صحة الهضم ولمعان الريش وخالية من الألوان الصناعية.",
     },
     priceSar: 135,

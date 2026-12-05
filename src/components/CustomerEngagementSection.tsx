@@ -28,8 +28,17 @@ export function CustomerEngagementSection({
   reviewCount,
   sampleImages,
 }: CustomerEngagementSectionProps) {
-  const { locale } = useStore();
+  const { locale, storeConfig, formatPrice } = useStore();
   const isAr = locale === "ar";
+  const rawCity = storeConfig.business.city[locale];
+  const cityLabel = rawCity.replace(/\s*\((?:Demo|نموذج)\)\s*/gi, "").trim() || rawCity;
+  const freeThreshold = storeConfig.localization.freeShippingThreshold;
+  const totalSampleReviews = DEMO_REVIEWS.length;
+  const starBreakdown = [5, 4, 3, 2, 1].map((stars) => {
+    const count = DEMO_REVIEWS.filter((r) => r.rating === stars).length;
+    const pct = totalSampleReviews > 0 ? Math.round((count / totalSampleReviews) * 100) : 0;
+    return { stars, count, pct };
+  });
   const [helpfulVotes, setHelpfulVotes] = useState<Record<string, number>>({});
   const [sortReviews, setSortReviews] = useState<"recent" | "rating">("recent");
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
@@ -56,21 +65,25 @@ export function CustomerEngagementSection({
     {
       id: "qa-1",
       question: isAr
-        ? "هل يتوفر إرشاد حول التغذية والأقفاص المناسبة عند الاستلام من الهفوف؟"
-        : "Is feeding and cage sizing guidance included when picking up in Al Hofuf?",
+        ? `هل يتوفر إرشاد حول التغذية والأقفاص المناسبة عند الاستلام من ${cityLabel}؟`
+        : `Is feeding and cage sizing guidance included when picking up in ${cityLabel}?`,
       answer: isAr
-        ? "معاينة تجريبية: نعم، يقدم فريق المعرض إرشاداً أساسياً باللغتين العربية والإنجليزية حول التغذية والمجثم المناسب."
-        : "Preview response: Yes, our Al Hofuf team shares bilingual guidance on daily nutrition and suitable cage setup.",
+        ? `معاينة تجريبية: نعم، يقدم فريق ${cityLabel} إرشاداً أساسياً باللغتين العربية والإنجليزية حول التغذية والمجثم المناسب.`
+        : `Preview response: Yes, our ${cityLabel} team shares bilingual guidance on daily nutrition and suitable cage setup.`,
       date: "2026-11-10",
     },
     {
       id: "qa-2",
       question: isAr
-        ? "كم يستغرق التوصيل داخل الهفوف والمبرز؟"
-        : "How long does local delivery take within Al Hofuf and Al Mubarraz?",
+        ? `ما خيارات التوصيل المحلي داخل ${cityLabel}؟`
+        : `What are the local delivery options within ${cityLabel}?`,
       answer: isAr
-        ? "معاينة تجريبية: تتوفر خدمة التوصيل المحلي في نفس اليوم داخل الأحساء، ومجاناً للطلبات فوق ٣٠٠ ر.س."
-        : "Preview response: Same-day climate-safe local delivery is offered across Al-Ahsa, free over SAR 300.",
+        ? freeThreshold > 0
+          ? `معاينة تجريبية: تتوفر خدمة التوصيل المحلي داخل ${cityLabel}، ومجاناً للطلبات فوق ${formatPrice(freeThreshold)}.`
+          : `معاينة تجريبية: تتوفر خدمة التوصيل المحلي داخل ${cityLabel} وفق إعدادات المتجر الحالية.`
+        : freeThreshold > 0
+          ? `Preview response: Local delivery is available within ${cityLabel}, free over ${formatPrice(freeThreshold)}.`
+          : `Preview response: Local delivery is available within ${cityLabel} per current store settings.`,
       date: "2026-11-02",
     },
   ];
@@ -191,24 +204,30 @@ export function CustomerEngagementSection({
             </div>
             <p className="tabular-nums text-xs text-muted-foreground">
               {isAr
-                ? `بناءً على ${reviewCount} تقييم تجريبي لـ ${itemTitle}`
-                : `Based on ${reviewCount} sample ratings for ${itemTitle}`}
+                ? `بناءً على ${reviewCount} تقييم تجريبي لـ ${itemTitle} · أدناه ${totalSampleReviews} نماذج للعرض`
+                : `Based on ${reviewCount} sample ratings for ${itemTitle} · ${totalSampleReviews} sample reviews shown below`}
             </p>
           </div>
 
           <div className="space-y-2 md:col-span-8">
-            {[5, 4, 3, 2, 1].map((stars) => {
-              const pct = stars === 5 ? 82 : stars === 4 ? 18 : 0;
+            {starBreakdown.map(({ stars, count, pct }) => {
               const active = ratingFilter === stars;
+              const hasMatches = count > 0;
               return (
                 <button
                   key={stars}
                   type="button"
+                  disabled={!hasMatches}
                   aria-pressed={active}
-                  onClick={() => setRatingFilter(active ? null : stars)}
+                  onClick={() => hasMatches && setRatingFilter(active ? null : stars)}
                   className={cn(
-                    "flex w-full cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-xs transition-colors",
-                    active ? "bg-background font-semibold text-primary" : "hover:bg-background/70",
+                    "flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-xs transition-colors",
+                    hasMatches ? "cursor-pointer" : "cursor-default opacity-55",
+                    active
+                      ? "bg-background font-semibold text-primary"
+                      : hasMatches
+                        ? "hover:bg-background/70"
+                        : "",
                   )}
                 >
                   <span className="tabular-nums w-12 text-start">
