@@ -135,10 +135,10 @@ function ShopPage() {
         <button
           type="button"
           onClick={() => updateSearch({ category: undefined })}
-          aria-pressed={!search.category}
+          aria-pressed={!activeCategoryParam}
           className={cn(
             "h-10 shrink-0 cursor-pointer rounded-lg border px-4 text-sm font-medium transition-colors whitespace-nowrap",
-            !search.category
+            !activeCategoryParam
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground",
           )}
@@ -146,7 +146,7 @@ function ShopPage() {
           {t.shop.allCategories}
         </button>
         {enabledCategories.map((cat) => {
-          const active = search.category === cat.id;
+          const active = activeCategoryParam === cat.id;
           return (
             <button
               key={cat.id}

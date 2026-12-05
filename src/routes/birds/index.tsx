@@ -95,7 +95,7 @@ function BirdsMarketplacePage() {
               aria-label={isAr ? "عرض شبكة" : "Grid view"}
               aria-pressed={viewMode === "grid"}
               className={cn(
-                "flex h-8 w-8 cursor-pointer items-center justify-center rounded-md",
+                "flex h-9 w-9 cursor-pointer items-center justify-center rounded-md",
                 viewMode === "grid"
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -109,7 +109,7 @@ function BirdsMarketplacePage() {
               aria-label={isAr ? "عرض قائمة" : "List view"}
               aria-pressed={viewMode === "list"}
               className={cn(
-                "flex h-8 w-8 cursor-pointer items-center justify-center rounded-md",
+                "flex h-9 w-9 cursor-pointer items-center justify-center rounded-md",
                 viewMode === "list"
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",

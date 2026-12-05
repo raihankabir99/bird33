@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Expand, FileText, GitCompareArrows, Heart, ShoppingBag, Star } from "lucide-react";
+import { toast } from "sonner";
 import { getStoreMetaTags } from "@/config/store-config";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { BIRD_PROFILES, getBirdByIdOrSlug, getBirdProducts } from "@/data/avian-care";
@@ -84,6 +85,24 @@ function BirdDetailPage() {
   const relatedBirds = getBirdProducts()
     .filter((item) => item.id !== bird.id && !hiddenSet.has(item.id))
     .slice(0, 3);
+
+  const handleWhatsAppEnquiry = () => {
+    const num = storeConfig.business.whatsappNumber.replace(/[^\d]/g, "");
+    if (!num || num === "966500000000") {
+      toast.info(
+        isAr
+          ? "معاينة زر واتساب: رقم الواتساب التجاري غير مهيأ حالياً."
+          : "WhatsApp enquiry preview: no live store WhatsApp number is configured.",
+      );
+      return;
+    }
+    const text = encodeURIComponent(
+      isAr
+        ? `مرحباً، أود الاستفسار عن الطائر: ${bird.name.ar}`
+        : `Hello, I would like to inquire about: ${bird.name.en}`,
+    );
+    window.location.href = `https://wa.me/${num}?text=${text}`;
+  };
 
   const notProvidedLabel = isAr ? "غير مرفق" : "Documentation not provided";
 
@@ -205,8 +224,13 @@ function BirdDetailPage() {
               <span className="tabular-nums text-2xl font-semibold text-foreground">
                 {formatPrice(bird.priceSar)}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-                <Check className="h-4 w-4" aria-hidden="true" />
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 text-sm font-medium",
+                  bird.inStock ? "text-primary" : "text-muted-foreground",
+                )}
+              >
+                {bird.inStock && <Check className="h-4 w-4" aria-hidden="true" />}
                 {bird.inStock ? t.product.inStock : t.product.outOfStock}
               </span>
             </div>
@@ -226,14 +250,18 @@ function BirdDetailPage() {
               onClick={() => addToCart(bird.id, 1)}
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-              <span>{t.product.addToCart}</span>
+              <span>{bird.inStock ? t.product.addToCart : t.product.outOfStock}</span>
             </Button>
 
-            <Button asChild size="lg" variant="outline" className="h-12 bg-card">
-              <Link to="/contact">
-                <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" aria-hidden="true" />
-                <span>{isAr ? "استفسار عن الطائر" : "Inquire About Bird"}</span>
-              </Link>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={handleWhatsAppEnquiry}
+              className="h-12 bg-card"
+            >
+              <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" aria-hidden="true" />
+              <span>{isAr ? "استفسار عبر واتساب" : "Inquire on WhatsApp"}</span>
             </Button>
           </div>
 

@@ -265,6 +265,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     if (storeConfig.identity.primaryColor) {
       root.style.setProperty("--primary", storeConfig.identity.primaryColor);
+      root.style.setProperty(
+        "--primary-hover",
+        `color-mix(in srgb, ${storeConfig.identity.primaryColor} 84%, black)`,
+      );
       root.style.setProperty("--ring", storeConfig.identity.primaryColor);
     }
     if (storeConfig.identity.secondaryBgColor) {
@@ -277,6 +281,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       root.style.setProperty("--sale", storeConfig.identity.saleColor);
     }
     root.dataset["font"] = storeConfig.identity.displayFont;
+
+    const nextFavicon = storeConfig.identity.faviconUrl.trim();
+    if (nextFavicon) {
+      const iconEl = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+      if (iconEl) iconEl.href = nextFavicon;
+      const appleEl = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
+      if (appleEl) appleEl.href = nextFavicon;
+    }
+
     if (hydrated) {
       window.localStorage.setItem(STORAGE_KEYS.storeConfig, JSON.stringify(storeConfig));
       setLastSavedAt(new Date().toISOString());

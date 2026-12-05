@@ -22,6 +22,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ProductCard } from "@/components/ProductCard";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { CustomerEngagementSection } from "@/components/CustomerEngagementSection";
+import { CategoryDisabledNotice } from "@/components/CategoryDisabledNotice";
 import { StoreImage } from "@/components/StoreImage";
 import { cn } from "@/lib/utils";
 
@@ -117,6 +118,16 @@ function ProductDetailPage() {
   }
 
   const category = getCategoryById(product.category);
+  const enabledSet = new Set(storeConfig.appearance.enabledCategories);
+  if (!enabledSet.has(product.category)) {
+    return (
+      <CategoryDisabledNotice
+        sectionNameEn={category?.name.en ?? "Product Category"}
+        sectionNameAr={category?.name.ar ?? "قسم المنتج"}
+      />
+    );
+  }
+
   const activeImage = product.images[selectedImageIdx] ?? product.images[0] ?? "";
   const wishlisted = isWishlisted(product.id);
   const isSale = Boolean(product.compareAtSar && product.compareAtSar > product.priceSar);
@@ -140,7 +151,6 @@ function ProductDetailPage() {
   };
 
   const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
-  const enabledSet = new Set(storeConfig.appearance.enabledCategories);
   const visibleCatalog = PRODUCTS.filter(
     (item) => !hiddenSet.has(item.id) && enabledSet.has(item.category),
   );
@@ -278,8 +288,13 @@ function ProductDetailPage() {
               )}
             </div>
 
-            <p className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-              <Check className="h-4 w-4" aria-hidden="true" />
+            <p
+              className={cn(
+                "inline-flex items-center gap-1.5 text-sm font-medium",
+                product.inStock ? "text-primary" : "text-muted-foreground",
+              )}
+            >
+              {product.inStock && <Check className="h-4 w-4" aria-hidden="true" />}
               <span>{product.inStock ? t.product.inStock : t.product.outOfStock}</span>
             </p>
           </div>
@@ -322,7 +337,9 @@ function ProductDetailPage() {
               >
                 <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="tabular-nums truncate">
-                  {t.product.addToCart} — {formatPrice(product.priceSar * quantity)}
+                  {product.inStock
+                    ? `${t.product.addToCart} — ${formatPrice(product.priceSar * quantity)}`
+                    : t.product.outOfStock}
                 </span>
               </Button>
 

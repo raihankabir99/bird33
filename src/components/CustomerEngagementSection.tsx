@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { StoreImage } from "@/components/StoreImage";
 
 interface CustomerEngagementSectionProps {
   itemTitle: string;
@@ -48,6 +49,7 @@ export function CustomerEngagementSection({
   const [photoDialogOpen, setPhotoDialogOpen] = useState(false);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [photoCaption, setPhotoCaption] = useState("");
+  const [photoError, setPhotoError] = useState("");
   const [photoNotice, setPhotoNotice] = useState(false);
 
   const sampleQuestions = [
@@ -106,7 +108,21 @@ export function CustomerEngagementSection({
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    setPhotoError("");
+    setPhotoNotice(false);
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setPhotoError(isAr ? "يرجى اختيار ملف صورة صالح فقط." : "Please select a valid image file.");
+      return;
+    }
+    if (file.size > 1.5 * 1024 * 1024) {
+      setPhotoError(
+        isAr
+          ? "الحد الأقصى لحجم الصورة في المعاينة هو ١٫٥ ميجابايت."
+          : "Image file size must be 1.5 MB or less for browser preview.",
+      );
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -118,6 +134,16 @@ export function CustomerEngagementSection({
 
   const handlePhotoSubmit = (e: FormEvent) => {
     e.preventDefault();
+    setPhotoError("");
+    if (!photoPreviewUrl && !photoCaption.trim()) {
+      setPhotoNotice(false);
+      setPhotoError(
+        isAr
+          ? "يرجى اختيار صورة أو كتابة وصف مختصر للمعاينة."
+          : "Please choose an image or enter a short caption to preview.",
+      );
+      return;
+    }
     setPhotoNotice(true);
   };
 
@@ -311,47 +337,81 @@ export function CustomerEngagementSection({
               {isAr ? "الأعلى تقييماً" : "Highest Rated"}
             </button>
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            {ratingFilter !== null && (
+              <button
+                type="button"
+                onClick={() => setRatingFilter(null)}
+                className="cursor-pointer font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {isAr
+                  ? `عرض تقييمات ${ratingFilter} نجوم · إظهار الكل`
+                  : `Showing ${ratingFilter}-star ratings · Show all`}
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          {visibleReviews.map((review) => {
-            const votes = helpfulVotes[review.id] ?? 0;
-            return (
-              <article
-                key={review.id}
-                className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-0.5 text-accent-gold">
-                      {Array.from({ length: review.rating }).map((_, idx) => (
-                        <Star key={idx} className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                      ))}
-                    </span>
-                    <span>{isAr ? "عرض تجريبي" : "Sample preview"}</span>
+        {visibleReviews.length === 0 ? (
+          <div className="rounded-xl border border-border bg-surface py-10 text-center">
+            <p className="text-sm font-semibold text-foreground">
+              {isAr
+                ? `لا توجد تقييمات تجريبية بتصنيف ${ratingFilter} نجوم حالياً.`
+                : `No sample ${ratingFilter}-star reviews match this filter.`}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setRatingFilter(null)}
+              className="mt-3 bg-card"
+            >
+              {isAr ? "عرض كل التقييمات" : "Show all ratings"}
+            </Button>
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-3">
+            {visibleReviews.map((review) => {
+              const votes = helpfulVotes[review.id] ?? 0;
+              return (
+                <article
+                  key={review.id}
+                  className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-0.5 text-accent-gold">
+                        {Array.from({ length: review.rating }).map((_, idx) => (
+                          <Star key={idx} className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                        ))}
+                      </span>
+                      <span>{isAr ? "عرض تجريبي" : "Sample preview"}</span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-foreground">
+                      “{review.quote[locale]}”
+                    </p>
                   </div>
-                  <p className="text-sm leading-relaxed text-foreground">
-                    “{review.quote[locale]}”
-                  </p>
-                </div>
-                <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
-                  <div>
-                    <p className="font-semibold text-foreground">{review.author[locale]}</p>
-                    <p className="text-muted-foreground">{review.city[locale]}</p>
+                  <div className="flex items-center justify-between border-t border-border pt-3 text-xs">
+                    <div>
+                      <p className="font-semibold text-foreground">{review.author[locale]}</p>
+                      <p className="text-muted-foreground">{review.city[locale]}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHelpfulVotes((prev) => ({ ...prev, [review.id]: votes + 1 }))
+                      }
+                      className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 text-muted-foreground hover:text-foreground"
+                    >
+                      <ThumbsUp className="h-3 w-3" aria-hidden="true" />
+                      <span className="tabular-nums">{votes}</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setHelpfulVotes((prev) => ({ ...prev, [review.id]: votes + 1 }))}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 text-muted-foreground hover:text-foreground"
-                  >
-                    <ThumbsUp className="h-3 w-3" aria-hidden="true" />
-                    <span className="tabular-nums">{votes}</span>
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* 2. Customer Q&A & Photo Sharing Row */}
@@ -457,11 +517,9 @@ export function CustomerEngagementSection({
                 key={idx}
                 className="aspect-square overflow-hidden rounded-lg border border-border bg-surface"
               >
-                <img
+                <StoreImage
                   src={src}
                   alt={`${itemTitle} ${idx + 1}`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -503,9 +561,17 @@ export function CustomerEngagementSection({
             <Input
               value={photoCaption}
               aria-label={isAr ? "وصف مختصر للصورة" : "Short photo caption"}
-              onChange={(e) => setPhotoCaption(e.target.value)}
+              onChange={(e) => {
+                setPhotoCaption(e.target.value);
+                if (photoError) setPhotoError("");
+              }}
               placeholder={isAr ? "وصف مختصر للصورة" : "Short photo caption"}
             />
+            {photoError && (
+              <p role="alert" className="text-xs font-medium text-destructive">
+                {photoError}
+              </p>
+            )}
             <Button
               type="submit"
               className="h-10 w-full bg-primary text-primary-foreground hover:bg-primary-hover"
@@ -513,7 +579,7 @@ export function CustomerEngagementSection({
               {isAr ? "معاينة حالة الرفع" : "Preview Upload Status"}
             </Button>
             {photoNotice && (
-              <p className="text-xs text-muted-foreground">
+              <p role="status" className="text-xs text-muted-foreground">
                 {isAr
                   ? "الحالة: بانتظار ربط خدمة التخزين والمراجعة في المرحلة الخلفية."
                   : "Status: Pending storage & moderation backend integration."}

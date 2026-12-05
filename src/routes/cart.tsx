@@ -342,7 +342,10 @@ function CartPage() {
                     <Input
                       id="chk-name"
                       value={customerName}
-                      onChange={(e) => setCustomerName(e.target.value)}
+                      onChange={(e) => {
+                        setCustomerName(e.target.value);
+                        if (formError) setFormError("");
+                      }}
                       placeholder={isAr ? "أدخل الاسم الكامل" : "Enter full name"}
                       className="h-11 bg-background"
                     />
@@ -356,7 +359,10 @@ function CartPage() {
                       type="tel"
                       dir="ltr"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (formError) setFormError("");
+                      }}
                       placeholder="+966 5..."
                       className="h-11 bg-background"
                     />
@@ -373,7 +379,10 @@ function CartPage() {
                       type="email"
                       dir="ltr"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (formError) setFormError("");
+                      }}
                       placeholder="name@example.com"
                       className="h-11 bg-background"
                     />
@@ -385,7 +394,10 @@ function CartPage() {
                     <Input
                       id="chk-city"
                       value={city}
-                      onChange={(e) => setCity(e.target.value)}
+                      onChange={(e) => {
+                        setCity(e.target.value);
+                        if (formError) setFormError("");
+                      }}
                       placeholder={isAr ? "اسم المدينة" : "City name"}
                       className="h-11 bg-background"
                     />
@@ -438,7 +450,10 @@ function CartPage() {
                     <Input
                       id="chk-address"
                       value={address}
-                      onChange={(e) => setAddress(e.target.value)}
+                      onChange={(e) => {
+                        setAddress(e.target.value);
+                        if (formError) setFormError("");
+                      }}
                       placeholder={isAr ? "الحي، الشارع، رقم المبنى" : "District, street, building"}
                       className="h-11 bg-background"
                     />

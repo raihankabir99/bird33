@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { CATEGORIES, PRODUCTS, SAMPLE_BRANDS, STORE_MEDIA, type Locale } from "@/data/catalog";
 import { resolveOrderedCategories, resolveSectionOrder } from "@/config/store-config";
+import { formatCurrencyAmount } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { BrandLogo } from "@/components/BrandLogo";
 import { StoreImage } from "@/components/StoreImage";
@@ -23,7 +24,7 @@ import { cn } from "@/lib/utils";
 type PreviewViewport = "desktop" | "tablet" | "mobile";
 
 export function AdminLivePreview() {
-  const { locale, storeConfig, formatPrice } = useStore();
+  const { locale, storeConfig } = useStore();
   const isAr = locale === "ar";
 
   const [viewport, setViewport] = useState<PreviewViewport>("desktop");
@@ -97,7 +98,7 @@ export function AdminLivePreview() {
                   aria-pressed={active}
                   onClick={() => setViewport(id)}
                   className={cn(
-                    "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap",
+                    "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap",
                     active
                       ? "bg-background text-foreground shadow-2xs"
                       : "text-muted-foreground hover:text-foreground",
@@ -121,7 +122,7 @@ export function AdminLivePreview() {
                   aria-pressed={active}
                   onClick={() => setPreviewLocale(lang)}
                   className={cn(
-                    "h-8 cursor-pointer rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap",
+                    "h-9 cursor-pointer rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap",
                     active
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -334,8 +335,21 @@ export function AdminLivePreview() {
                         </p>
                         <div className="flex items-center gap-2 text-[11px]">
                           <span className="tabular-nums font-semibold text-foreground">
-                            {formatPrice(sampleProduct.priceSar)}
+                            {formatCurrencyAmount(
+                              sampleProduct.priceSar,
+                              previewLocale,
+                              storeConfig.localization.currency,
+                            )}
                           </span>
+                          {sampleProduct.compareAtSar && (
+                            <span className="tabular-nums text-muted-foreground line-through">
+                              {formatCurrencyAmount(
+                                sampleProduct.compareAtSar,
+                                previewLocale,
+                                storeConfig.localization.currency,
+                              )}
+                            </span>
+                          )}
                           <span
                             className="font-semibold"
                             style={{ color: storeConfig.identity.saleColor }}
