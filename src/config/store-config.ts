@@ -1,4 +1,4 @@
-import type { BilingualText, CategoryId, Locale } from "@/data/catalog";
+import type { BilingualText, CategoryId, CategoryItem, Locale } from "@/data/catalog";
 import officialBrandLogo from "@/assets/brand-logo.png";
 
 export type CurrencyCode = "SAR" | "AED" | "USD";
@@ -30,6 +30,18 @@ export const DEFAULT_VISIBLE_SECTIONS: HomepageSectionVisibility = {
   newsletter: true,
   contact: true,
 };
+
+export const DEFAULT_SECTION_ORDER: HomepageSectionKey[] = [
+  "categories",
+  "collection",
+  "brands",
+  "careGuides",
+  "benefits",
+  "about",
+  "reviews",
+  "newsletter",
+  "contact",
+];
 
 export interface StoreConfig {
   presetId: string;
@@ -80,7 +92,10 @@ export interface StoreConfig {
     promoBody: BilingualText;
     promoCta: BilingualText;
     enabledCategories: CategoryId[];
+    categoryOrder: CategoryId[];
+    categoryImages: Partial<Record<CategoryId, string>>;
     visibleSections: HomepageSectionVisibility;
+    sectionOrder: HomepageSectionKey[];
     hiddenProductIds: string[];
     paymentMethods: {
       mada: boolean;
@@ -113,13 +128,13 @@ export const ALL_CATEGORY_IDS: CategoryId[] = [
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
   presetId: "clean-pet-store",
   identity: {
-    name: { en: "Nestia", ar: "نستيا" },
+    name: { en: "NESTIA", ar: "نستيا" },
     tagline: {
       en: "Thoughtful essentials for every companion pet.",
       ar: "مستلزمات متكاملة وعناية راقية لجميع الحيوانات الأليفة.",
     },
     description: {
-      en: "Nestia pet store featuring curated essentials for cats, dogs, birds, aquatics, and small pets with Arabic RTL and English support.",
+      en: "NESTIA pet store featuring curated essentials for cats, dogs, birds, aquatics, and small pets with Arabic RTL and English support.",
       ar: "متجر نستيا للحيوانات الأليفة يقدم مستلزمات القطط والكلاب والطيور والأسماك والحيوانات الصغيرة بدعم كامل للغة العربية والإنجليزية.",
     },
     logoMode: "image",
@@ -161,11 +176,11 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   },
   appearance: {
     announcement: {
-      en: "Nestia Pet Store · Free local delivery over 300 SAR (Sample Rule)",
+      en: "NESTIA Pet Store · Free local delivery over 300 SAR (Sample Rule)",
       ar: "متجر نستيا للحيوانات الأليفة · توصيل مجاني للطلبات فوق 300 ر.س (عرض تجريبي)",
     },
     heroEyebrow: {
-      en: "Nestia · Thoughtful Pet Care",
+      en: "NESTIA · Thoughtful Pet Care",
       ar: "نستيا · عناية راقية بالحيوانات الأليفة",
     },
     heroTitle: {
@@ -189,7 +204,10 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
     },
     promoCta: { en: "Browse Catalog", ar: "تصفح المنتجات" },
     enabledCategories: [...ALL_CATEGORY_IDS],
+    categoryOrder: [...ALL_CATEGORY_IDS],
+    categoryImages: {},
     visibleSections: { ...DEFAULT_VISIBLE_SECTIONS },
+    sectionOrder: [...DEFAULT_SECTION_ORDER],
     hiddenProductIds: [],
     paymentMethods: {
       mada: true,
@@ -352,8 +370,107 @@ export const STORE_PRESETS: StorePreset[] = [
 
 export const BRAND_COLOR_SWATCHES = [
   { id: "sage", name: { en: "Clean Sage", ar: "أخضر سيج هادئ" }, hex: "#5A6F55" },
+  {
+    id: "nestia-forest",
+    name: { en: "NESTIA Deep Forest", ar: "أخضر نستيا الداكن" },
+    hex: "#171B18",
+  },
   { id: "olive", name: { en: "Template Olive", ar: "زيتوني ناعم" }, hex: "#71866C" },
-  { id: "forest", name: { en: "Deep Forest", ar: "أخضر غابات" }, hex: "#3B5E49" },
+  { id: "forest", name: { en: "Forest Moss", ar: "أخضر غابات" }, hex: "#3B5E49" },
   { id: "slate", name: { en: "Nordic Slate", ar: "رمادي أزرق" }, hex: "#45586C" },
   { id: "espresso", name: { en: "Warm Walnut", ar: "بني جوزي" }, hex: "#6B5744" },
 ];
+
+export function resolveCategoryOrder(savedOrder?: CategoryId[]): CategoryId[] {
+  const validIds = new Set<CategoryId>(ALL_CATEGORY_IDS);
+  const seen = new Set<CategoryId>();
+  const ordered: CategoryId[] = [];
+  if (Array.isArray(savedOrder)) {
+    for (const id of savedOrder) {
+      if (validIds.has(id) && !seen.has(id)) {
+        seen.add(id);
+        ordered.push(id);
+      }
+    }
+  }
+  for (const id of ALL_CATEGORY_IDS) {
+    if (!seen.has(id)) {
+      seen.add(id);
+      ordered.push(id);
+    }
+  }
+  return ordered;
+}
+
+export function resolveOrderedCategories(
+  baseCategories: CategoryItem[],
+  categoryOrder?: CategoryId[],
+  enabledCategories?: CategoryId[],
+  categoryImages?: Partial<Record<CategoryId, string>>,
+  includeDisabled = false,
+): CategoryItem[] {
+  const byId = new Map<CategoryId, CategoryItem>();
+  for (const cat of baseCategories) {
+    const customImage = categoryImages?.[cat.id]?.trim();
+    byId.set(cat.id, customImage ? { ...cat, image: customImage } : cat);
+  }
+  const order = resolveCategoryOrder(categoryOrder);
+  const allowed =
+    Array.isArray(enabledCategories) && enabledCategories.length > 0
+      ? new Set<CategoryId>(enabledCategories)
+      : null;
+
+  const ordered = order
+    .map((id) => byId.get(id))
+    .filter((item): item is CategoryItem => Boolean(item));
+
+  if (includeDisabled || !allowed) {
+    return ordered;
+  }
+  const filtered = ordered.filter((cat) => allowed.has(cat.id));
+  return filtered.length > 0 ? filtered : ordered;
+}
+
+export function resolveSectionOrder(savedOrder?: HomepageSectionKey[]): HomepageSectionKey[] {
+  const validKeys = new Set<HomepageSectionKey>(DEFAULT_SECTION_ORDER);
+  const seen = new Set<HomepageSectionKey>();
+  const ordered: HomepageSectionKey[] = [];
+  if (Array.isArray(savedOrder)) {
+    for (const key of savedOrder) {
+      if (validKeys.has(key) && !seen.has(key)) {
+        seen.add(key);
+        ordered.push(key);
+      }
+    }
+  }
+  for (const key of DEFAULT_SECTION_ORDER) {
+    if (!seen.has(key)) {
+      seen.add(key);
+      ordered.push(key);
+    }
+  }
+  return ordered;
+}
+
+export function isValidImageSourceUrl(raw: string): boolean {
+  const value = raw.trim();
+  if (!value) return true;
+  if (value.startsWith("/") || value.startsWith("data:image/")) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+export function isValidExternalUrl(raw: string): boolean {
+  const value = raw.trim();
+  if (!value) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}

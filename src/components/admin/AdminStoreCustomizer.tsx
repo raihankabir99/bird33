@@ -1,6 +1,9 @@
 import { type ChangeEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   Bird,
   Check,
   ExternalLink,
@@ -8,6 +11,7 @@ import {
   Leaf,
   PawPrint,
   RotateCcw,
+  Save,
   Sparkles,
   Upload,
 } from "lucide-react";
@@ -16,14 +20,20 @@ import {
   BRAND_COLOR_SWATCHES,
   OFFICIAL_BRAND_LOGO,
   STORE_PRESETS,
+  isValidExternalUrl,
+  isValidImageSourceUrl,
+  resolveCategoryOrder,
+  resolveOrderedCategories,
+  resolveSectionOrder,
   type CurrencyCode,
   type HomepageSectionKey,
   type StoreConfig,
 } from "@/config/store-config";
-import { CATEGORIES, type CategoryId, type Locale } from "@/data/catalog";
+import { CATEGORIES, STORE_MEDIA, type CategoryId, type Locale } from "@/data/catalog";
 import { useStore } from "@/context/store-context";
 import { AdminLivePreview } from "@/components/admin/AdminLivePreview";
 import { BrandLogo } from "@/components/BrandLogo";
+import { StoreImage } from "@/components/StoreImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -48,9 +58,79 @@ interface AdminStoreCustomizerProps {
 }
 
 export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
-  const { locale, setLocale, storeConfig, updateStoreConfig, applyStorePreset, resetStoreConfig } =
-    useStore();
+  const {
+    locale,
+    setLocale,
+    storeConfig,
+    lastSavedAt,
+    confirmLocalSave,
+    updateStoreConfig,
+    applyStorePreset,
+    resetStoreConfig,
+  } = useStore();
   const isAr = locale === "ar";
+
+  const orderedCategories = resolveOrderedCategories(
+    CATEGORIES,
+    storeConfig.appearance.categoryOrder,
+    storeConfig.appearance.enabledCategories,
+    storeConfig.appearance.categoryImages,
+    true,
+  );
+  const orderedSections = resolveSectionOrder(storeConfig.appearance.sectionOrder);
+
+  const handleMoveCategory = (catId: CategoryId, direction: -1 | 1) => {
+    updateStoreConfig((prev) => {
+      const order = resolveCategoryOrder(prev.appearance.categoryOrder);
+      const index = order.indexOf(catId);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= order.length) return prev;
+      const nextOrder = [...order];
+      const moved = nextOrder[index];
+      const swapped = nextOrder[target];
+      if (!moved || !swapped) return prev;
+      nextOrder[index] = swapped;
+      nextOrder[target] = moved;
+      return {
+        ...prev,
+        appearance: { ...prev.appearance, categoryOrder: nextOrder },
+      };
+    });
+  };
+
+  const handleMoveSection = (key: HomepageSectionKey, direction: -1 | 1) => {
+    updateStoreConfig((prev) => {
+      const order = resolveSectionOrder(prev.appearance.sectionOrder);
+      const index = order.indexOf(key);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= order.length) return prev;
+      const nextOrder = [...order];
+      const moved = nextOrder[index];
+      const swapped = nextOrder[target];
+      if (!moved || !swapped) return prev;
+      nextOrder[index] = swapped;
+      nextOrder[target] = moved;
+      return {
+        ...prev,
+        appearance: { ...prev.appearance, sectionOrder: nextOrder },
+      };
+    });
+  };
+
+  const handleUpdateCategoryImage = (catId: CategoryId, imageUrl: string) => {
+    updateStoreConfig((prev) => {
+      const nextImages = { ...(prev.appearance.categoryImages ?? {}) };
+      if (!imageUrl.trim()) {
+        delete nextImages[catId];
+      } else {
+        nextImages[catId] = imageUrl.trim();
+      }
+      return {
+        ...prev,
+        appearance: { ...prev.appearance, categoryImages: nextImages },
+      };
+    });
+  };
 
   const handleToggleCategory = (catId: CategoryId) => {
     const current = storeConfig.appearance.enabledCategories;
@@ -122,63 +202,97 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
     reader.readAsDataURL(file);
   };
 
-  const sectionToggleMeta: { key: HomepageSectionKey; label: { en: string; ar: string } }[] = [
-    { key: "categories", label: { en: "Category Grid", ar: "شبكة الأقسام" } },
-    { key: "collection", label: { en: "Featured Collection", ar: "التشكيلة المختارة" } },
-    { key: "brands", label: { en: "Partner Brands", ar: "العلامات المختارة" } },
-    { key: "careGuides", label: { en: "Care Guides Strip", ar: "شريط أدلة العناية" } },
-    { key: "benefits", label: { en: "Store Benefits", ar: "مزايا المتجر" } },
-    { key: "about", label: { en: "About Store Section", ar: "نبذة عن المتجر" } },
-    { key: "reviews", label: { en: "Customer Reviews (Demo)", ar: "آراء العملاء (نموذج)" } },
-    { key: "newsletter", label: { en: "Newsletter Sign-up", ar: "النشرة البريدية" } },
-    { key: "contact", label: { en: "Contact Info Strip", ar: "شريط معلومات التواصل" } },
-  ];
+  const sectionLabelByKey: Record<HomepageSectionKey, { en: string; ar: string }> = {
+    categories: { en: "Category Grid", ar: "شبكة الأقسام" },
+    collection: { en: "Featured Collection", ar: "التشكيلة المختارة" },
+    brands: { en: "Partner Brands", ar: "العلامات المختارة" },
+    careGuides: { en: "Care Guides Strip", ar: "شريط أدلة العناية" },
+    benefits: { en: "Store Benefits", ar: "مزايا المتجر" },
+    about: { en: "About Store Section", ar: "نبذة عن المتجر" },
+    reviews: { en: "Customer Reviews (Demo)", ar: "آراء العملاء (نموذج)" },
+    newsletter: { en: "Newsletter Sign-up", ar: "النشرة البريدية" },
+    contact: { en: "Contact Info Strip", ar: "شريط معلومات التواصل" },
+  };
+
+  const formattedSaveTime = lastSavedAt
+    ? new Date(lastSavedAt).toLocaleTimeString(isAr ? "ar-SA" : "en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })
+    : null;
+
+  const activeHeroPreviewSrc =
+    storeConfig.appearance.heroImageUrl.trim() ||
+    (storeConfig.presetId === "bird-specialist"
+      ? STORE_MEDIA.heroParrot
+      : STORE_MEDIA.heroBoutique);
+  const heroUrlValid = isValidImageSourceUrl(storeConfig.appearance.heroImageUrl);
 
   if (mode === "appearance") {
     return (
       <div className="space-y-6">
-        {/* Top Summary & Reset Action */}
+        {/* Top Summary, Local Persistence Status & Actions */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5">
           <div className="flex items-center gap-3.5">
             <BrandLogo size="lg" />
-            <div>
+            <div className="space-y-0.5">
               <h2 className="font-display text-lg font-semibold text-foreground">
                 {storeConfig.identity.name[locale]}
               </h2>
               <p className="text-xs text-muted-foreground">
                 {isAr
-                  ? "تُحفظ تغييرات الهوية والألوان والأقسام محلياً في المتصفح (localStorage)."
-                  : "Identity, theme colors, hero copy, and category visibility save locally in browser storage."}
+                  ? "تُحفظ التعديلات تلقائياً في متصفحك (localStorage) فقط ولا تُزامَن سحابياً."
+                  : "Saved automatically in browser localStorage only · Not synced to a remote server."}
               </p>
+              {formattedSaveTime && (
+                <p className="tabular-nums text-[11px] font-medium text-primary">
+                  {isAr
+                    ? `آخر حفظ محلي: ${formattedSaveTime}`
+                    : `Last local update: ${formattedSaveTime}`}
+                </p>
+              )}
             </div>
           </div>
 
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button type="button" variant="outline" className="h-10 gap-2 bg-background">
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>{isAr ? "استعادة الإعدادات الافتراضية" : "Reset Default Config"}</span>
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>
-                  {isAr ? "تأكيد استعادة الإعدادات الافتراضية" : "Reset store configuration?"}
-                </AlertDialogTitle>
-                <AlertDialogDescription>
-                  {isAr
-                    ? "سيتم مسح تعديلات الألوان والهوية والنصوص والسياسات المحفوظة في المتصفح والعودة للإعدادات الافتراضية للمتجر."
-                    : "This will clear your local color, identity, hero copy, category, and policy overrides and restore default store settings."}
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{isAr ? "إلغاء" : "Cancel"}</AlertDialogCancel>
-                <AlertDialogAction onClick={resetStoreConfig}>
-                  {isAr ? "تأكيد الاستعادة" : "Reset Config"}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              onClick={confirmLocalSave}
+              className="h-10 gap-2 bg-primary px-4 text-primary-foreground hover:bg-primary-hover"
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              <span>{isAr ? "تأكيد الحفظ المحلي" : "Save Locally"}</span>
+            </Button>
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button type="button" variant="outline" className="h-10 gap-2 bg-background">
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>{isAr ? "استعادة الافتراضي" : "Reset Default Config"}</span>
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    {isAr ? "تأكيد استعادة الإعدادات الافتراضية" : "Reset store configuration?"}
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {isAr
+                      ? "سيتم مسح تعديلات الألوان والهوية والنصوص والسياسات المحفوظة في المتصفح والعودة للإعدادات الافتراضية للمتجر."
+                      : "This will clear your local color, identity, hero copy, category, and policy overrides and restore default store settings."}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{isAr ? "إلغاء" : "Cancel"}</AlertDialogCancel>
+                  <AlertDialogAction onClick={resetStoreConfig}>
+                    {isAr ? "تأكيد الاستعادة" : "Reset Config"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         </div>
 
         {/* Interactive Live Preview */}
@@ -697,6 +811,49 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
+              <label htmlFor="admin-eyebrow-ar" className="text-xs font-medium text-foreground">
+                {isAr ? "العنوان التمهيدي للهيرو (عربي)" : "Hero Eyebrow Label (Arabic)"}
+              </label>
+              <Input
+                id="admin-eyebrow-ar"
+                dir="rtl"
+                value={storeConfig.appearance.heroEyebrow.ar}
+                onChange={(e) =>
+                  updateStoreConfig((prev) => ({
+                    ...prev,
+                    appearance: {
+                      ...prev.appearance,
+                      heroEyebrow: { ...prev.appearance.heroEyebrow, ar: e.target.value },
+                    },
+                  }))
+                }
+                className="h-10 bg-background"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="admin-eyebrow-en" className="text-xs font-medium text-foreground">
+                {isAr ? "العنوان التمهيدي للهيرو (إنجليزي)" : "Hero Eyebrow Label (English)"}
+              </label>
+              <Input
+                id="admin-eyebrow-en"
+                dir="ltr"
+                value={storeConfig.appearance.heroEyebrow.en}
+                onChange={(e) =>
+                  updateStoreConfig((prev) => ({
+                    ...prev,
+                    appearance: {
+                      ...prev.appearance,
+                      heroEyebrow: { ...prev.appearance.heroEyebrow, en: e.target.value },
+                    },
+                  }))
+                }
+                className="h-10 bg-background"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
               <label htmlFor="admin-hero-title-ar" className="text-xs font-medium text-foreground">
                 {isAr ? "عنوان الهيرو الرئيسي (عربي)" : "Hero Headline (Arabic)"}
               </label>
@@ -826,26 +983,92 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
             </div>
           </div>
 
-          <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label htmlFor="admin-hero-img" className="text-xs font-medium text-foreground">
-                {isAr ? "رابط صورة الهيرو (اختياري)" : "Custom Hero Image URL (Optional)"}
+              <label htmlFor="admin-cta2-ar" className="text-xs font-medium text-foreground">
+                {isAr ? "الزر الثانوي (عربي)" : "Secondary CTA (Arabic)"}
               </label>
               <Input
-                id="admin-hero-img"
-                dir="ltr"
-                value={storeConfig.appearance.heroImageUrl}
+                id="admin-cta2-ar"
+                dir="rtl"
+                value={storeConfig.appearance.heroSecondaryCta.ar}
                 onChange={(e) =>
                   updateStoreConfig((prev) => ({
                     ...prev,
-                    appearance: { ...prev.appearance, heroImageUrl: e.target.value },
+                    appearance: {
+                      ...prev.appearance,
+                      heroSecondaryCta: {
+                        ...prev.appearance.heroSecondaryCta,
+                        ar: e.target.value,
+                      },
+                    },
                   }))
                 }
-                placeholder="/images/..."
                 className="h-10 bg-background"
               />
             </div>
-            <div className="flex flex-wrap items-end gap-2">
+            <div className="space-y-1.5">
+              <label htmlFor="admin-cta2-en" className="text-xs font-medium text-foreground">
+                {isAr ? "الزر الثانوي (إنجليزي)" : "Secondary CTA (English)"}
+              </label>
+              <Input
+                id="admin-cta2-en"
+                dir="ltr"
+                value={storeConfig.appearance.heroSecondaryCta.en}
+                onChange={(e) =>
+                  updateStoreConfig((prev) => ({
+                    ...prev,
+                    appearance: {
+                      ...prev.appearance,
+                      heroSecondaryCta: {
+                        ...prev.appearance.heroSecondaryCta,
+                        en: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                className="h-10 bg-background"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-12 sm:items-end">
+            <div className="flex items-center gap-3 sm:col-span-6">
+              <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-surface">
+                <StoreImage
+                  src={activeHeroPreviewSrc}
+                  alt={storeConfig.identity.name[locale]}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <label htmlFor="admin-hero-img" className="text-xs font-medium text-foreground">
+                  {isAr ? "رابط صورة الهيرو (اختياري)" : "Custom Hero Image URL (Optional)"}
+                </label>
+                <Input
+                  id="admin-hero-img"
+                  dir="ltr"
+                  value={storeConfig.appearance.heroImageUrl}
+                  aria-invalid={!heroUrlValid}
+                  onChange={(e) =>
+                    updateStoreConfig((prev) => ({
+                      ...prev,
+                      appearance: { ...prev.appearance, heroImageUrl: e.target.value },
+                    }))
+                  }
+                  placeholder="/images/... or https://..."
+                  className="h-10 bg-background"
+                />
+                {!heroUrlValid && (
+                  <p className="text-[11px] font-medium text-destructive">
+                    {isAr
+                      ? "يجب أن يبدأ الرابط بـ https:// أو / أو data:image/"
+                      : "URL must start with https://, http://, /, or data:image/"}
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:col-span-6">
               <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-4 text-xs font-medium text-foreground hover:bg-surface-strong">
                 <ImageIcon className="h-4 w-4 text-primary" aria-hidden="true" />
                 <span>{isAr ? "رفع صورة للهيرو" : "Upload Hero Image"}</span>
@@ -885,74 +1108,187 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
           </div>
         </section>
 
-        {/* Visible Categories & Homepage Section Toggles */}
+        {/* Categories: Visibility, Order & Images */}
         <section className="space-y-5 rounded-xl border border-border bg-card p-5">
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-foreground">
-              {isAr ? "الأقسام الظاهرة في المتجر" : "Visible Storefront Categories"}
-            </h3>
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {CATEGORIES.map((cat) => {
+            <div>
+              <h3 className="text-sm font-semibold text-foreground">
+                {isAr
+                  ? "ترتيب الأقسام وصورها وظهورها"
+                  : "Category Visibility, Ordering & Thumbnails"}
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {isAr
+                  ? "رتّب ظهور الأقسام في الصفحة الرئيسية والمتجر أو استبدل صورة أي قسم محلياً."
+                  : "Reorder categories across the storefront & header menus, toggle visibility, or upload custom thumbnails."}
+              </p>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              {orderedCategories.map((cat, idx) => {
                 const enabled = storeConfig.appearance.enabledCategories.includes(cat.id);
+                const hasCustomImg = Boolean(storeConfig.appearance.categoryImages?.[cat.id]);
                 return (
-                  <button
+                  <div
                     key={cat.id}
-                    type="button"
-                    onClick={() => handleToggleCategory(cat.id)}
-                    aria-pressed={enabled}
                     className={cn(
-                      "flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-start text-xs transition-colors",
+                      "flex flex-col gap-2.5 rounded-xl border p-3 transition-colors",
                       enabled
-                        ? "border-primary bg-surface font-medium text-foreground"
-                        : "border-border bg-background text-muted-foreground hover:bg-surface/60",
+                        ? "border-primary/40 bg-surface/60"
+                        : "border-border bg-background opacity-75",
                     )}
                   >
-                    <span className="truncate">{cat.name[locale]}</span>
-                    <span
-                      className={cn(
-                        "flex h-4 w-4 shrink-0 items-center justify-center rounded border",
-                        enabled
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background",
+                    <div className="flex items-center justify-between gap-2.5">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-border bg-card">
+                          <StoreImage
+                            src={cat.image}
+                            alt={cat.name[locale]}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-foreground">
+                            <span className="tabular-nums text-muted-foreground me-1.5">
+                              {idx + 1}.
+                            </span>
+                            {cat.name[locale]}
+                          </p>
+                          <p className="truncate text-[11px] text-muted-foreground">
+                            {cat.subtitle[locale]}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => handleMoveCategory(cat.id, -1)}
+                          aria-label={
+                            isAr ? `تحريك ${cat.name.ar} للأعلى` : `Move ${cat.name.en} up`
+                          }
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === orderedCategories.length - 1}
+                          onClick={() => handleMoveCategory(cat.id, 1)}
+                          aria-label={
+                            isAr ? `تحريك ${cat.name.ar} للأسفل` : `Move ${cat.name.en} down`
+                          }
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <Switch
+                          checked={enabled}
+                          onCheckedChange={() => handleToggleCategory(cat.id)}
+                          aria-label={cat.name[locale]}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2">
+                      <label className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-[11px] font-medium text-foreground hover:bg-surface">
+                        <Upload className="h-3 w-3 text-primary" aria-hidden="true" />
+                        <span>{isAr ? "تغيير الصورة" : "Upload Thumbnail"}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) =>
+                            handleImageUpload(
+                              e,
+                              (result) => handleUpdateCategoryImage(cat.id, result),
+                              isAr
+                                ? `تم تحديث صورة قسم ${cat.name.ar}.`
+                                : `Updated thumbnail for ${cat.name.en}.`,
+                            )
+                          }
+                          className="sr-only"
+                        />
+                      </label>
+                      {hasCustomImg && (
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateCategoryImage(cat.id, "")}
+                          className="cursor-pointer text-[11px] font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                        >
+                          {isAr ? "استعادة الصورة الافتراضية" : "Reset image"}
+                        </button>
                       )}
-                    >
-                      {enabled && <Check className="h-3 w-3" aria-hidden="true" />}
-                    </span>
-                  </button>
+                    </div>
+                  </div>
                 );
               })}
             </div>
           </div>
 
           <div className="space-y-3 border-t border-border pt-5">
-            <h3 className="text-sm font-semibold text-foreground">
-              {isAr ? "أقسام الصفحة الرئيسية" : "Homepage Section Visibility"}
-            </h3>
+            <div>
+              <h3 className="text-sm font-semibold text-foreground">
+                {isAr ? "ترتيب وظهور أقسام الصفحة الرئيسية" : "Homepage Section Order & Visibility"}
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {isAr
+                  ? "تحكم في ترتيب ظهور الأقسام أسفل البانر الرئيسي وإظهارها أو إخفائها."
+                  : "Reorder homepage sections below the hero and toggle visibility dynamically."}
+              </p>
+            </div>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {sectionToggleMeta.map((sec) => {
-                const enabled = storeConfig.appearance.visibleSections[sec.key];
+              {orderedSections.map((secKey, idx) => {
+                const enabled = storeConfig.appearance.visibleSections[secKey];
+                const label = sectionLabelByKey[secKey];
                 return (
                   <div
-                    key={sec.key}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-3.5 py-2.5"
+                    key={secKey}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2.5"
                   >
-                    <span className="text-xs font-medium text-foreground">{sec.label[locale]}</span>
-                    <Switch
-                      checked={enabled}
-                      onCheckedChange={(checked) =>
-                        updateStoreConfig((prev) => ({
-                          ...prev,
-                          appearance: {
-                            ...prev.appearance,
-                            visibleSections: {
-                              ...prev.appearance.visibleSections,
-                              [sec.key]: checked,
+                    <div className="min-w-0">
+                      <span className="truncate text-xs font-medium text-foreground">
+                        <span className="tabular-nums text-muted-foreground me-1.5">
+                          {idx + 1}.
+                        </span>
+                        {label[locale]}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => handleMoveSection(secKey, -1)}
+                        aria-label={isAr ? `تحريك ${label.ar} للأعلى` : `Move ${label.en} up`}
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border bg-surface text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === orderedSections.length - 1}
+                        onClick={() => handleMoveSection(secKey, 1)}
+                        aria-label={isAr ? `تحريك ${label.ar} للأسفل` : `Move ${label.en} down`}
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border bg-surface text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                      <Switch
+                        checked={enabled}
+                        onCheckedChange={(checked) =>
+                          updateStoreConfig((prev) => ({
+                            ...prev,
+                            appearance: {
+                              ...prev.appearance,
+                              visibleSections: {
+                                ...prev.appearance.visibleSections,
+                                [secKey]: checked,
+                              },
                             },
-                          },
-                        }))
-                      }
-                      aria-label={sec.label[locale]}
-                    />
+                          }))
+                        }
+                        aria-label={label[locale]}
+                      />
+                    </div>
                   </div>
                 );
               })}
@@ -1015,6 +1351,15 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
   }
 
   if (mode === "business") {
+    const missingContactFields =
+      storeConfig.business.showContactDetails &&
+      (!storeConfig.business.phone.trim() ||
+        !storeConfig.business.whatsappNumber.trim() ||
+        !storeConfig.business.email.trim());
+    const invalidMapsUrl = !isValidExternalUrl(storeConfig.business.googleMapsUrl);
+    const invalidIgUrl = !isValidExternalUrl(storeConfig.business.instagramUrl);
+    const invalidXUrl = !isValidExternalUrl(storeConfig.business.xUrl);
+
     return (
       <section className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
@@ -1029,28 +1374,64 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 rounded-lg border border-border bg-background px-3.5 py-2">
-            <span className="text-xs font-medium text-foreground">
-              {storeConfig.business.showContactDetails
-                ? isAr
-                  ? "بيانات التواصل ظاهرة"
-                  : "Contact Details Visible"
-                : isAr
-                  ? "بيانات التواصل مخفية"
-                  : "Contact Details Hidden"}
-            </span>
-            <Switch
-              checked={storeConfig.business.showContactDetails}
-              onCheckedChange={(checked) =>
-                updateStoreConfig((prev) => ({
-                  ...prev,
-                  business: { ...prev.business, showContactDetails: checked },
-                }))
-              }
-              aria-label={isAr ? "إظهار بيانات التواصل" : "Show contact details"}
-            />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-3 rounded-lg border border-border bg-background px-3.5 py-2">
+              <span className="text-xs font-medium text-foreground">
+                {storeConfig.business.showContactDetails
+                  ? isAr
+                    ? "بيانات التواصل ظاهرة"
+                    : "Contact Details Visible"
+                  : isAr
+                    ? "بيانات التواصل مخفية"
+                    : "Contact Details Hidden"}
+              </span>
+              <Switch
+                checked={storeConfig.business.showContactDetails}
+                onCheckedChange={(checked) =>
+                  updateStoreConfig((prev) => ({
+                    ...prev,
+                    business: { ...prev.business, showContactDetails: checked },
+                  }))
+                }
+                aria-label={isAr ? "إظهار بيانات التواصل" : "Show contact details"}
+              />
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              onClick={confirmLocalSave}
+              className="h-10 gap-2 bg-primary px-4 text-primary-foreground hover:bg-primary-hover"
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              <span>{isAr ? "تأكيد الحفظ" : "Save Locally"}</span>
+            </Button>
           </div>
         </div>
+
+        {(missingContactFields || invalidMapsUrl || invalidIgUrl || invalidXUrl) && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-xs text-destructive"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="space-y-0.5">
+              {missingContactFields && (
+                <p>
+                  {isAr
+                    ? "تم تفعيل عرض بيانات التواصل بينما أحد حقول الهاتف أو الواتساب أو البريد الإلكتروني فارغ."
+                    : "Public contact visibility is enabled while phone, WhatsApp, or email is blank."}
+                </p>
+              )}
+              {(invalidMapsUrl || invalidIgUrl || invalidXUrl) && (
+                <p>
+                  {isAr
+                    ? "يرجى التأكد أن روابط الخرائط والتواصل تبدأ بـ https:// أو http://."
+                    : "External Maps and social links must start with https:// or http://."}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">

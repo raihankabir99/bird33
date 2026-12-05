@@ -13,11 +13,21 @@ import {
 import { PRODUCTS, SAMPLE_BRANDS, STORE_MEDIA } from "@/data/catalog";
 import { JOURNAL_ARTICLES } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
-import { getStoreMetaTags } from "@/config/store-config";
+import {
+  getStoreMetaTags,
+  resolveSectionOrder,
+  type HomepageSectionKey,
+} from "@/config/store-config";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/ProductCard";
-import { HomeShowcaseSections } from "@/components/HomeShowcaseSections";
+import {
+  AboutShowcaseSection,
+  BenefitsSection,
+  ContactShowcaseSection,
+  NewsletterSection,
+  ReviewsShowcaseSection,
+} from "@/components/HomeShowcaseSections";
 import { StoreImage } from "@/components/StoreImage";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +45,8 @@ function Index() {
   const t = COPY[locale];
   const isAr = locale === "ar";
   const [activeTab, setActiveTab] = useState<CollectionTab>("featured");
-  const { visibleSections } = storeConfig.appearance;
+  const { visibleSections, sectionOrder } = storeConfig.appearance;
+  const orderedSections = useMemo(() => resolveSectionOrder(sectionOrder), [sectionOrder]);
 
   const enabledSet = useMemo(
     () => new Set(enabledCategories.map((c) => c.id)),
@@ -46,10 +57,17 @@ function Index() {
     [storeConfig.appearance.hiddenProductIds],
   );
 
-  const visibleProducts = useMemo(
-    () => PRODUCTS.filter((p) => enabledSet.has(p.category) && !hiddenSet.has(p.id)),
-    [enabledSet, hiddenSet],
-  );
+  const isBirdFocused =
+    storeConfig.presetId === "bird-specialist" || enabledCategories[0]?.id === "birds";
+
+  const visibleProducts = useMemo(() => {
+    const filtered = PRODUCTS.filter((p) => enabledSet.has(p.category) && !hiddenSet.has(p.id));
+    if (!isBirdFocused) return filtered;
+    return [...filtered].sort((a, b) => {
+      const score = (cat: string) => (cat === "birds" ? 0 : cat === "cages" ? 1 : 2);
+      return score(a.category) - score(b.category);
+    });
+  }, [enabledSet, hiddenSet, isBirdFocused]);
 
   const tabProducts = useMemo(() => {
     const pick = (tag: CollectionTab) => {
@@ -168,88 +186,12 @@ function Index() {
         },
       ];
 
-  return (
-    <div>
-      {/* Hero Split Showcase with Mobile Background Image Optimization */}
-      <section className="relative overflow-hidden border-b border-border bg-surface">
-        {/* Mobile Background Image Layer */}
-        <div
-          className="absolute inset-0 bg-cover bg-center lg:hidden"
-          style={{ backgroundImage: `url(${heroImage})` }}
-          aria-hidden="true"
-        >
-          <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/75" />
-        </div>
+  const renderHomepageSection = (key: HomepageSectionKey) => {
+    if (!visibleSections[key]) return null;
 
-        <div className="container-store relative z-10 grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-12 lg:gap-14 lg:py-16">
-          <div className="min-w-0 space-y-5 text-start sm:space-y-6 lg:col-span-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-accent-gold lg:text-primary">
-              {storeConfig.appearance.heroEyebrow[locale]}
-            </p>
-            <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.14] font-semibold tracking-tight text-white lg:text-foreground [text-wrap:balance]">
-              {storeConfig.appearance.heroTitle[locale]}
-            </h1>
-            <p className="max-w-lg text-base leading-relaxed text-white/90 lg:text-muted-foreground sm:text-lg">
-              {storeConfig.appearance.heroSubtitle[locale]}
-            </p>
-
-            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
-              <Button
-                asChild
-                size="lg"
-                className="h-12 w-full rounded-lg bg-primary px-5 text-center text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover sm:w-auto sm:px-7 whitespace-normal sm:whitespace-nowrap"
-              >
-                <Link to="/shop" search={{}}>
-                  <span>{storeConfig.appearance.heroPrimaryCta[locale]}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-12 w-full rounded-lg border border-white/75 bg-background px-5 text-center text-sm font-semibold text-foreground shadow-sm hover:bg-surface sm:w-auto sm:px-7 lg:border-border lg:bg-card lg:hover:bg-surface-strong whitespace-normal sm:whitespace-nowrap"
-              >
-                <Link to={visibleSections.careGuides ? "/journal" : "/about"}>
-                  <BookOpen className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span>{storeConfig.appearance.heroSecondaryCta[locale]}</span>
-                </Link>
-              </Button>
-            </div>
-
-            <ul className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-white/20 pt-5 text-xs text-white/90 sm:gap-x-5 sm:text-sm lg:border-border lg:text-muted-foreground">
-              {t.hero.trustItems.map((item) => (
-                <li
-                  key={item}
-                  className="inline-flex max-w-full items-start gap-1.5 sm:items-center"
-                >
-                  <Check
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-gold lg:mt-0 lg:text-primary"
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 leading-snug">{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Desktop separate image column (hidden on mobile below lg) */}
-          <div className="hidden lg:col-span-6 lg:block">
-            <div className="overflow-hidden rounded-2xl border border-border bg-surface-strong">
-              <StoreImage
-                src={heroImage}
-                priority
-                alt={storeConfig.identity.name[locale]}
-                className="aspect-[4/3.6] w-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Shop by Category */}
-      {visibleSections.categories && (
-        <section className="py-14 lg:py-20">
+    if (key === "categories") {
+      return (
+        <section key="categories" className="py-14 lg:py-20">
           <div className="container-store">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="space-y-1">
@@ -258,14 +200,25 @@ function Index() {
                 </h2>
                 <p className="text-sm text-muted-foreground">{t.sections.categoriesSub}</p>
               </div>
-              <Link
-                to="/shop"
-                search={{}}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline whitespace-nowrap"
-              >
-                <span>{t.sections.categoriesLink}</span>
-                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-4">
+                {enabledSet.has("birds") && (
+                  <Link
+                    to="/birds"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline whitespace-nowrap"
+                  >
+                    <span>{isAr ? "قسم الطيور المتخصص" : "Avian Catalog"}</span>
+                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+                  </Link>
+                )}
+                <Link
+                  to="/shop"
+                  search={{}}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline whitespace-nowrap"
+                >
+                  <span>{t.sections.categoriesLink}</span>
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
 
             <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -300,11 +253,12 @@ function Index() {
             </div>
           </div>
         </section>
-      )}
+      );
+    }
 
-      {/* Curated Products Showcase (Featured, Best Sellers, New Arrivals, Special Offers) */}
-      {visibleSections.collection && (
-        <section className="border-t border-border bg-surface py-14 lg:py-20">
+    if (key === "collection") {
+      return (
+        <section key="collection" className="border-t border-border bg-surface py-14 lg:py-20">
           <div className="container-store">
             <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
               <div className="space-y-1.5">
@@ -362,11 +316,12 @@ function Index() {
             </div>
           </div>
         </section>
-      )}
+      );
+    }
 
-      {/* Curated Companion Brands */}
-      {visibleSections.brands && (
-        <section className="border-t border-border py-12 lg:py-14">
+    if (key === "brands") {
+      return (
+        <section key="brands" className="border-t border-border py-12 lg:py-14">
           <div className="container-store space-y-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
@@ -391,11 +346,12 @@ function Index() {
             </div>
           </div>
         </section>
-      )}
+      );
+    }
 
-      {/* Care & Education Journal Hub */}
-      {visibleSections.careGuides && (
-        <section className="border-t border-border bg-surface py-14 lg:py-20">
+    if (key === "careGuides") {
+      return (
+        <section key="careGuides" className="border-t border-border bg-surface py-14 lg:py-20">
           <div className="container-store space-y-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-xl space-y-1.5">
@@ -476,10 +432,97 @@ function Index() {
             </div>
           </div>
         </section>
-      )}
+      );
+    }
 
-      {/* Why Shop With Us, Story, Reviews, Newsletter & Contact */}
-      <HomeShowcaseSections />
+    if (key === "benefits") return <BenefitsSection key="benefits" />;
+    if (key === "about") return <AboutShowcaseSection key="about" />;
+    if (key === "reviews") return <ReviewsShowcaseSection key="reviews" />;
+    if (key === "newsletter") return <NewsletterSection key="newsletter" />;
+    if (key === "contact") return <ContactShowcaseSection key="contact" />;
+    return null;
+  };
+
+  return (
+    <div>
+      {/* Hero Split Showcase with Mobile Background Image Optimization */}
+      <section className="relative overflow-hidden border-b border-border bg-surface">
+        {/* Mobile Background Image Layer */}
+        <div
+          className="absolute inset-0 bg-cover bg-center lg:hidden"
+          style={{ backgroundImage: `url(${heroImage})` }}
+          aria-hidden="true"
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/75" />
+        </div>
+
+        <div className="container-store relative z-10 grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-12 lg:gap-14 lg:py-16">
+          <div className="min-w-0 space-y-5 text-start sm:space-y-6 lg:col-span-6">
+            <p className="text-xs font-semibold uppercase tracking-wider text-accent-gold lg:text-primary">
+              {storeConfig.appearance.heroEyebrow[locale]}
+            </p>
+            <h1 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.14] font-semibold tracking-tight text-white lg:text-foreground [text-wrap:balance]">
+              {storeConfig.appearance.heroTitle[locale]}
+            </h1>
+            <p className="max-w-lg text-base leading-relaxed text-white/90 lg:text-muted-foreground sm:text-lg">
+              {storeConfig.appearance.heroSubtitle[locale]}
+            </p>
+
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+              <Button
+                asChild
+                size="lg"
+                className="h-12 w-full rounded-lg bg-primary px-5 text-center text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover sm:w-auto sm:px-7 whitespace-normal sm:whitespace-nowrap"
+              >
+                <Link to="/shop" search={{}}>
+                  <span>{storeConfig.appearance.heroPrimaryCta[locale]}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="h-12 w-full rounded-lg border border-white/75 bg-background px-5 text-center text-sm font-semibold text-foreground shadow-sm hover:bg-surface sm:w-auto sm:px-7 lg:border-border lg:bg-card lg:hover:bg-surface-strong whitespace-normal sm:whitespace-nowrap"
+              >
+                <Link to={visibleSections.careGuides ? "/journal" : "/about"}>
+                  <BookOpen className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>{storeConfig.appearance.heroSecondaryCta[locale]}</span>
+                </Link>
+              </Button>
+            </div>
+
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-white/20 pt-5 text-xs text-white/90 sm:gap-x-5 sm:text-sm lg:border-border lg:text-muted-foreground">
+              {t.hero.trustItems.map((item) => (
+                <li
+                  key={item}
+                  className="inline-flex max-w-full items-start gap-1.5 sm:items-center"
+                >
+                  <Check
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-gold lg:mt-0 lg:text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 leading-snug">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Desktop separate image column (hidden on mobile below lg) */}
+          <div className="hidden lg:col-span-6 lg:block">
+            <div className="overflow-hidden rounded-2xl border border-border bg-surface-strong">
+              <StoreImage
+                src={heroImage}
+                priority
+                alt={storeConfig.identity.name[locale]}
+                className="aspect-[4/3.6] w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {orderedSections.map((key) => renderHomepageSection(key))}
     </div>
   );
 }

@@ -1,17 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import {
-  CATEGORIES,
-  getProductById,
-  type CategoryId,
-  type CategoryItem,
-  type Locale,
-} from "@/data/catalog";
+import { CATEGORIES, getProductById, type CategoryItem, type Locale } from "@/data/catalog";
 import { COPY, INITIAL_DEMO_ORDERS, type DemoOrder } from "@/data/store-copy";
 import {
   DEFAULT_STORE_CONFIG,
   DEFAULT_VISIBLE_SECTIONS,
   STORE_PRESETS,
+  resolveCategoryOrder,
+  resolveOrderedCategories,
+  resolveSectionOrder,
   type StoreConfig,
 } from "@/config/store-config";
 import {
@@ -39,6 +36,8 @@ interface StoreContextValue {
   toggleLocale: () => void;
   storeConfig: StoreConfig;
   enabledCategories: CategoryItem[];
+  lastSavedAt: string | null;
+  confirmLocalSave: () => void;
   updateStoreConfig: (updater: (prev: StoreConfig) => StoreConfig) => void;
   applyStorePreset: (presetId: string) => void;
   resetStoreConfig: () => void;
@@ -88,7 +87,7 @@ function mergeWithDefaultConfig(partial: Partial<StoreConfig> | null): StoreConf
     ...DEFAULT_STORE_CONFIG.identity,
     ...(partial.identity ?? {}),
   };
-  const legacyDefaultNamesEn = new Set(["Sakan Pet Store", "Sakan"]);
+  const legacyDefaultNamesEn = new Set(["Sakan Pet Store", "Sakan", "Nestia"]);
   const legacyDefaultNamesAr = new Set(["متجر سكن للحيوانات الأليفة", "سكن"]);
   if (mergedIdentity.name?.en && legacyDefaultNamesEn.has(mergedIdentity.name.en)) {
     mergedIdentity.name = {
@@ -102,11 +101,37 @@ function mergeWithDefaultConfig(partial: Partial<StoreConfig> | null): StoreConf
       ar: DEFAULT_STORE_CONFIG.identity.name.ar,
     };
   }
+  if (
+    mergedIdentity.description?.en ===
+    "Nestia pet store featuring curated essentials for cats, dogs, birds, aquatics, and small pets with Arabic RTL and English support."
+  ) {
+    mergedIdentity.description = {
+      ...mergedIdentity.description,
+      en: DEFAULT_STORE_CONFIG.identity.description.en,
+    };
+  }
   if (!mergedIdentity.logoImageUrl && mergedIdentity.logoMode !== "icon") {
     mergedIdentity.logoImageUrl = DEFAULT_STORE_CONFIG.identity.logoImageUrl;
   }
 
   const rawAppearance = partial.appearance ?? ({} as Partial<StoreConfig["appearance"]>);
+  const mergedAnnouncement =
+    rawAppearance.announcement?.en ===
+    "Nestia Pet Store · Free local delivery over 300 SAR (Sample Rule)"
+      ? {
+          ...rawAppearance.announcement,
+          en: DEFAULT_STORE_CONFIG.appearance.announcement.en,
+        }
+      : (rawAppearance.announcement ?? DEFAULT_STORE_CONFIG.appearance.announcement);
+
+  const mergedHeroEyebrow =
+    rawAppearance.heroEyebrow?.en === "Nestia · Thoughtful Pet Care"
+      ? {
+          ...rawAppearance.heroEyebrow,
+          en: DEFAULT_STORE_CONFIG.appearance.heroEyebrow.en,
+        }
+      : (rawAppearance.heroEyebrow ?? DEFAULT_STORE_CONFIG.appearance.heroEyebrow);
+
   const mergedHeroSecondaryCta =
     rawAppearance.heroSecondaryCta?.en === "Customize Store" ||
     rawAppearance.heroSecondaryCta?.ar === "تخصيص المتجر"
@@ -148,13 +173,18 @@ function mergeWithDefaultConfig(partial: Partial<StoreConfig> | null): StoreConf
     appearance: {
       ...DEFAULT_STORE_CONFIG.appearance,
       ...rawAppearance,
+      announcement: mergedAnnouncement,
+      heroEyebrow: mergedHeroEyebrow,
       heroSecondaryCta: mergedHeroSecondaryCta,
       promoCta: mergedPromoCta,
       heroImageUrl: rawAppearance.heroImageUrl ?? DEFAULT_STORE_CONFIG.appearance.heroImageUrl,
+      categoryOrder: resolveCategoryOrder(rawAppearance.categoryOrder),
+      categoryImages: rawAppearance.categoryImages ?? {},
       visibleSections: {
         ...DEFAULT_VISIBLE_SECTIONS,
         ...(rawAppearance.visibleSections ?? {}),
       },
+      sectionOrder: resolveSectionOrder(rawAppearance.sectionOrder),
       hiddenProductIds: Array.isArray(rawAppearance.hiddenProductIds)
         ? rawAppearance.hiddenProductIds
         : [],
@@ -180,6 +210,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [demoOrders, setDemoOrders] = useState<DemoOrder[]>(INITIAL_DEMO_ORDERS);
   const [cartOpen, setCartOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
 
   useEffect(() => {
     const savedConfig = safeParseJson<Partial<StoreConfig> | null>(
@@ -248,6 +279,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     root.dataset["font"] = storeConfig.identity.displayFont;
     if (hydrated) {
       window.localStorage.setItem(STORAGE_KEYS.storeConfig, JSON.stringify(storeConfig));
+      setLastSavedAt(new Date().toISOString());
     }
   }, [storeConfig, hydrated]);
 
@@ -279,11 +311,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (hydrated) window.localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(demoOrders));
   }, [demoOrders, hydrated]);
 
-  const enabledCategories = useMemo(() => {
-    const allowed = new Set<CategoryId>(storeConfig.appearance.enabledCategories);
-    const list = CATEGORIES.filter((cat) => allowed.has(cat.id));
-    return list.length > 0 ? list : CATEGORIES;
-  }, [storeConfig.appearance.enabledCategories]);
+  const enabledCategories = useMemo(
+    () =>
+      resolveOrderedCategories(
+        CATEGORIES,
+        storeConfig.appearance.categoryOrder,
+        storeConfig.appearance.enabledCategories,
+        storeConfig.appearance.categoryImages,
+      ),
+    [
+      storeConfig.appearance.categoryOrder,
+      storeConfig.appearance.enabledCategories,
+      storeConfig.appearance.categoryImages,
+    ],
+  );
+
+  const confirmLocalSave = () => {
+    window.localStorage.setItem(STORAGE_KEYS.storeConfig, JSON.stringify(storeConfig));
+    setLastSavedAt(new Date().toISOString());
+    toast.success(
+      locale === "ar"
+        ? "تم تأكيد حفظ الإعدادات محلياً في المتصفح (localStorage)."
+        : "Store configuration saved locally in this browser (localStorage).",
+    );
+  };
 
   const updateStoreConfig = (updater: (prev: StoreConfig) => StoreConfig) => {
     setStoreConfig((prev) => updater(prev));
@@ -296,7 +347,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...prev,
       presetId: preset.id,
       identity: { ...prev.identity, ...(preset.patch.identity ?? {}) },
-      appearance: { ...prev.appearance, ...(preset.patch.appearance ?? {}) },
+      appearance: {
+        ...prev.appearance,
+        ...(preset.patch.appearance ?? {}),
+        categoryOrder: resolveCategoryOrder(
+          preset.patch.appearance?.categoryOrder ?? preset.patch.appearance?.enabledCategories,
+        ),
+        sectionOrder: resolveSectionOrder(preset.patch.appearance?.sectionOrder),
+      },
     }));
     toast.success(
       locale === "ar" ? `تم تطبيق قالب: ${preset.label.ar}` : `Applied preset: ${preset.label.en}`,
@@ -439,6 +497,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     toggleLocale,
     storeConfig,
     enabledCategories,
+    lastSavedAt,
+    confirmLocalSave,
     updateStoreConfig,
     applyStorePreset,
     resetStoreConfig,

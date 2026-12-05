@@ -328,7 +328,7 @@ export const COPY: Record<
       benefitsTitle: "Why Shop With Us",
       aboutTitle: "Thoughtful Care for Every Companion Pet",
       aboutBody1:
-        "Nestia brings calm design, reliable pet nutrition, breathable habitats, and gentle grooming care together in one organized storefront.",
+        "NESTIA brings calm design, reliable pet nutrition, breathable habitats, and gentle grooming care together in one organized storefront.",
       aboutBody2:
         "From hand-picked natural accessories to practical feeding and housing guides, every detail is built around pet comfort and clarity.",
       aboutCta: "Browse the catalog",

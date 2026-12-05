@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { PRODUCTS } from "@/data/catalog";
+import { CATEGORIES, PRODUCTS } from "@/data/catalog";
+import {
+  DEFAULT_SECTION_ORDER,
+  DEFAULT_STORE_CONFIG,
+  isValidExternalUrl,
+  isValidImageSourceUrl,
+  resolveOrderedCategories,
+  resolveSectionOrder,
+} from "@/config/store-config";
 import {
   calculateShippingSar,
   filterProducts,
@@ -55,5 +63,28 @@ describe("White-label pet store commerce rules", () => {
     for (let i = 1; i < capped.length; i += 1) {
       expect((capped[i]?.priceSar ?? 0) >= (capped[i - 1]?.priceSar ?? 0)).toBe(true);
     }
+  });
+
+  it("uses NESTIA default branding and resolves category order, category images, and section order cleanly", () => {
+    expect(DEFAULT_STORE_CONFIG.identity.name).toEqual({ en: "NESTIA", ar: "نستيا" });
+    expect(DEFAULT_STORE_CONFIG.business.whatsappNumber).toBe("+966540742748");
+
+    const ordered = resolveOrderedCategories(CATEGORIES, ["fish", "cats"], ["fish", "cats"], {
+      fish: "/custom-fish.jpg",
+    });
+    expect(ordered.map((c) => c.id)).toEqual(["fish", "cats"]);
+    expect(ordered[0]?.image).toBe("/custom-fish.jpg");
+
+    const sections = resolveSectionOrder(["about", "categories"]);
+    expect(sections[0]).toBe("about");
+    expect(sections[1]).toBe("categories");
+    expect(sections.length).toBe(DEFAULT_SECTION_ORDER.length);
+
+    expect(isValidImageSourceUrl("/assets/logo.png")).toBe(true);
+    expect(isValidImageSourceUrl("https://example.com/hero.jpg")).toBe(true);
+    expect(isValidImageSourceUrl("data:image/png;base64,AAA")).toBe(true);
+    expect(isValidImageSourceUrl("not-a-valid-url")).toBe(false);
+    expect(isValidExternalUrl("https://instagram.com/nestia")).toBe(true);
+    expect(isValidExternalUrl("ftp://invalid.example")).toBe(false);
   });
 });

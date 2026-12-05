@@ -357,7 +357,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     },
     date: "2026-11-12",
     readMinutes: 5,
-    author: { en: "Bird Lovers Care Team (Sample)", ar: "فريق العناية في هواة الببغاء (نموذج)" },
+    author: { en: "NESTIA Care Team (Sample)", ar: "فريق العناية في نستيا (نموذج)" },
     image: PRODUCTS[7]?.images[0] ?? STORE_MEDIA.heroParrot,
     sections: [
       {
@@ -396,7 +396,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     },
     date: "2026-11-04",
     readMinutes: 4,
-    author: { en: "Bird Lovers Care Team (Sample)", ar: "فريق العناية في هواة الببغاء (نموذج)" },
+    author: { en: "NESTIA Care Team (Sample)", ar: "فريق العناية في نستيا (نموذج)" },
     image: PRODUCTS[5]?.images[0] ?? STORE_MEDIA.heroParrot,
     sections: [
       {
@@ -435,7 +435,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     },
     date: "2026-10-25",
     readMinutes: 4,
-    author: { en: "Bird Lovers Care Team (Sample)", ar: "فريق العناية في هواة الببغاء (نموذج)" },
+    author: { en: "NESTIA Care Team (Sample)", ar: "فريق العناية في نستيا (نموذج)" },
     image: PRODUCTS[12]?.images[0] ?? STORE_MEDIA.heroParrot,
     sections: [
       {
@@ -464,7 +464,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
     },
     date: "2026-10-14",
     readMinutes: 3,
-    author: { en: "Bird Lovers Care Team (Sample)", ar: "فريق العناية في هواة الببغاء (نموذج)" },
+    author: { en: "NESTIA Care Team (Sample)", ar: "فريق العناية في نستيا (نموذج)" },
     image: PRODUCTS[8]?.images[0] ?? STORE_MEDIA.heroParrot,
     sections: [
       {

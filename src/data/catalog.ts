@@ -153,13 +153,9 @@ export const CATEGORIES: CategoryItem[] = [
 ];
 
 export const SAMPLE_BRANDS: { id: string; name: string; focus: BilingualText }[] = [
-  { id: "br-1", name: "Nestia Naturals", focus: { en: "Organic Nutrition", ar: "تغذية عضوية" } },
+  { id: "br-1", name: "NESTIA Naturals", focus: { en: "Organic Nutrition", ar: "تغذية عضوية" } },
   { id: "br-2", name: "Olive & Feather", focus: { en: "Perches & Aviaries", ar: "أقفاص ومجاثم" } },
-  {
-    id: "br-3",
-    name: { ...{ en: "Loom & Paws" } }.en,
-    focus: { en: "Beds & Collars", ar: "أسرّة وأطواق" },
-  },
+  { id: "br-3", name: "Loom & Paws", focus: { en: "Beds & Collars", ar: "أسرّة وأطواق" } },
   { id: "br-4", name: "Pure Oat Care", focus: { en: "Botanical Grooming", ar: "عناية نباتية" } },
   { id: "br-5", name: "Terra Glass", focus: { en: "Minimal Aquatics", ar: "أحواض زجاجية" } },
 ];

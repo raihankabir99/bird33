@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Monitor, Smartphone, Tablet } from "lucide-react";
 import { CATEGORIES, PRODUCTS, STORE_MEDIA, type Locale } from "@/data/catalog";
+import { resolveOrderedCategories, resolveSectionOrder } from "@/config/store-config";
 import { useStore } from "@/context/store-context";
 import { BrandLogo } from "@/components/BrandLogo";
 import { StoreImage } from "@/components/StoreImage";
@@ -19,14 +20,23 @@ export function AdminLivePreview() {
   const defaultHeroImage =
     storeConfig.presetId === "bird-specialist" ? STORE_MEDIA.heroParrot : STORE_MEDIA.heroBoutique;
   const heroImage = storeConfig.appearance.heroImageUrl.trim() || defaultHeroImage;
-  const enabledCats = CATEGORIES.filter((cat) =>
-    storeConfig.appearance.enabledCategories.includes(cat.id),
+
+  const enabledCats = resolveOrderedCategories(
+    CATEGORIES,
+    storeConfig.appearance.categoryOrder,
+    storeConfig.appearance.enabledCategories,
+    storeConfig.appearance.categoryImages,
   );
+  const orderedSections = resolveSectionOrder(storeConfig.appearance.sectionOrder);
+  const { visibleSections } = storeConfig.appearance;
+
   const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
   const sampleProduct =
     PRODUCTS.find(
       (p) => !hiddenSet.has(p.id) && storeConfig.appearance.enabledCategories.includes(p.category),
     ) ?? PRODUCTS[0];
+
+  const hasBirds = enabledCats.some((c) => c.id === "birds");
 
   const previewVars: CSSProperties = {
     ["--primary" as string]: storeConfig.identity.primaryColor,
@@ -41,6 +51,9 @@ export function AdminLivePreview() {
     { id: "mobile", label: isAr ? "جوال" : "Mobile", Icon: Smartphone },
   ];
 
+  const brandName = storeConfig.identity.name[previewLocale];
+  const fontClass = storeConfig.identity.displayFont === "editorial" ? "font-display" : "font-sans";
+
   return (
     <section
       aria-label={isAr ? "معاينة المتجر المباشرة" : "Live Storefront Preview"}
@@ -53,8 +66,8 @@ export function AdminLivePreview() {
           </h3>
           <p className="text-xs text-muted-foreground">
             {isAr
-              ? "اختبر الهوية والألوان والأقسام عبر مقاسات الشاشات واللغتين."
-              : "Inspect live branding, colors, typography, and layout across devices and languages."}
+              ? "اختبر الهوية والألوان وترتيب الأقسام والتذييل عبر مقاسات الشاشات واللغتين."
+              : "Inspect live branding, palette, ordered categories & sections, and footer across devices and languages."}
           </p>
         </div>
 
@@ -134,21 +147,15 @@ export function AdminLivePreview() {
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
             <div className="flex min-w-0 items-center gap-2">
               <BrandLogo size="sm" />
-              <span
-                className={cn(
-                  "truncate text-sm font-semibold",
-                  storeConfig.identity.displayFont === "editorial" ? "font-display" : "font-sans",
-                )}
-              >
-                {storeConfig.identity.name[previewLocale]}
-              </span>
+              <span className={cn("truncate text-sm font-semibold", fontClass)}>{brandName}</span>
             </div>
             {viewport === "desktop" && (
-              <div className="flex items-center gap-4 text-[11px] font-medium text-muted-foreground">
+              <div className="flex items-center gap-3.5 text-[11px] font-medium text-muted-foreground">
                 <span>{previewIsAr ? "الرئيسية" : "Home"}</span>
                 <span>{previewIsAr ? "تسوق الكل" : "Shop All"}</span>
-                <span>{previewIsAr ? "الأدلة" : "Care"}</span>
-                <span>{previewIsAr ? "تواصل معنا" : "Contact"}</span>
+                {hasBirds && <span>{previewIsAr ? "الطيور" : "Birds"}</span>}
+                <span>{previewIsAr ? "مركز العناية" : "Care Hub"}</span>
+                <span>{previewIsAr ? "تواصل" : "Contact"}</span>
               </div>
             )}
             <span className="tabular-nums shrink-0 rounded-md border border-border bg-surface px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
@@ -174,7 +181,7 @@ export function AdminLivePreview() {
               <h4
                 className={cn(
                   "text-lg font-semibold leading-tight text-foreground sm:text-xl",
-                  storeConfig.identity.displayFont === "editorial" ? "font-display" : "font-sans",
+                  fontClass,
                 )}
               >
                 {storeConfig.appearance.heroTitle[previewLocale]}
@@ -200,79 +207,179 @@ export function AdminLivePreview() {
                 viewport === "desktop" && "col-span-5",
               )}
             >
-              <StoreImage
-                src={heroImage}
-                alt={storeConfig.identity.name[previewLocale]}
-                className="h-full w-full object-cover"
-              />
+              <StoreImage src={heroImage} alt={brandName} className="h-full w-full object-cover" />
             </div>
           </div>
 
-          {/* Active Categories + Sample Product Card */}
-          <div className="grid gap-4 border-t border-border p-4 sm:grid-cols-12">
-            {storeConfig.appearance.visibleSections.categories && (
-              <div className="space-y-2 sm:col-span-7">
-                <p className="text-[11px] font-semibold text-muted-foreground">
-                  {previewIsAr
-                    ? `الأقسام الظاهرة (${enabledCats.length})`
-                    : `Visible Categories (${enabledCats.length})`}
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {enabledCats.slice(0, 6).map((cat) => (
-                    <span
-                      key={cat.id}
-                      className="rounded-md border border-border bg-surface px-2 py-1 text-[11px] font-medium text-foreground"
-                    >
-                      {cat.name[previewLocale]}
-                    </span>
-                  ))}
-                  {enabledCats.length > 6 && (
-                    <span className="tabular-nums px-1.5 py-1 text-[11px] text-muted-foreground">
-                      +{enabledCats.length - 6}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
+          {/* Ordered Homepage Section Preview */}
+          <div className="divide-y divide-border border-t border-border">
+            {orderedSections.map((secKey) => {
+              if (!visibleSections[secKey]) return null;
 
-            {sampleProduct && (
-              <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-2.5 sm:col-span-5">
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border bg-surface">
-                  <StoreImage
-                    src={sampleProduct.images[0] ?? ""}
-                    alt={sampleProduct.name[previewLocale]}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="truncate text-xs font-semibold text-foreground">
-                    {sampleProduct.name[previewLocale]}
-                  </p>
-                  <div className="flex items-center gap-2 text-[11px]">
-                    <span className="tabular-nums font-semibold text-foreground">
-                      {formatPrice(sampleProduct.priceSar)}
-                    </span>
-                    <span
-                      className="font-semibold"
-                      style={{ color: storeConfig.identity.saleColor }}
+              if (secKey === "categories") {
+                return (
+                  <div key="categories" className="space-y-2.5 p-4">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-semibold text-foreground">
+                        {previewIsAr
+                          ? `الأقسام الظاهرة (${enabledCats.length})`
+                          : `Visible Categories (${enabledCats.length})`}
+                      </span>
+                      <span style={{ color: storeConfig.identity.primaryColor }}>
+                        {previewIsAr ? "عرض الكل" : "View all"}
+                      </span>
+                    </div>
+                    <div
+                      className={cn(
+                        "grid gap-2",
+                        viewport === "mobile"
+                          ? "grid-cols-3"
+                          : viewport === "tablet"
+                            ? "grid-cols-4"
+                            : "grid-cols-6",
+                      )}
                     >
-                      {previewIsAr ? "عرض" : "Offer"}
+                      {enabledCats.slice(0, 6).map((cat) => (
+                        <div
+                          key={cat.id}
+                          className="overflow-hidden rounded-md border border-border bg-card"
+                        >
+                          <div className="aspect-[4/3] bg-surface">
+                            <StoreImage
+                              src={cat.image}
+                              alt={cat.name[previewLocale]}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <p className="truncate px-1.5 py-1 text-[10px] font-medium text-foreground">
+                            {cat.name[previewLocale]}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              if (secKey === "collection" && sampleProduct) {
+                return (
+                  <div
+                    key="collection"
+                    className="flex items-center justify-between gap-3 bg-surface/40 p-4"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border bg-card">
+                        <StoreImage
+                          src={sampleProduct.images[0] ?? ""}
+                          alt={sampleProduct.name[previewLocale]}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="truncate text-xs font-semibold text-foreground">
+                          {sampleProduct.name[previewLocale]}
+                        </p>
+                        <div className="flex items-center gap-2 text-[11px]">
+                          <span className="tabular-nums font-semibold text-foreground">
+                            {formatPrice(sampleProduct.priceSar)}
+                          </span>
+                          <span
+                            className="font-semibold"
+                            style={{ color: storeConfig.identity.saleColor }}
+                          >
+                            {previewIsAr ? "عرض" : "Offer"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-md border border-border bg-background px-2 py-1 text-[10px] font-medium text-muted-foreground">
+                      {previewIsAr ? "التشكيلة المختارة" : "Collection"}
                     </span>
                   </div>
-                </div>
-              </div>
-            )}
+                );
+              }
+
+              if (secKey === "about") {
+                return (
+                  <div
+                    key="about"
+                    className="flex items-center justify-between gap-3 px-4 py-3 text-[11px]"
+                    style={{ backgroundColor: storeConfig.identity.secondaryBgColor }}
+                  >
+                    <div className="min-w-0">
+                      <p className={cn("truncate font-semibold text-foreground", fontClass)}>
+                        {brandName}
+                      </p>
+                      <p className="truncate text-muted-foreground">
+                        {storeConfig.identity.tagline[previewLocale]}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
+                      {previewIsAr ? "نبذة المتجر" : "About"}
+                    </span>
+                  </div>
+                );
+              }
+
+              if (secKey === "contact" && storeConfig.business.showContactDetails) {
+                return (
+                  <div
+                    key="contact"
+                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[11px] text-muted-foreground"
+                  >
+                    <span>{storeConfig.business.city[previewLocale]}</span>
+                    <span dir="ltr" className="tabular-nums font-medium text-foreground">
+                      {storeConfig.business.phone}
+                    </span>
+                  </div>
+                );
+              }
+
+              return null;
+            })}
           </div>
 
-          {/* Contact Summary Strip */}
-          {storeConfig.business.showContactDetails && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface/70 px-4 py-2 text-[11px] text-muted-foreground">
-              <span>{storeConfig.business.city[previewLocale]}</span>
-              <span dir="ltr" className="tabular-nums font-medium text-foreground">
-                {storeConfig.business.phone}
-              </span>
+          {/* Simulated Store Footer */}
+          <div
+            className="border-t border-border p-4 text-[11px]"
+            style={{ backgroundColor: storeConfig.identity.secondaryBgColor }}
+          >
+            <div
+              className={cn("grid gap-4", viewport === "desktop" ? "grid-cols-3" : "grid-cols-1")}
+            >
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <BrandLogo size="sm" />
+                  <span className={cn("font-semibold text-foreground", fontClass)}>
+                    {brandName}
+                  </span>
+                </div>
+                <p className="line-clamp-2 text-[10px] text-muted-foreground">
+                  {storeConfig.identity.tagline[previewLocale]}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <p className="font-semibold text-foreground">{previewIsAr ? "التسوق" : "Shop"}</p>
+                <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px] text-muted-foreground">
+                  {enabledCats.slice(0, 3).map((cat) => (
+                    <span key={cat.id}>{cat.name[previewLocale]}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-1">
+                <p className="font-semibold text-foreground">
+                  {previewIsAr ? "السياسات" : "Policies"}
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  {previewIsAr ? "الشحن · الاسترجاع · الخصوصية" : "Shipping · Returns · Privacy"}
+                </p>
+              </div>
             </div>
-          )}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-[10px] text-muted-foreground">
+              <span>© 2026 {brandName}</span>
+              <span>{previewIsAr ? "معاينة محلية للواجهة" : "Frontend Store Preview"}</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
