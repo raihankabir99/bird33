@@ -126,17 +126,40 @@ function VeterinaryClinicsPage() {
                     ? "سيتم تفعيل البحث عن العيادات البيطرية القريبة فور ربط بيانات المواقع والعيادات المعتمدة."
                     : "Clinic discovery will be available after location and clinic data integration."}
                 </p>
-                {searchQuery.trim() && (
+                {(searchQuery.trim() || city !== "all") && (
                   <p className="text-xs text-muted-foreground">
                     {isAr
-                      ? `الاستعلام المدخل: "${searchQuery.trim()}" — لا توجد نتائج محفوظة حالياً في المرحلة الأمامية.`
-                      : `Entered filter: "${searchQuery.trim()}" — live clinic records are not connected yet.`}
+                      ? `التصفية النشطة: ${[
+                          city !== "all" ? (cities.find((c) => c.id === city)?.label ?? city) : "",
+                          searchQuery.trim() ? `"${searchQuery.trim()}"` : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")} — لا توجد عيادات مربوطة حالياً.`
+                      : `Active filter: ${[
+                          city !== "all" ? (cities.find((c) => c.id === city)?.label ?? city) : "",
+                          searchQuery.trim() ? `"${searchQuery.trim()}"` : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")} — live clinic records are not connected yet.`}
                   </p>
                 )}
               </div>
             </div>
 
             <div className="mt-6 flex flex-wrap gap-3">
+              {(searchQuery.trim() || city !== "all") && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setCity("all");
+                  }}
+                  className="h-10 bg-background"
+                >
+                  {isAr ? "إعادة ضبط التصفية" : "Reset Filters"}
+                </Button>
+              )}
               <Button asChild variant="outline" className="h-10 bg-background">
                 <Link to="/bird-health">
                   {isAr ? "إرشادات صحة الطيور" : "Read Bird Health Guide"}

@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { GitCompareArrows, Plus, Trash2 } from "lucide-react";
+import { GitCompareArrows, Info, Plus, Trash2 } from "lucide-react";
 import { getStoreMetaTags } from "@/config/store-config";
 import { BIRD_PROFILES, getBirdProducts } from "@/data/avian-care";
 import { getProductById, type Product } from "@/data/catalog";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CategoryDisabledNotice } from "@/components/CategoryDisabledNotice";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { StoreImage } from "@/components/StoreImage";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/bird-compare")({
   head: () => ({
@@ -25,6 +27,8 @@ function BirdComparePage() {
   const { locale, storeConfig, compareIds, toggleCompare, clearCompare, formatPrice } = useStore();
   const t = COPY[locale];
   const isAr = locale === "ar";
+  const [highlightDiffs, setHighlightDiffs] = useState(true);
+
   if (!storeConfig.appearance.enabledCategories.includes("birds")) {
     return <CategoryDisabledNotice sectionNameEn="Bird Comparison" sectionNameAr="مقارنة الطيور" />;
   }
@@ -123,20 +127,55 @@ function BirdComparePage() {
           </p>
         </div>
 
-        {comparedBirds.length > 0 && (
-          <Button type="button" variant="outline" onClick={clearCompare} className="h-10 bg-card">
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-            <span>{isAr ? "مسح المقارنة" : "Clear Comparison"}</span>
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {comparedBirds.length >= 2 && (
+            <Button
+              type="button"
+              variant="outline"
+              aria-pressed={highlightDiffs}
+              onClick={() => setHighlightDiffs((prev) => !prev)}
+              className={cn(
+                "h-10 bg-card text-xs",
+                highlightDiffs && "border-primary text-primary",
+              )}
+            >
+              {isAr ? "تمييز الفروقات" : "Highlight Differences"}
+            </Button>
+          )}
+          {comparedBirds.length > 0 && (
+            <Button type="button" variant="outline" onClick={clearCompare} className="h-10 bg-card">
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              <span>{isAr ? "مسح المقارنة" : "Clear Comparison"}</span>
+            </Button>
+          )}
+        </div>
       </div>
+
+      {comparedBirds.length >= 4 && (
+        <div
+          role="status"
+          className="mt-6 flex items-center gap-2.5 rounded-xl border border-primary/25 bg-surface px-4 py-3 text-xs font-medium text-foreground"
+        >
+          <Info className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>
+            {isAr
+              ? "تم بلوغ الحد الأقصى (٤ طيور للمقارنة). أزل أحد الطيور لإضافة طائر آخر."
+              : "Maximum of 4 birds selected for comparison. Remove a bird to compare another."}
+          </span>
+        </div>
+      )}
 
       {/* Add Bird Picker */}
       {availableToAdd.length > 0 && comparedBirds.length < 4 && (
         <div className="mt-6 rounded-xl border border-border bg-surface p-4">
-          <p className="mb-3 text-xs font-semibold text-muted-foreground">
-            {isAr ? "أضف طائراً للمقارنة:" : "Add a bird to compare:"}
-          </p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-muted-foreground">
+              {isAr ? "أضف طائراً للمقارنة:" : "Add a bird to compare:"}
+            </p>
+            <span className="tabular-nums text-xs text-muted-foreground">
+              {comparedBirds.length} / 4
+            </span>
+          </div>
           <div className="flex flex-wrap gap-2">
             {availableToAdd.map((bird) => (
               <button
@@ -215,21 +254,40 @@ function BirdComparePage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {rows.map((row) => (
-                  <tr key={row.key} className="hover:bg-surface/40">
-                    <th scope="row" className="p-4 text-start font-medium text-muted-foreground">
-                      {row.label}
-                    </th>
-                    {comparedBirds.map((bird) => (
-                      <td
-                        key={`${bird.id}-${row.key}`}
-                        className="tabular-nums p-4 text-foreground"
-                      >
-                        {row.render(bird)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
+                {rows.map((row) => {
+                  const values = comparedBirds.map((b) => row.render(b));
+                  const hasDiff = comparedBirds.length >= 2 && new Set(values).size > 1;
+                  const markDiff = highlightDiffs && hasDiff;
+                  return (
+                    <tr
+                      key={row.key}
+                      className={cn(
+                        "transition-colors hover:bg-surface/40",
+                        markDiff && "bg-surface/55",
+                      )}
+                    >
+                      <th scope="row" className="p-4 text-start font-medium text-muted-foreground">
+                        <span>{row.label}</span>
+                        {markDiff && (
+                          <span className="ms-2 text-[11px] font-medium text-primary">
+                            · {isAr ? "مختلف" : "Differs"}
+                          </span>
+                        )}
+                      </th>
+                      {comparedBirds.map((bird, idx) => (
+                        <td
+                          key={`${bird.id}-${row.key}`}
+                          className={cn(
+                            "tabular-nums p-4 text-foreground",
+                            markDiff && "font-medium",
+                          )}
+                        >
+                          {values[idx]}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -267,17 +325,33 @@ function BirdComparePage() {
                   </div>
                 </div>
                 <dl className="divide-y divide-border">
-                  {rows.map((row) => (
-                    <div
-                      key={`${bird.id}-m-${row.key}`}
-                      className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm"
-                    >
-                      <dt className="text-muted-foreground">{row.label}</dt>
-                      <dd className="tabular-nums text-end font-medium text-foreground">
-                        {row.render(bird)}
-                      </dd>
-                    </div>
-                  ))}
+                  {rows.map((row) => {
+                    const hasDiff =
+                      comparedBirds.length >= 2 &&
+                      new Set(comparedBirds.map((b) => row.render(b))).size > 1;
+                    const markDiff = highlightDiffs && hasDiff;
+                    return (
+                      <div
+                        key={`${bird.id}-m-${row.key}`}
+                        className={cn(
+                          "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm",
+                          markDiff && "bg-surface/55",
+                        )}
+                      >
+                        <dt className="text-muted-foreground">
+                          {row.label}
+                          {markDiff && (
+                            <span className="ms-1.5 text-[11px] font-medium text-primary">
+                              · {isAr ? "مختلف" : "Differs"}
+                            </span>
+                          )}
+                        </dt>
+                        <dd className="tabular-nums text-end font-medium text-foreground">
+                          {row.render(bird)}
+                        </dd>
+                      </div>
+                    );
+                  })}
                 </dl>
               </article>
             ))}

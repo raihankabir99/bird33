@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Check,
+  ChevronDown,
   Copy,
   Eye,
   EyeOff,
@@ -10,10 +11,11 @@ import {
   RotateCcw,
   Search,
   Trash2,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { BIRD_PROFILES, getBirdProducts, JOURNAL_ARTICLES } from "@/data/avian-care";
-import { CATEGORIES, PRODUCTS, type CategoryId } from "@/data/catalog";
+import { CATEGORIES, getCategoryById, PRODUCTS, type CategoryId } from "@/data/catalog";
 import { COPY, DEMO_REVIEWS, type DemoOrder } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { StoreImage } from "@/components/StoreImage";
@@ -298,14 +300,20 @@ export function ProductsPanel() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1">
+        <div
+          role="tablist"
+          aria-label={isAr ? "أقسام إدارة المنتجات" : "Product management views"}
+          className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1"
+        >
           {subTabs.map((item) => (
             <button
               key={item.id}
               type="button"
+              role="tab"
+              aria-selected={tab === item.id}
               onClick={() => setTab(item.id)}
               className={cn(
-                "h-8 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap",
+                "h-9 shrink-0 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap",
                 tab === item.id
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -342,27 +350,47 @@ export function ProductsPanel() {
                   setSearchQuery(e.target.value);
                   setPageIndex(1);
                 }}
+                aria-label={isAr ? "بحث في الكتالوج" : "Search catalog"}
                 placeholder={isAr ? "بحث في الكتالوج..." : "Search catalog..."}
-                className="h-10 bg-background ps-9"
+                className="h-10 bg-background ps-9 pe-9"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setPageIndex(1);
+                  }}
+                  aria-label={isAr ? "مسح البحث" : "Clear search"}
+                  className="absolute top-1/2 end-2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
             </div>
 
-            <select
-              aria-label={isAr ? "تصفية بالقسم" : "Filter by category"}
-              value={catFilter}
-              onChange={(e) => {
-                setCatFilter(e.target.value);
-                setPageIndex(1);
-              }}
-              className="h-10 rounded-md border border-input bg-background px-3 text-xs text-foreground"
-            >
-              <option value="all">{isAr ? "جميع الأقسام" : "All Categories"}</option>
-              {CATEGORIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name[locale]}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                aria-label={isAr ? "تصفية بالقسم" : "Filter by category"}
+                value={catFilter}
+                onChange={(e) => {
+                  setCatFilter(e.target.value);
+                  setPageIndex(1);
+                }}
+                className="h-10 cursor-pointer appearance-none rounded-md border border-input bg-background ps-3 pe-8 text-xs text-foreground"
+              >
+                <option value="all">{isAr ? "جميع الأقسام" : "All Categories"}</option>
+                {CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name[locale]}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 end-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </div>
           </div>
 
           <div className="overflow-x-auto">
@@ -382,62 +410,101 @@ export function ProductsPanel() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {pagedProducts.map((item) => {
-                  const hidden = hiddenSet.has(item.id);
-                  return (
-                    <tr key={item.id} className="hover:bg-surface/40">
-                      <td className="py-3 pe-4 font-medium text-foreground">{item.name[locale]}</td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">{item.category}</td>
-                      <td className="tabular-nums px-4 py-3 font-medium">
-                        {formatPrice(item.priceSar)}
-                      </td>
-                      <td className="px-4 py-3 text-xs font-medium">
-                        <span className={item.inStock ? "text-primary" : "text-destructive"}>
-                          {item.inStock
-                            ? isAr
-                              ? "متوفر"
-                              : "In Stock"
-                            : isAr
-                              ? "غير متوفر"
-                              : "Out"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          onClick={() => toggleProductVisibility(item.id)}
-                          className={cn(
-                            "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium",
-                            hidden
-                              ? "border-border bg-surface text-muted-foreground"
-                              : "border-primary/30 bg-background text-primary",
-                          )}
-                        >
-                          {hidden ? (
-                            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
-                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
-                          <span>
-                            {hidden ? (isAr ? "مخفي" : "Hidden") : isAr ? "ظاهر" : "Live"}
+                {pagedProducts.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-12 text-center">
+                      <p className="text-sm font-semibold text-foreground">
+                        {isAr ? "لا توجد منتجات مطابقة" : "No matching products found"}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {isAr
+                          ? "جرّب تعديل كلمة البحث أو اختيار قسم آخر."
+                          : "Try adjusting your search query or selected category."}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSearchQuery("");
+                          setCatFilter("all");
+                          setPageIndex(1);
+                        }}
+                        className="mt-4 h-9 bg-background"
+                      >
+                        {isAr ? "إعادة ضبط الفلاتر" : "Reset Filters"}
+                      </Button>
+                    </td>
+                  </tr>
+                ) : (
+                  pagedProducts.map((item) => {
+                    const hidden = hiddenSet.has(item.id);
+                    const catLabel = getCategoryById(item.category)?.name[locale] ?? item.category;
+                    return (
+                      <tr key={item.id} className="hover:bg-surface/40">
+                        <td className="py-3 pe-4 font-medium text-foreground">
+                          {item.name[locale]}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-muted-foreground">{catLabel}</td>
+                        <td className="tabular-nums px-4 py-3 font-medium">
+                          {formatPrice(item.priceSar)}
+                        </td>
+                        <td className="px-4 py-3 text-xs font-medium">
+                          <span className={item.inStock ? "text-primary" : "text-destructive"}>
+                            {item.inStock
+                              ? isAr
+                                ? "متوفر"
+                                : "In Stock"
+                              : isAr
+                                ? "غير متوفر"
+                                : "Out"}
                           </span>
-                        </button>
-                      </td>
-                      <td className="py-3 ps-4 text-end">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setDeleteTargetLabel(item.name[locale])}
-                          aria-label={isAr ? "معاينة حذف" : "Preview delete"}
-                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })}
+                        </td>
+                        <td className="px-4 py-3">
+                          <button
+                            type="button"
+                            aria-pressed={!hidden}
+                            aria-label={
+                              isAr
+                                ? `${hidden ? "إظهار" : "إخفاء"} ${item.name.ar}`
+                                : `${hidden ? "Show" : "Hide"} ${item.name.en}`
+                            }
+                            onClick={() => toggleProductVisibility(item.id)}
+                            className={cn(
+                              "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors",
+                              hidden
+                                ? "border-border bg-surface text-muted-foreground"
+                                : "border-primary/30 bg-background text-primary",
+                            )}
+                          >
+                            {hidden ? (
+                              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                            <span>
+                              {hidden ? (isAr ? "مخفي" : "Hidden") : isAr ? "ظاهر" : "Live"}
+                            </span>
+                          </button>
+                        </td>
+                        <td className="py-3 ps-4 text-end">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setDeleteTargetLabel(item.name[locale])}
+                            aria-label={
+                              isAr ? `معاينة حذف ${item.name.ar}` : `Preview delete ${item.name.en}`
+                            }
+                            className="h-9 w-9 text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
@@ -769,6 +836,7 @@ export function OrdersPanel({ onNavigateSection }: { onNavigateSection: (id: str
                         <button
                           key={opt.en}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => {
                             updateDemoOrderStatus(selectedOrder.id, opt);
                             setSelectedOrder({ ...selectedOrder, status: opt });
@@ -777,7 +845,7 @@ export function OrdersPanel({ onNavigateSection }: { onNavigateSection: (id: str
                             );
                           }}
                           className={cn(
-                            "flex h-9 cursor-pointer items-center justify-between rounded-lg border px-3 text-xs font-medium",
+                            "flex h-10 cursor-pointer items-center justify-between rounded-lg border px-3 text-xs font-medium transition-colors",
                             active
                               ? "border-primary bg-surface text-primary"
                               : "border-border bg-card text-foreground",
@@ -814,14 +882,20 @@ export function CustomersPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="inline-flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1">
+      <div
+        role="tablist"
+        aria-label={isAr ? "أقسام العملاء" : "Customer management views"}
+        className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1"
+      >
         {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
+            role="tab"
+            aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
             className={cn(
-              "h-8 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap",
+              "h-9 shrink-0 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap",
               tab === item.id
                 ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground",
@@ -918,7 +992,11 @@ export function ContentPanel({ onNavigateSection }: { onNavigateSection: (id: st
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap gap-1 rounded-lg border border-border bg-card p-1">
+        <div
+          role="tablist"
+          aria-label={isAr ? "أقسام المحتوى" : "Content management views"}
+          className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-border bg-card p-1"
+        >
           {[
             { id: "journal" as const, label: isAr ? "مجلة العناية" : "Care Journal" },
             { id: "guides" as const, label: isAr ? "الأدلة التفاعلية" : "Care Guides" },
@@ -927,9 +1005,11 @@ export function ContentPanel({ onNavigateSection }: { onNavigateSection: (id: st
             <button
               key={item.id}
               type="button"
+              role="tab"
+              aria-selected={tab === item.id}
               onClick={() => setTab(item.id)}
               className={cn(
-                "h-8 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap",
+                "h-9 shrink-0 cursor-pointer rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap",
                 tab === item.id
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -1105,28 +1185,36 @@ export function SystemPanel() {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex items-center justify-between rounded-lg border border-border bg-background px-4 py-3">
             <div>
-              <p className="text-xs font-medium text-foreground">
+              <label htmlFor="sys-notify-orders" className="text-xs font-medium text-foreground">
                 {isAr
                   ? "تنبيهات الطلبات التجريبية (واجهة)"
                   : "Demo Order Toast Alerts (UI Preview)"}
-              </p>
+              </label>
               <p className="text-[11px] text-muted-foreground">
                 {isAr ? "إعداد واجهة محلي فقط" : "Local UI preference only"}
               </p>
             </div>
-            <Switch checked={notifyDemoOrders} onCheckedChange={setNotifyDemoOrders} />
+            <Switch
+              id="sys-notify-orders"
+              checked={notifyDemoOrders}
+              onCheckedChange={setNotifyDemoOrders}
+            />
           </div>
 
           <div className="flex items-center justify-between rounded-lg border border-border bg-background px-4 py-3">
             <div>
-              <p className="text-xs font-medium text-foreground">
+              <label htmlFor="sys-notify-stock" className="text-xs font-medium text-foreground">
                 {isAr ? "تنبيهات انخفاض المخزون (معاينة)" : "Low-Stock Reminders (UI Preview)"}
-              </p>
+              </label>
               <p className="text-[11px] text-muted-foreground">
                 {isAr ? "يتطلب ربط الخادم للإرسال الفعلي" : "Requires backend webhook integration"}
               </p>
             </div>
-            <Switch checked={notifyLowStock} onCheckedChange={setNotifyLowStock} />
+            <Switch
+              id="sys-notify-stock"
+              checked={notifyLowStock}
+              onCheckedChange={setNotifyLowStock}
+            />
           </div>
         </div>
       </section>

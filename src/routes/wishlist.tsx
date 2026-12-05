@@ -13,6 +13,7 @@ export const Route = createFileRoute("/wishlist")({
     meta: getStoreMetaTags({
       pageTitle: "Saved Wishlist",
       description: "View your saved pet essentials, nutrition, habitats, and accessories.",
+      noIndex: true,
     }),
   }),
   component: WishlistPage,

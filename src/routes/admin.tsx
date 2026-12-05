@@ -77,6 +77,7 @@ export const Route = createFileRoute("/admin")({
       pageTitle: "Admin Dashboard Preview",
       description:
         "Private frontend admin preview for catalog visibility, demo orders, store appearance, localization, and policies.",
+      noIndex: true,
     }),
   }),
   component: AdminDashboardPage,
@@ -266,7 +267,7 @@ function AdminDashboardPage() {
                     aria-current={active ? "page" : undefined}
                     onClick={() => handleNavigateSection(item.id)}
                     className={cn(
-                      "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-xs font-medium transition-colors",
+                      "flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors",
                       active
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:bg-surface hover:text-foreground",
@@ -287,7 +288,7 @@ function AdminDashboardPage() {
           asChild
           variant="outline"
           size="sm"
-          className="h-9 w-full justify-between bg-background text-xs"
+          className="h-10 w-full justify-between bg-background text-xs"
         >
           <Link to="/">
             <span>{isAr ? "فتح واجهة المتجر" : "View Storefront"}</span>
@@ -359,7 +360,8 @@ function AdminDashboardPage() {
                   variant="outline"
                   size="sm"
                   onClick={toggleLocale}
-                  className="h-8 px-2.5 text-xs whitespace-nowrap"
+                  aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
+                  className="h-9 px-3 text-xs whitespace-nowrap"
                 >
                   {isAr ? "EN" : "عربي"}
                 </Button>
@@ -403,11 +405,12 @@ function AdminDashboardPage() {
                 type="button"
                 variant="outline"
                 size="sm"
+                aria-pressed={simulateLoading}
                 onClick={() => {
                   setSimulateEmpty(false);
                   setSimulateLoading((prev) => !prev);
                 }}
-                className={cn("h-8 text-xs", simulateLoading && "border-primary text-primary")}
+                className={cn("h-9 text-xs", simulateLoading && "border-primary text-primary")}
               >
                 {isAr ? "حالة التحميل" : "Skeleton State"}
               </Button>
@@ -415,11 +418,12 @@ function AdminDashboardPage() {
                 type="button"
                 variant="outline"
                 size="sm"
+                aria-pressed={simulateEmpty}
                 onClick={() => {
                   setSimulateLoading(false);
                   setSimulateEmpty((prev) => !prev);
                 }}
-                className={cn("h-8 text-xs", simulateEmpty && "border-primary text-primary")}
+                className={cn("h-9 text-xs", simulateEmpty && "border-primary text-primary")}
               >
                 {isAr ? "حالة فارغة" : "Empty State"}
               </Button>

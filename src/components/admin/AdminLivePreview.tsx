@@ -16,7 +16,9 @@ export function AdminLivePreview() {
   const [previewLocale, setPreviewLocale] = useState<Locale>(locale);
 
   const previewIsAr = previewLocale === "ar";
-  const heroImage = storeConfig.appearance.heroImageUrl.trim() || STORE_MEDIA.heroBoutique;
+  const defaultHeroImage =
+    storeConfig.presetId === "bird-specialist" ? STORE_MEDIA.heroParrot : STORE_MEDIA.heroBoutique;
+  const heroImage = storeConfig.appearance.heroImageUrl.trim() || defaultHeroImage;
   const enabledCats = CATEGORIES.filter((cat) =>
     storeConfig.appearance.enabledCategories.includes(cat.id),
   );

@@ -222,6 +222,7 @@ export function getStoreMetaTags(options: {
   description?: string;
   ogType?: "website" | "product" | "article";
   bilingualRoot?: boolean;
+  noIndex?: boolean;
 }) {
   const brandEn = DEFAULT_STORE_CONFIG.identity.name.en;
   const brandAr = DEFAULT_STORE_CONFIG.identity.name.ar;
@@ -234,6 +235,7 @@ export function getStoreMetaTags(options: {
   return [
     { title },
     { name: "description", content: description },
+    ...(options.noIndex ? [{ name: "robots", content: "noindex, nofollow" }] : []),
     { property: "og:site_name", content: brandEn },
     { property: "og:title", content: title },
     { property: "og:description", content: description },

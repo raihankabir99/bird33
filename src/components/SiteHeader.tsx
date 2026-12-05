@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, Globe, Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { PRODUCTS } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -25,6 +26,7 @@ export function SiteHeader() {
     cartCount,
     wishlist,
     setCartOpen,
+    formatPrice,
   } = useStore();
   const t = COPY[locale];
   const isAr = locale === "ar";
@@ -36,6 +38,21 @@ export function SiteHeader() {
 
   const hasBirdCare = enabledCategories.some((c) => c.id === "birds" || c.id === "cages");
   const canToggleLanguage = storeConfig.localization.enabledLanguages.length > 1;
+
+  const quickSearchResults = useMemo(() => {
+    const trimmed = query.trim().toLowerCase();
+    if (!trimmed) return [];
+    const allowedCats = new Set(storeConfig.appearance.enabledCategories);
+    const hiddenIds = new Set(storeConfig.appearance.hiddenProductIds);
+    return PRODUCTS.filter(
+      (p) =>
+        allowedCats.has(p.category) &&
+        !hiddenIds.has(p.id) &&
+        `${p.name.en} ${p.name.ar} ${p.description.en} ${p.description.ar} ${p.category}`
+          .toLowerCase()
+          .includes(trimmed),
+    );
+  }, [query, storeConfig.appearance.enabledCategories, storeConfig.appearance.hiddenProductIds]);
 
   const careRoutes = [
     ...(hasBirdCare
@@ -292,7 +309,7 @@ export function SiteHeader() {
         </div>
 
         {searchBarOpen && (
-          <div className="border-t border-border bg-surface/95 py-3">
+          <div className="border-t border-border bg-surface/95 py-3.5">
             <div className="container-store">
               <form onSubmit={handleSearch} className="relative mx-auto max-w-2xl">
                 <Search
@@ -326,6 +343,66 @@ export function SiteHeader() {
                   {t.nav.shop}
                 </Button>
               </form>
+
+              <div className="mx-auto mt-3 max-w-2xl">
+                {query.trim().length > 0 ? (
+                  quickSearchResults.length > 0 ? (
+                    <div className="divide-y divide-border rounded-lg border border-border bg-card">
+                      {quickSearchResults.slice(0, 4).map((item) => (
+                        <Link
+                          key={item.id}
+                          to="/product/$slug"
+                          params={{ slug: item.slug }}
+                          onClick={() => setSearchBarOpen(false)}
+                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs transition-colors hover:bg-surface"
+                        >
+                          <span className="truncate font-medium text-foreground">
+                            {item.name[locale]}
+                          </span>
+                          <span className="tabular-nums shrink-0 font-semibold text-primary">
+                            {formatPrice(item.priceSar)}
+                          </span>
+                        </Link>
+                      ))}
+                      {quickSearchResults.length > 4 && (
+                        <Link
+                          to="/shop"
+                          search={{ q: query.trim() }}
+                          onClick={() => setSearchBarOpen(false)}
+                          className="block px-3.5 py-2 text-center text-xs font-medium text-primary hover:bg-surface"
+                        >
+                          {isAr
+                            ? `عرض جميع النتائج (${quickSearchResults.length})`
+                            : `View all ${quickSearchResults.length} results`}
+                        </Link>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      {isAr
+                        ? `لا توجد نتائج مطابقة لـ "${query.trim()}".`
+                        : `No catalog matches for "${query.trim()}".`}
+                    </p>
+                  )
+                ) : (
+                  <div className="no-scrollbar flex items-center gap-2 overflow-x-auto text-xs">
+                    <span className="shrink-0 font-medium text-muted-foreground">
+                      {isAr ? "الأقسام:" : "Categories:"}
+                    </span>
+                    {enabledCategories.slice(0, 6).map((cat) => (
+                      <Link
+                        key={cat.id}
+                        to="/shop"
+                        search={{ category: cat.id }}
+                        onClick={() => setSearchBarOpen(false)}
+                        className="shrink-0 rounded-md border border-border bg-background px-2.5 py-1 text-foreground transition-colors hover:border-primary hover:text-primary"
+                      >
+                        {cat.name[locale]}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}

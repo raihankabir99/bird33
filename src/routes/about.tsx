@@ -120,14 +120,20 @@ function AboutPage() {
           <div className="flex items-center gap-2 text-primary">
             <MapPin className="h-5 w-5" aria-hidden="true" />
             <span className="text-xs font-semibold uppercase tracking-wider">
-              {business.city[locale]}
+              {business.showContactDetails ? business.city[locale] : identity.name[locale]}
             </span>
           </div>
           <h2 className="font-display text-2xl font-semibold text-foreground">
             {t.sections.contactTitle}
           </h2>
-          <p className="text-sm text-muted-foreground">{business.address[locale]}</p>
-          <p className="text-sm text-muted-foreground">{business.hours[locale]}</p>
+          {business.showContactDetails ? (
+            <>
+              <p className="text-sm text-muted-foreground">{business.address[locale]}</p>
+              <p className="text-sm text-muted-foreground">{business.hours[locale]}</p>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">{identity.tagline[locale]}</p>
+          )}
         </div>
         <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
           <Button asChild variant="outline" className="h-11 bg-card px-5">

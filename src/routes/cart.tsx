@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, CreditCard, Info, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { getStoreMetaTags } from "@/config/store-config";
-import { getProductById } from "@/data/catalog";
+import { getProductById, type Product } from "@/data/catalog";
 import { COPY, type DemoOrder } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
+import { ProductCard } from "@/components/ProductCard";
 import { StoreImage } from "@/components/StoreImage";
 import { BrandLogo } from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/cart")({
       pageTitle: "Shopping Cart & Checkout Preview",
       description:
         "Review cart items, adjust quantities, estimate totals, and test the frontend checkout preview.",
+      noIndex: true,
     }),
   }),
   component: CartPage,
@@ -37,11 +39,18 @@ function CartPage() {
     setItemQuantity,
     removeFromCart,
     placeDemoOrder,
+    recentlyViewedIds,
     formatPrice,
   } = useStore();
   const isAr = locale === "ar";
   const t = COPY[locale];
   const freeThreshold = storeConfig.localization.freeShippingThreshold;
+  const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
+  const allowedCats = new Set(storeConfig.appearance.enabledCategories);
+  const recentlyViewedProducts = recentlyViewedIds
+    .map((id) => getProductById(id))
+    .filter((p): p is Product => Boolean(p && !hiddenSet.has(p.id) && allowedCats.has(p.category)))
+    .slice(0, 4);
 
   const [lastOrder, setLastOrder] = useState<DemoOrder | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -169,20 +178,44 @@ function CartPage() {
           </div>
         </div>
       ) : cart.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-border bg-surface py-20 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-background text-muted-foreground">
-            <ShoppingBag className="h-6 w-6" aria-hidden="true" />
+        <div className="space-y-12">
+          <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-border bg-surface py-20 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-background text-muted-foreground">
+              <ShoppingBag className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <p className="mt-4 text-lg font-semibold text-foreground">{t.cart.emptyTitle}</p>
+            <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t.cart.emptySub}</p>
+            <Button
+              asChild
+              className="mt-6 h-11 bg-primary px-6 text-primary-foreground hover:bg-primary-hover"
+            >
+              <Link to="/shop" search={{}}>
+                {t.cart.continueShopping}
+              </Link>
+            </Button>
           </div>
-          <p className="mt-4 text-lg font-semibold text-foreground">{t.cart.emptyTitle}</p>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">{t.cart.emptySub}</p>
-          <Button
-            asChild
-            className="mt-6 h-11 bg-primary px-6 text-primary-foreground hover:bg-primary-hover"
-          >
-            <Link to="/shop" search={{}}>
-              {t.cart.continueShopping}
-            </Link>
-          </Button>
+
+          {recentlyViewedProducts.length > 0 && (
+            <section className="space-y-5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-xl font-semibold text-foreground">
+                  {isAr ? "شاهدته مؤخراً" : "Recently Viewed"}
+                </h2>
+                <Link
+                  to="/shop"
+                  search={{}}
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  {t.cart.continueShopping}
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {recentlyViewedProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       ) : (
         <div className="mt-8 grid items-start gap-10 lg:grid-cols-12">

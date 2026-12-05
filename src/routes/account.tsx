@@ -18,6 +18,7 @@ export const Route = createFileRoute("/account")({
       pageTitle: "Demo Account",
       description:
         "Demo customer account preview with saved guides, wishlist items, recently viewed products, configured address, and local order history.",
+      noIndex: true,
     }),
   }),
   component: AccountPage,

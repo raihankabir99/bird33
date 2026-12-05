@@ -16,6 +16,7 @@ export const Route = createFileRoute("/store-settings")({
     meta: getStoreMetaTags({
       pageTitle: "Admin Store Appearance",
       description: "Redirecting to the store appearance workspace.",
+      noIndex: true,
     }),
   }),
   component: StoreSettingsRedirectPage,

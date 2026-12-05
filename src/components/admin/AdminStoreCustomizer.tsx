@@ -536,6 +536,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               </div>
               <input
                 type="color"
+                aria-label={isAr ? "لون الخلفية الثانوية" : "Surface Background color"}
                 value={storeConfig.identity.secondaryBgColor}
                 onChange={(e) =>
                   updateStoreConfig((prev) => ({
@@ -558,6 +559,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               </div>
               <input
                 type="color"
+                aria-label={isAr ? "لون التمييز" : "Accent color"}
                 value={storeConfig.identity.accentColor}
                 onChange={(e) =>
                   updateStoreConfig((prev) => ({
@@ -580,6 +582,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               </div>
               <input
                 type="color"
+                aria-label={isAr ? "لون العروض" : "Sale / Offer color"}
                 value={storeConfig.identity.saleColor}
                 onChange={(e) =>
                   updateStoreConfig((prev) => ({
@@ -1529,10 +1532,14 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <span className="text-xs font-medium text-muted-foreground">
+                <label
+                  htmlFor={`adm-policy-ar-${pol.key}`}
+                  className="text-xs font-medium text-muted-foreground"
+                >
                   {isAr ? "النص بالعربية" : "Arabic Copy"}
-                </span>
+                </label>
                 <Textarea
+                  id={`adm-policy-ar-${pol.key}`}
                   dir="rtl"
                   rows={3}
                   value={storeConfig.policies[pol.key].ar}
@@ -1549,10 +1556,14 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                 />
               </div>
               <div className="space-y-1">
-                <span className="text-xs font-medium text-muted-foreground">
+                <label
+                  htmlFor={`adm-policy-en-${pol.key}`}
+                  className="text-xs font-medium text-muted-foreground"
+                >
                   {isAr ? "النص بالإنجليزية" : "English Copy"}
-                </span>
+                </label>
                 <Textarea
+                  id={`adm-policy-en-${pol.key}`}
                   dir="ltr"
                   rows={3}
                   value={storeConfig.policies[pol.key].en}
