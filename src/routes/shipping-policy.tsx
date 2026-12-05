@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/shipping-policy")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Shipping Policy",
-      description:
-        "Local shipping thresholds, standard delivery fees, and climate-safe pet supply handling policy.",
+      pageTitle: { en: "Shipping Policy", ar: "سياسة الشحن والتوصيل" },
+      description: {
+        en: "Local shipping thresholds, standard delivery fees, and climate-safe pet supply handling policy.",
+        ar: "تفاصيل حد التوصيل المجاني ورسوم الشحن القياسية ومعايير التوصيل الآمن لمستلزمات الحيوانات الأليفة.",
+      },
     }),
   }),
   component: ShippingPolicyPage,

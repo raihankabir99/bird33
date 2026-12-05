@@ -447,7 +447,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (prev.length >= 4) {
         toast.info(
           locale === "ar"
-            ? "يمكن مقارنة ٤ طيور كحد أقصى في نفس الوقت."
+            ? "يمكن مقارنة 4 طيور كحد أقصى في نفس الوقت."
             : "You can compare up to 4 birds at once.",
         );
         return prev;
@@ -497,16 +497,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setDemoOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
   };
 
+  const setLocale = (nextLocale: Locale) => {
+    setLocaleState(nextLocale);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(STORAGE_KEYS.locale, nextLocale);
+      document.documentElement.dir = nextLocale === "ar" ? "rtl" : "ltr";
+      document.documentElement.lang = nextLocale;
+    }
+  };
+
   const toggleLocale = () => {
     const enabled = storeConfig.localization.enabledLanguages;
     if (enabled.length <= 1) return;
-    setLocaleState((prev) => (prev === "en" ? "ar" : "en"));
+    setLocale(locale === "en" ? "ar" : "en");
   };
 
   const value: StoreContextValue = {
     locale,
     isRtl: locale === "ar",
-    setLocale: setLocaleState,
+    setLocale,
     toggleLocale,
     storeConfig,
     enabledCategories,

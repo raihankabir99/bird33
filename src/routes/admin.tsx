@@ -74,9 +74,11 @@ export const Route = createFileRoute("/admin")({
   }),
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Admin Dashboard Preview",
-      description:
-        "Private frontend admin preview for catalog visibility, demo orders, store appearance, localization, and policies.",
+      pageTitle: { en: "Admin Dashboard Preview", ar: "لوحة تحكم المتجر (معاينة)" },
+      description: {
+        en: "Private frontend admin preview for catalog visibility, demo orders, store appearance, localization, and policies.",
+        ar: "لوحة تحكم خاصة للواجهة الأمامية لإدارة ظهور المنتجات والطلبات التجريبية والمظهر واللغة والسياسات.",
+      },
       noIndex: true,
     }),
   }),

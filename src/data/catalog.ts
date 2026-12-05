@@ -190,7 +190,7 @@ export const PRODUCTS: Product[] = [
         label: { en: "Materials", ar: "الخامات" },
         value: { en: "Washable linen, solid oak & sisal", ar: "كتان قابل للغسل وبلوط طبيعي" },
       },
-      { label: { en: "Bed Diameter", ar: "القطر" }, value: { en: "52 cm", ar: "٥٢ سم" } },
+      { label: { en: "Bed Diameter", ar: "القطر" }, value: { en: "52 cm", ar: "52 سم" } },
     ],
     tags: ["featured", "bestseller", "special-offer", "new-arrival"],
   },
@@ -221,7 +221,7 @@ export const PRODUCTS: Product[] = [
         label: { en: "Hardware", ar: "المعدن" },
         value: { en: "Brushed brass clasps", ar: "نحاس مصقول مقاوم للصدأ" },
       },
-      { label: { en: "Bowl Volume", ar: "سعة الوعاء" }, value: { en: "900 ml", ar: "٩٠٠ مل" } },
+      { label: { en: "Bowl Volume", ar: "سعة الوعاء" }, value: { en: "900 ml", ar: "900 مل" } },
     ],
     tags: ["featured", "new-arrival", "special-offer"],
   },
@@ -231,7 +231,7 @@ export const PRODUCTS: Product[] = [
     category: "fish",
     name: {
       en: "Rimless Crystal Tabletop Aquarium (24 L)",
-      ar: "حوض سمك زجاجي شفاف بدون إطار مع قاعدة بلوط (٢٤ لتر)",
+      ar: "حوض سمك زجاجي شفاف بدون إطار مع قاعدة بلوط (24 لتر)",
     },
     shortDescription: {
       en: "Low-iron ultra-clear glass desktop aquarium with solid pale oak plinth.",
@@ -247,10 +247,10 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     images: [aquariumGlassTankImg],
     specs: [
-      { label: { en: "Capacity", ar: "السعة" }, value: { en: "24 Liters", ar: "٢٤ لتر" } },
+      { label: { en: "Capacity", ar: "السعة" }, value: { en: "24 Liters", ar: "24 لتر" } },
       {
         label: { en: "Dimensions", ar: "الأبعاد" },
-        value: { en: "40 × 25 × 25 cm", ar: "٤٠ × ٢٥ × ٢٥ سم" },
+        value: { en: "40 × 25 × 25 cm", ar: "40 × 25 × 25 سم" },
       },
     ],
     tags: ["featured", "new-arrival"],
@@ -279,7 +279,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Dimensions", ar: "الأبعاد" },
-        value: { en: "65 × 40 × 38 cm", ar: "٦٥ × ٤٠ × ٣٨ سم" },
+        value: { en: "65 × 40 × 38 cm", ar: "65 × 40 × 38 سم" },
       },
       {
         label: { en: "Material", ar: "الخامة" },
@@ -313,7 +313,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Bottle Size", ar: "حجم الغسول" },
-        value: { en: "300 ml amber glass", ar: "٣٠٠ مل زجاج كهرماني" },
+        value: { en: "300 ml amber glass", ar: "300 مل زجاج كهرماني" },
       },
       {
         label: { en: "Formula", ar: "التركيبة" },
@@ -348,7 +348,7 @@ export const PRODUCTS: Product[] = [
         label: { en: "Material", ar: "الخامة" },
         value: { en: "100% unbleached cotton", ar: "قطن طبيعي 100%" },
       },
-      { label: { en: "Length", ar: "الطول" }, value: { en: "32 cm", ar: "٣٢ سم" } },
+      { label: { en: "Length", ar: "الطول" }, value: { en: "32 cm", ar: "32 سم" } },
     ],
     tags: ["new-arrival", "featured-accessory"],
   },
@@ -375,7 +375,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Age (Demo)", ar: "العمر (تجريبي)" },
-        value: { en: "5 months, hand-fed", ar: "٥ أشهر، غرّ يدوي" },
+        value: { en: "5 months, hand-fed", ar: "5 أشهر، غرّ يدوي" },
       },
       {
         label: { en: "Temperament", ar: "الطباع" },
@@ -405,7 +405,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Age (Demo)", ar: "العمر (تجريبي)" },
-        value: { en: "6 months, socialized", ar: "٦ أشهر، أليف واجتماعي" },
+        value: { en: "6 months, socialized", ar: "6 أشهر، أليف واجتماعي" },
       },
       {
         label: { en: "Recommended Cage", ar: "القفص المقترح" },
@@ -435,9 +435,9 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Age (Demo)", ar: "العمر (تجريبي)" },
-        value: { en: "4 months, weaned", ar: "٤ أشهر، مفطوم بالكامل" },
+        value: { en: "4 months, weaned", ar: "4 أشهر، مفطوم بالكامل" },
       },
-      { label: { en: "Size", ar: "الحجم" }, value: { en: "Medium (30 cm)", ar: "متوسط (٣٠ سم)" } },
+      { label: { en: "Size", ar: "الحجم" }, value: { en: "Medium (30 cm)", ar: "متوسط (30 سم)" } },
     ],
     tags: ["popular-bird"],
   },
@@ -462,7 +462,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Age (Demo)", ar: "العمر (تجريبي)" },
-        value: { en: "3.5 months, hand-tamed", ar: "٣.٥ أشهر، أليف على اليد" },
+        value: { en: "3.5 months, hand-tamed", ar: "3.5 أشهر، أليف على اليد" },
       },
       {
         label: { en: "Experience Level", ar: "مناسب لـ" },
@@ -492,9 +492,9 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Age (Demo)", ar: "العمر (تجريبي)" },
-        value: { en: "3 months", ar: "٣ أشهر" },
+        value: { en: "3 months", ar: "3 أشهر" },
       },
-      { label: { en: "Size", ar: "الحجم" }, value: { en: "Small (15 cm)", ar: "صغير (١٥ سم)" } },
+      { label: { en: "Size", ar: "الحجم" }, value: { en: "Small (15 cm)", ar: "صغير (15 سم)" } },
     ],
     tags: ["popular-bird"],
   },
@@ -520,11 +520,11 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Dimensions", ar: "الأبعاد" },
-        value: { en: "76 × 52 × 132 cm", ar: "٧٦ × ٥٢ × ١٣٢ سم" },
+        value: { en: "76 × 52 × 132 cm", ar: "76 × 52 × 132 سم" },
       },
       {
         label: { en: "Bar Spacing", ar: "المسافة بين القضبان" },
-        value: { en: "1.6 cm", ar: "١.٦ سم" },
+        value: { en: "1.6 cm", ar: "1.6 سم" },
       },
     ],
     tags: ["bestseller", "special-offer", "featured"],
@@ -540,7 +540,7 @@ export const PRODUCTS: Product[] = [
     },
     description: {
       en: "Demo product. Light, airy proportions with narrow 1.2 cm bar spacing, wide front access door, and natural beechwood dowel perch.",
-      ar: "منتج تجريبي. تصميم هادئ ومضيء بمسافة قضبان ١.٢ سم وباب أمامي واسع مع مجثم من خشب الزان.",
+      ar: "منتج تجريبي. تصميم هادئ ومضيء بمسافة قضبان 1.2 سم وباب أمامي واسع مع مجثم من خشب الزان.",
     },
     priceSar: 440,
     rating: 4.8,
@@ -550,11 +550,11 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Dimensions", ar: "الأبعاد" },
-        value: { en: "46 × 40 × 68 cm", ar: "٤٦ × ٤٠ × ٦٨ سم" },
+        value: { en: "46 × 40 × 68 cm", ar: "46 × 40 × 68 سم" },
       },
       {
         label: { en: "Bar Spacing", ar: "المسافة بين القضبان" },
-        value: { en: "1.2 cm", ar: "١.٢ سم" },
+        value: { en: "1.2 cm", ar: "1.2 سم" },
       },
     ],
     tags: ["bestseller"],
@@ -565,7 +565,7 @@ export const PRODUCTS: Product[] = [
     category: "food",
     name: {
       en: "Organic Cold-Pressed Pellets & Raw Nut Blend (2 kg)",
-      ar: "حبيبات عضوية معصورة على البارد ومكسرات خام (٢ كجم)",
+      ar: "حبيبات عضوية معصورة على البارد ومكسرات خام (2 كجم)",
     },
     shortDescription: {
       en: "Cold-pressed daily pellets with raw almonds, berries, and zero dyes.",
@@ -583,7 +583,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Net Weight", ar: "الوزن الصافي" },
-        value: { en: "2 kg resealable pouch", ar: "٢ كجم كيس محكم الإغلاق" },
+        value: { en: "2 kg resealable pouch", ar: "2 كجم كيس محكم الإغلاق" },
       },
       {
         label: { en: "Formulation", ar: "التركيبة" },
@@ -642,7 +642,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Capacity", ar: "السعة" },
-        value: { en: "2 × 320 ml bowls", ar: "وعاءان × ٣٢٠ مل" },
+        value: { en: "2 × 320 ml bowls", ar: "وعاءان × 320 مل" },
       },
       {
         label: { en: "Care", ar: "التنظيف" },
@@ -672,7 +672,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Footprint", ar: "المساحة" },
-        value: { en: "44 × 32 × 38 cm", ar: "٤٤ × ٣٢ × ٣٨ سم" },
+        value: { en: "44 × 32 × 38 cm", ar: "44 × 32 × 38 سم" },
       },
     ],
     tags: ["featured-accessory"],
@@ -687,7 +687,7 @@ export const PRODUCTS: Product[] = [
     },
     shortDescription: {
       en: "Structured light-grey backpack with 3-sided mesh airflow and washable pad.",
-      ar: "حقيبة ظهر مريحة بتهوية ممتازة من ٣ جهات مع وسادة قابلة للغسل.",
+      ar: "حقيبة ظهر مريحة بتهوية ممتازة من 3 جهات مع وسادة قابلة للغسل.",
     },
     description: {
       en: "Demo product. Built for stress-free vet visits and road trips with breathable mesh vents and seatbelt loop.",
@@ -701,11 +701,11 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Weight", ar: "الوزن" },
-        value: { en: "1.15 kg lightweight frame", ar: "١.١٥ كجم هيكل خفيف" },
+        value: { en: "1.15 kg lightweight frame", ar: "1.15 كجم هيكل خفيف" },
       },
       {
         label: { en: "Ventilation", ar: "التهوية" },
-        value: { en: "3-sided breathable mesh", ar: "شبك تهوية من ٣ جهات" },
+        value: { en: "3-sided breathable mesh", ar: "شبك تهوية من 3 جهات" },
       },
     ],
     tags: ["featured-accessory"],
@@ -734,7 +734,7 @@ export const PRODUCTS: Product[] = [
     specs: [
       {
         label: { en: "Bottle Volume", ar: "حجم البخاخ" },
-        value: { en: "250 ml frosted glass", ar: "٢٥٠ مل زجاج مصنفر" },
+        value: { en: "250 ml frosted glass", ar: "250 مل زجاج مصنفر" },
       },
       {
         label: { en: "Ingredients", ar: "المكونات" },

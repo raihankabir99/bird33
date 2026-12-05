@@ -14,8 +14,11 @@ export const Route = createFileRoute("/store-settings")({
   },
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Admin Store Appearance",
-      description: "Redirecting to the store appearance workspace.",
+      pageTitle: { en: "Admin Store Appearance", ar: "تخصيص مظهر المتجر" },
+      description: {
+        en: "Redirecting to the store appearance workspace.",
+        ar: "جارٍ التحويل إلى مساحة تخصيص مظهر المتجر.",
+      },
       noIndex: true,
     }),
   }),

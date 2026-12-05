@@ -15,9 +15,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/account")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Demo Account",
-      description:
-        "Demo customer account preview with saved guides, wishlist items, recently viewed products, configured address, and local order history.",
+      pageTitle: { en: "Demo Account", ar: "حسابي (نموذج تجريبي)" },
+      description: {
+        en: "Demo customer account preview with saved guides, wishlist items, recently viewed products, configured address, and local order history.",
+        ar: "معاينة حساب عميل تجريبي تتضمن الأدلة المحفوظة والمفضلة والمنتجات المشاهدة مؤخراً وسجل الطلبات المحلي.",
+      },
       noIndex: true,
     }),
   }),

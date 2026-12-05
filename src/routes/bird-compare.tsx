@@ -15,9 +15,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/bird-compare")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Bird Comparison",
-      description:
-        "Compare companion bird and parrot species side by side by price, age, temperament, and cage sizing requirements.",
+      pageTitle: { en: "Bird Comparison", ar: "مقارنة الطيور" },
+      description: {
+        en: "Compare companion bird and parrot species side by side by price, age, temperament, and cage sizing requirements.",
+        ar: "قارن بين أنواع الطيور والببغاوات جنباً إلى جنب حسب السعر والعمر والطباع ومتطلبات القفص.",
+      },
     }),
   }),
   component: BirdComparePage,
@@ -122,7 +124,7 @@ function BirdComparePage() {
           </h1>
           <p className="text-sm text-muted-foreground">
             {isAr
-              ? "قارن حتى ٤ طيور جنباً إلى جنب. البيانات المحفوظة محلياً في المتصفح للمعاينة."
+              ? "قارن حتى 4 طيور جنباً إلى جنب. البيانات المحفوظة محلياً في المتصفح للمعاينة."
               : "Compare up to 4 birds side by side. Selection is stored locally in your browser."}
           </p>
         </div>
@@ -159,7 +161,7 @@ function BirdComparePage() {
           <Info className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>
             {isAr
-              ? "تم بلوغ الحد الأقصى (٤ طيور للمقارنة). أزل أحد الطيور لإضافة طائر آخر."
+              ? "تم بلوغ الحد الأقصى (4 طيور للمقارنة). أزل أحد الطيور لإضافة طائر آخر."
               : "Maximum of 4 birds selected for comparison. Remove a bird to compare another."}
           </span>
         </div>

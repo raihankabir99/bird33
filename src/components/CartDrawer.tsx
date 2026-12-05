@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { getProductById } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
+import { getCurrencyConversionNote } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -26,6 +27,7 @@ export function CartDrawer() {
     formatPrice,
   } = useStore();
   const t = COPY[locale];
+  const currencyNote = getCurrencyConversionNote(storeConfig.localization.currency, locale);
   const freeThreshold = storeConfig.localization.freeShippingThreshold;
   const remainingForFree = freeThreshold > 0 ? Math.max(0, freeThreshold - cartSubtotal) : 0;
   const progressPct =
@@ -179,7 +181,7 @@ export function CartDrawer() {
                 <div className="flex justify-between text-xs text-muted-foreground">
                   <span>
                     {locale === "ar"
-                      ? `ضريبة القيمة المضافة (${storeConfig.localization.vatPercent}٪)`
+                      ? `ضريبة القيمة المضافة (${storeConfig.localization.vatPercent}%)`
                       : `Configured VAT (${storeConfig.localization.vatPercent}%)`}
                   </span>
                   <span>
@@ -200,6 +202,7 @@ export function CartDrawer() {
               {storeConfig.localization.vatPercent > 0 && (
                 <p className="text-xs text-muted-foreground">{t.cart.vatNote}</p>
               )}
+              {currencyNote && <p className="text-xs text-muted-foreground">{currencyNote}</p>}
               <p className="text-xs text-muted-foreground">{t.cart.demoCheckoutNote}</p>
               <div className="grid gap-2">
                 <Button

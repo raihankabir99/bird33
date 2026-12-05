@@ -16,9 +16,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/birds/")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Birds & Parrots Catalog",
-      description:
-        "Explore companion parrots and ornamental birds with species profiles, temperament, age notes, availability, and side-by-side comparison.",
+      pageTitle: { en: "Birds & Parrots Catalog", ar: "دليل ومتجر الطيور والببغاوات" },
+      description: {
+        en: "Explore companion parrots and ornamental birds with species profiles, temperament, age notes, availability, and side-by-side comparison.",
+        ar: "استكشف عرض الطيور الأليفة والببغاوات مع بيانات الفصيلة والطباع والعمر والتوفر وإمكانية المقارنة جنباً إلى جنب.",
+      },
     }),
   }),
   component: BirdsMarketplacePage,
@@ -79,7 +81,7 @@ function BirdsMarketplacePage() {
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
             {isAr
-              ? "عرض تجريبي للطيور الأليفة المتاحة في فرع الهفوف مع إمكانية المقارنة ومراجعة بيانات العناية."
+              ? "عرض تجريبي للطيور الأليفة مع بيانات الأنواع والتربية وإمكانية المقارنة ومراجعة إرشادات العناية."
               : "Demo catalog of hand-socialized companion birds with species metadata and side-by-side comparison."}
           </p>
         </div>

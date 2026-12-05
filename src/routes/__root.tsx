@@ -9,7 +9,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -19,7 +19,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { CartDrawer } from "@/components/CartDrawer";
 import { WhatsAppShortcut } from "@/components/WhatsAppShortcut";
 import { Toaster } from "@/components/ui/sonner";
-import { DEFAULT_STORE_CONFIG, getStoreMetaTags } from "@/config/store-config";
+import { DEFAULT_STORE_CONFIG, getStoreMetaTags, resolveMetaLocale } from "@/config/store-config";
 import { COPY } from "@/data/store-copy";
 
 function NotFoundComponent() {
@@ -105,49 +105,56 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-const STORE_JSON_LD = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "PetStore",
-  name: `${DEFAULT_STORE_CONFIG.identity.name.en} (${DEFAULT_STORE_CONFIG.identity.name.ar})`,
-  description: DEFAULT_STORE_CONFIG.identity.description.en,
-  priceRange: "SAR 65 - SAR 4,200",
-});
-
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      ...getStoreMetaTags({ bilingualRoot: true }),
-    ],
-    links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap",
-      },
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      {
-        rel: "icon",
-        href: DEFAULT_STORE_CONFIG.identity.faviconUrl,
-        type: "image/png",
-      },
-      {
-        rel: "apple-touch-icon",
-        href: DEFAULT_STORE_CONFIG.identity.faviconUrl,
-      },
-    ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: STORE_JSON_LD,
-      },
-    ],
-  }),
+  head: () => {
+    const metaLocale = resolveMetaLocale();
+    const isArMeta = metaLocale === "ar";
+    const storeJsonLd = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "PetStore",
+      name: isArMeta
+        ? `${DEFAULT_STORE_CONFIG.identity.name.ar} (${DEFAULT_STORE_CONFIG.identity.name.en})`
+        : `${DEFAULT_STORE_CONFIG.identity.name.en} (${DEFAULT_STORE_CONFIG.identity.name.ar})`,
+      description: DEFAULT_STORE_CONFIG.identity.description[metaLocale],
+      inLanguage: metaLocale,
+      priceRange: isArMeta ? "65 ر.س - 4,200 ر.س" : "SAR 65 - SAR 4,200",
+    });
+
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+        ...getStoreMetaTags({ bilingualRoot: true, locale: metaLocale }),
+      ],
+      links: [
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap",
+        },
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+        {
+          rel: "icon",
+          href: DEFAULT_STORE_CONFIG.identity.faviconUrl,
+          type: "image/png",
+        },
+        {
+          rel: "apple-touch-icon",
+          href: DEFAULT_STORE_CONFIG.identity.faviconUrl,
+        },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: storeJsonLd,
+        },
+      ],
+    };
+  },
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
@@ -170,9 +177,18 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function AppLayout() {
   const { locale } = useStore();
+  const router = useRouter();
+  const prevLocaleRef = useRef(locale);
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
   const skipText = COPY[locale].nav.skipToContent;
+
+  useEffect(() => {
+    if (prevLocaleRef.current !== locale) {
+      prevLocaleRef.current = locale;
+      void router.invalidate();
+    }
+  }, [locale, router]);
 
   if (isAdminRoute) {
     return (

@@ -205,7 +205,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
   const sectionLabelByKey: Record<HomepageSectionKey, { en: string; ar: string }> = {
     categories: { en: "Category Grid", ar: "شبكة الأقسام" },
     collection: { en: "Featured Collection", ar: "التشكيلة المختارة" },
-    brands: { en: "Partner Brands", ar: "العلامات المختارة" },
+    brands: { en: "Sample Brands (Demo)", ar: "العلامات المقترحة (نماذج عرض)" },
     careGuides: { en: "Care Guides Strip", ar: "شريط أدلة العناية" },
     benefits: { en: "Store Benefits", ar: "مزايا المتجر" },
     about: { en: "About Store Section", ar: "نبذة عن المتجر" },
@@ -1842,6 +1842,11 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               </Button>
             ))}
           </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {isAr
+              ? "الأسعار الأساسية في الكتالوج مسعّرة بالريال السعودي (SAR). عند اختيار الدرهم (AED × 0.98) أو الدولار (USD × 0.27) تُعرض قيم تقديرية مقرّبة."
+              : "Catalog base pricing is stored in SAR. Selecting AED (× 0.98) or USD (× 0.27) displays rounded approximate conversions."}
+          </p>
         </div>
 
         <div className="grid gap-4 border-t border-border pt-5 sm:grid-cols-3">
@@ -1905,6 +1910,11 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               className="tabular-nums h-10 bg-background"
             />
           </div>
+          <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-3">
+            {isAr
+              ? "تُضبط قيمة التوصيل المجاني ورسوم الشحن بالريال السعودي الأساسي (SAR)، وتُحوّل تلقائياً إلى العملة المختارة في واجهة المتجر."
+              : "Free delivery threshold and standard delivery fee are configured in base SAR and automatically converted when the storefront currency switches to AED or USD."}
+          </p>
         </div>
       </section>
     );

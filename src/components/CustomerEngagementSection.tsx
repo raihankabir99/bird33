@@ -131,7 +131,7 @@ export function CustomerEngagementSection({
     if (file.size > 1.5 * 1024 * 1024) {
       setPhotoError(
         isAr
-          ? "الحد الأقصى لحجم الصورة في المعاينة هو ١٫٥ ميجابايت."
+          ? "الحد الأقصى لحجم الصورة في المعاينة هو 1.5 ميجابايت."
           : "Image file size must be 1.5 MB or less for browser preview.",
       );
       return;

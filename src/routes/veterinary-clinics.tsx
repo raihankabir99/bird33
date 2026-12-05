@@ -18,9 +18,14 @@ import {
 export const Route = createFileRoute("/veterinary-clinics")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Veterinary Clinics Directory Preview",
-      description:
-        "Frontend interface preview for pet veterinary clinic discovery. Real clinic records will appear after location and clinic data integration.",
+      pageTitle: {
+        en: "Veterinary Clinics Directory Preview",
+        ar: "العيادات البيطرية القريبة (معاينة)",
+      },
+      description: {
+        en: "Frontend interface preview for pet veterinary clinic discovery. Real clinic records will appear after location and clinic data integration.",
+        ar: "واجهة مجهزة للبحث عن العيادات البيطرية القريبة، وستظهر السجلات الفعلية بعد ربط خدمة المواقع وقاعدة بيانات العيادات.",
+      },
     }),
   }),
   component: VeterinaryClinicsPage,
@@ -56,12 +61,12 @@ function VeterinaryClinicsPage() {
           {isAr ? "واجهة جاهزة للربط المستقبلي" : "Prepared Integration Interface"}
         </p>
         <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          {isAr ? "دليل العيادات البيطرية للطيور" : "Nearby Veterinary Clinics"}
+          {isAr ? "العيادات البيطرية القريبة" : "Nearby Veterinary Clinics"}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {isAr
             ? "واجهة البحث والخريطة مجهزة مسبقاً لعرض العيادات البيطرية الموثقة بمجرد ربط خدمة المواقع وقاعدة بيانات العيادات."
-            : "Search and map interface prepared for verified avian veterinary clinics once location and clinic directory services are connected."}
+            : "Search and map interface prepared for verified veterinary clinics once location and clinic directory services are connected."}
         </p>
       </header>
 

@@ -4,7 +4,7 @@ import { Check, ChevronDown, Filter, Search, SlidersHorizontal, X } from "lucide
 import { getCategoryById, PRODUCTS, type CategoryId, type Product } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { ALL_CATEGORY_IDS, getStoreMetaTags } from "@/config/store-config";
-import { filterProducts, type SortOption } from "@/lib/commerce";
+import { filterProducts, getCurrencyConversionNote, type SortOption } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductQuickViewDialog } from "@/components/ProductQuickViewDialog";
@@ -50,9 +50,11 @@ export const Route = createFileRoute("/shop")({
   validateSearch: validateShopSearch,
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Shop All Products",
-      description:
-        "Filter and shop pet essentials across cats, dogs, birds, aquatics, small pets, nutrition, toys, cages, and grooming.",
+      pageTitle: { en: "Shop All Products", ar: "تصفح جميع المنتجات" },
+      description: {
+        en: "Filter and shop pet essentials across cats, dogs, birds, aquatics, small pets, nutrition, toys, cages, and grooming.",
+        ar: "تصفح وتسوق مستلزمات القطط والكلاب والطيور والأسماك والحيوانات الصغيرة والتغذية والألعاب والأقفاص والعناية.",
+      },
     }),
   }),
   component: ShopPage,
@@ -64,6 +66,7 @@ function ShopPage() {
   const { locale, isRtl, storeConfig, enabledCategories, formatPrice } = useStore();
   const isAr = locale === "ar";
   const t = COPY[locale];
+  const currencyNote = getCurrencyConversionNote(storeConfig.localization.currency, locale);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
@@ -113,6 +116,7 @@ function ShopPage() {
           <p className="text-sm text-muted-foreground">
             {activeCategoryObj ? activeCategoryObj.subtitle[locale] : t.shop.subtitle}
           </p>
+          {currencyNote && <p className="text-xs text-muted-foreground">{currencyNote}</p>}
         </div>
         <div className="flex items-center justify-between gap-3">
           <Button

@@ -15,9 +15,11 @@ import { Textarea } from "@/components/ui/textarea";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Contact Store",
-      description:
-        "View store hours, phone, WhatsApp, email, map link, and preview the customer contact inquiry form.",
+      pageTitle: { en: "Contact Store", ar: "التواصل وزيارة المتجر" },
+      description: {
+        en: "View store hours, phone, WhatsApp, email, map link, and preview the customer contact inquiry form.",
+        ar: "اطلع على ساعات العمل والهاتف وواتساب والبريد الإلكتروني وجرّب نموذج التواصل بالواجهة.",
+      },
     }),
   }),
   component: ContactPage,

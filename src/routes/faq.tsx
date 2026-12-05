@@ -15,9 +15,11 @@ import {
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Frequently Asked Questions",
-      description:
-        "Answers covering delivery thresholds, return policies, multi-pet categories, bilingual Arabic RTL support, and demo order preview.",
+      pageTitle: { en: "Frequently Asked Questions", ar: "الأسئلة الشائعة والدعم" },
+      description: {
+        en: "Answers covering delivery thresholds, return policies, multi-pet categories, bilingual Arabic RTL support, and demo order preview.",
+        ar: "إجابات حول حد التوصيل المجاني وسياسة الاسترجاع والأقسام ودعم اللغة العربية وإتمام الطلب التجريبي.",
+      },
     }),
   }),
   component: FaqPage,

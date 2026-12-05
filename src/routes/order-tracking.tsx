@@ -12,9 +12,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/order-tracking")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Order Tracking (Demo)",
-      description:
-        "Frontend demo order tracking interface allowing visitors to look up browser-saved sample orders.",
+      pageTitle: { en: "Order Tracking (Demo)", ar: "تتبع الطلبات (معاينة)" },
+      description: {
+        en: "Frontend demo order tracking interface allowing visitors to look up browser-saved sample orders.",
+        ar: "واجهة تتبع تجريبية تتيح استعراض حالة الطلبات المحفوظة محلياً في المتصفح.",
+      },
     }),
   }),
   component: OrderTrackingPage,

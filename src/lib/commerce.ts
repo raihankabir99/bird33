@@ -49,6 +49,18 @@ export function formatSar(amount: number, locale: Locale): string {
   return formatCurrencyAmount(amount, locale, "SAR");
 }
 
+export function getCurrencyConversionNote(currency: CurrencyCode, locale: Locale): string | null {
+  if (currency === "SAR") return null;
+  if (currency === "AED") {
+    return locale === "ar"
+      ? "تُعرض الأسعار بالدرهم الإماراتي (د.إ) كقيمة تقديرية محوّلة من السعر الأساسي بالريال السعودي (× 0.98)."
+      : "AED prices are approximate conversions from base SAR catalog pricing (× 0.98).";
+  }
+  return locale === "ar"
+    ? "تُعرض الأسعار بالدولار الأمريكي ($) كقيمة تقديرية محوّلة من السعر الأساسي بالريال السعودي (× 0.27)."
+    : "USD prices are approximate conversions from base SAR catalog pricing (× 0.27).";
+}
+
 export function calculateShippingSar(
   subtotal: number,
   freeThreshold = FREE_SHIPPING_THRESHOLD_SAR,

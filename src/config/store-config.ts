@@ -222,7 +222,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
     },
     returns: {
       en: "Demo Return Policy: Unopened accessories, sealed dry food, and unused habitats may be returned or exchanged within 14 days of delivery when approved by the store.",
-      ar: "سياسة الاسترجاع (نموذج): يمكن استرجاع أو استبدال الإكسسوارات غير المستخدمة والعبوات المغلقة خلال ١٤ يوماً من الاستلام وفق شروط المتجر.",
+      ar: "سياسة الاسترجاع (نموذج): يمكن استرجاع أو استبدال الإكسسوارات غير المستخدمة والعبوات المغلقة خلال 14 يوماً من الاستلام وفق شروط المتجر.",
     },
     privacy: {
       en: "Demo Privacy Notice: This frontend store keeps preview cart, wishlist, and browsing preferences locally in your browser only. No personal data is transmitted to external servers.",
@@ -235,26 +235,73 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   },
 };
 
+export function resolveMetaLocale(explicitLocale?: Locale): Locale {
+  if (explicitLocale === "ar" || explicitLocale === "en") return explicitLocale;
+  if (typeof window !== "undefined") {
+    try {
+      const stored = window.localStorage.getItem("birdlovers_locale_v1");
+      if (stored === "ar" || stored === "en") return stored;
+      const rawCfg = window.localStorage.getItem("birdlovers_store_config_v1");
+      if (rawCfg) {
+        const parsed = JSON.parse(rawCfg) as Partial<StoreConfig>;
+        const cfgLang = parsed.localization?.defaultLanguage;
+        if (cfgLang === "ar" || cfgLang === "en") return cfgLang;
+      }
+    } catch {
+      // Ignore storage parsing errors
+    }
+    const docLang = document.documentElement?.lang;
+    if (docLang === "ar" || docLang === "en") return docLang;
+  }
+  return DEFAULT_STORE_CONFIG.localization.defaultLanguage;
+}
+
 export function getStoreMetaTags(options: {
-  pageTitle?: string;
-  description?: string;
+  pageTitle?: string | BilingualText;
+  description?: string | BilingualText;
+  locale?: Locale;
   ogType?: "website" | "product" | "article";
   bilingualRoot?: boolean;
   noIndex?: boolean;
 }) {
+  const hasBilingualInputs =
+    Boolean(options.bilingualRoot) ||
+    typeof options.pageTitle === "object" ||
+    typeof options.description === "object";
+  const metaLocale: Locale = options.locale
+    ? options.locale
+    : hasBilingualInputs
+      ? resolveMetaLocale()
+      : "en";
+
   const brandEn = DEFAULT_STORE_CONFIG.identity.name.en;
   const brandAr = DEFAULT_STORE_CONFIG.identity.name.ar;
+  const brandName = metaLocale === "ar" ? brandAr : brandEn;
+
+  const resolvedPageTitle =
+    typeof options.pageTitle === "string" ? options.pageTitle : options.pageTitle?.[metaLocale];
+
   const title = options.bilingualRoot
-    ? `${brandAr} (${brandEn})`
-    : options.pageTitle
-      ? `${options.pageTitle} — ${brandEn}`
+    ? metaLocale === "ar"
+      ? `${brandAr} (${brandEn})`
+      : `${brandEn} (${brandAr})`
+    : resolvedPageTitle
+      ? `${resolvedPageTitle} — ${brandName}`
       : `${brandEn} (${brandAr})`;
-  const description = options.description ?? DEFAULT_STORE_CONFIG.identity.description.en;
+
+  const description =
+    typeof options.description === "string"
+      ? options.description
+      : (options.description?.[metaLocale] ??
+        DEFAULT_STORE_CONFIG.identity.description[metaLocale]);
+
   return [
     { title },
     { name: "description", content: description },
     ...(options.noIndex ? [{ name: "robots", content: "noindex, nofollow" }] : []),
-    { property: "og:site_name", content: brandEn },
+    { property: "og:site_name", content: brandName },
+    { property: "og:locale", content: metaLocale === "ar" ? "ar_SA" : "en_US" },
+    { property: "og:locale:alternate", content: metaLocale === "ar" ? "en_US" : "ar_SA" },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:type", content: options.ogType ?? "website" },
@@ -262,6 +309,69 @@ export function getStoreMetaTags(options: {
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
   ];
+}
+
+export function buildStoreJsonLd(locale: Locale = resolveMetaLocale()): string {
+  const isAr = locale === "ar";
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "PetStore",
+    name: isAr
+      ? `${DEFAULT_STORE_CONFIG.identity.name.ar} (${DEFAULT_STORE_CONFIG.identity.name.en})`
+      : `${DEFAULT_STORE_CONFIG.identity.name.en} (${DEFAULT_STORE_CONFIG.identity.name.ar})`,
+    description: DEFAULT_STORE_CONFIG.identity.description[locale],
+    inLanguage: locale,
+    priceRange: isAr ? "65 ر.س - 4,200 ر.س" : "SAR 65 - SAR 4,200",
+  });
+}
+
+export function buildProductJsonLd(
+  product: {
+    name: BilingualText;
+    shortDescription: BilingualText;
+    priceSar: number;
+    inStock: boolean;
+  },
+  locale: Locale = resolveMetaLocale(),
+): string {
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name[locale],
+    description: product.shortDescription[locale],
+    inLanguage: locale,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "SAR",
+      price: product.priceSar,
+      availability: product.inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+    },
+  });
+}
+
+export function buildArticleJsonLd(
+  article: {
+    title: BilingualText;
+    excerpt: BilingualText;
+    author: BilingualText;
+    date: string;
+  },
+  locale: Locale = resolveMetaLocale(),
+): string {
+  return JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title[locale],
+    description: article.excerpt[locale],
+    inLanguage: locale,
+    datePublished: article.date,
+    author: {
+      "@type": "Organization",
+      name: article.author[locale],
+    },
+  });
 }
 
 export interface StorePreset {

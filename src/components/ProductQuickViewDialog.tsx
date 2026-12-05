@@ -4,6 +4,7 @@ import { ArrowRight, Check, Heart, Minus, Plus, ShoppingBag, Star } from "lucide
 import { toast } from "sonner";
 import { getCategoryById, type Product } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
+import { getCurrencyConversionNote } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -42,6 +43,7 @@ export function ProductQuickViewDialog({
   const activeImage = product.images[selectedImageIdx] ?? product.images[0] ?? "";
   const wishlisted = isWishlisted(product.id);
   const isSale = Boolean(product.compareAtSar && product.compareAtSar > product.priceSar);
+  const currencyNote = getCurrencyConversionNote(storeConfig.localization.currency, locale);
 
   const handleWhatsAppEnquiry = () => {
     const num = storeConfig.business.whatsappNumber.replace(/[^\d]/g, "");
@@ -167,11 +169,14 @@ export function ProductQuickViewDialog({
                   <span>{product.inStock ? t.product.inStock : t.product.outOfStock}</span>
                 </span>
               </div>
+              {currencyNote && <p className="text-xs text-muted-foreground">{currencyNote}</p>}
             </div>
 
             <DialogDescription className="text-start text-sm leading-relaxed text-muted-foreground">
               {product.description[locale]}
             </DialogDescription>
+
+            <p className="text-xs text-muted-foreground">{t.product.demoNotice}</p>
 
             {product.specs.length > 0 && (
               <dl className="divide-y divide-border rounded-xl border border-border bg-surface text-xs">

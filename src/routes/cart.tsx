@@ -4,6 +4,7 @@ import { CheckCircle2, CreditCard, Info, Minus, Plus, ShoppingBag, Trash2 } from
 import { getStoreMetaTags } from "@/config/store-config";
 import { getProductById, type Product } from "@/data/catalog";
 import { COPY, type DemoOrder } from "@/data/store-copy";
+import { getCurrencyConversionNote } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,9 +19,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Shopping Cart & Checkout Preview",
-      description:
-        "Review cart items, adjust quantities, estimate totals, and test the frontend checkout preview.",
+      pageTitle: { en: "Shopping Cart & Checkout Preview", ar: "سلة التسوق ومعاينة الطلب" },
+      description: {
+        en: "Review cart items, adjust quantities, estimate totals, and test the frontend checkout preview.",
+        ar: "مراجعة منتجات السلة وتعديل الكميات ومعاينة ملخص الطلب التجريبي في الواجهة.",
+      },
       noIndex: true,
     }),
   }),
@@ -44,6 +47,7 @@ function CartPage() {
   } = useStore();
   const isAr = locale === "ar";
   const t = COPY[locale];
+  const currencyNote = getCurrencyConversionNote(storeConfig.localization.currency, locale);
   const freeThreshold = storeConfig.localization.freeShippingThreshold;
   const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
   const allowedCats = new Set(storeConfig.appearance.enabledCategories);
@@ -585,7 +589,7 @@ function CartPage() {
                 <div className="flex justify-between text-xs text-muted-foreground">
                   <span>
                     {isAr
-                      ? `ضريبة القيمة المضافة (${storeConfig.localization.vatPercent}٪)`
+                      ? `ضريبة القيمة المضافة (${storeConfig.localization.vatPercent}%)`
                       : `Configured VAT (${storeConfig.localization.vatPercent}%)`}
                   </span>
                   <span>
@@ -606,6 +610,7 @@ function CartPage() {
               {storeConfig.localization.vatPercent > 0 && (
                 <p className="text-xs text-muted-foreground">{t.cart.vatNote}</p>
               )}
+              {currencyNote && <p className="text-xs text-muted-foreground">{currencyNote}</p>}
               <p className="text-xs text-muted-foreground">
                 {storeConfig.policies.shipping[locale]}
               </p>

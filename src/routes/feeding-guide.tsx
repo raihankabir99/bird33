@@ -12,9 +12,11 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/feeding-guide")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Feeding & Nutrition Guide",
-      description:
-        "General companion bird feeding guide covering formulated pellets, fresh produce, safe vs unsafe foods, and hydration.",
+      pageTitle: { en: "Feeding & Nutrition Guide", ar: "دليل التغذية والطعام الآمن للطيور" },
+      description: {
+        en: "General companion bird feeding guide covering formulated pellets, fresh produce, safe vs unsafe foods, and hydration.",
+        ar: "إرشادات عامة لتغذية الطيور الأليفة تشمل الحبيبات المتوازنة والخضراوات الطازجة والأطعمة الآمنة والممنوعة.",
+      },
     }),
   }),
   component: FeedingGuidePage,
@@ -37,21 +39,21 @@ function FeedingGuidePage() {
   const foodGroups = [
     {
       title: isAr ? "الحبيبات العضوية المتوازنة" : "Formulated Organic Pellets",
-      share: isAr ? "الأساس اليومي (٦٠٪ – ٧٠٪)" : "Daily Base (60% – 70%)",
+      share: isAr ? "الأساس اليومي (60% – 70%)" : "Daily Base (60% – 70%)",
       body: isAr
         ? "توفر توزيعاً متوازناً للبروتين والفيتامينات والمعادن وتمنع الانتقائية التي تحدث مع البذور وحدها."
         : "Delivers consistent protein, vitamins, and trace minerals while reducing picky eating common with all-seed bowls.",
     },
     {
       title: isAr ? "الخضراوات الورقية والطازجة" : "Fresh Vegetables & Greens",
-      share: isAr ? "مكمل طازج (٢٠٪ – ٢٥٪)" : "Fresh Supplement (20% – 25%)",
+      share: isAr ? "مكمل طازج (20% – 25%)" : "Fresh Supplement (20% – 25%)",
       body: isAr
         ? "السبانخ، الجرجير، البروكلي، الجزر المبشور، والفلفل البارد تدعم المناعة ولمعان الريش."
         : "Leafy greens, broccoli, bell peppers, and grated carrot support immune balance and natural feather color.",
     },
     {
       title: isAr ? "البذور والمكسرات الخام" : "Seeds, Sprouts & Raw Nuts",
-      share: isAr ? "حصة محدودة (١٠٪ – ١٥٪)" : "Controlled Treats (10% – 15%)",
+      share: isAr ? "حصة محدودة (10% – 15%)" : "Controlled Treats (10% – 15%)",
       body: isAr
         ? "تُقدّم باعتدال أو كمكافأة تدريبية، خاصة اللوز الخام غير المملح أو حبوب الدخن النظيفة."
         : "Best offered as measured training rewards or variety, such as unsalted raw almonds or clean millet sprays.",

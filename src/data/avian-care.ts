@@ -25,7 +25,7 @@ export const BIRD_PROFILES: Record<string, BirdProfileMeta> = {
     productId: "p-african-grey",
     species: { en: "Congo African Grey", ar: "كاسكو أفريقي رمادي" },
     scientificName: "Psittacus erithacus",
-    age: { en: "5 months (Demo)", ar: "٥ أشهر (تجريبي)" },
+    age: { en: "5 months (Demo)", ar: "5 أشهر (تجريبي)" },
     colorMutation: { en: "Classic grey with crimson tail", ar: "رمادي كلاسيكي بذيل قرمزي" },
     diet: {
       en: "Balanced organic pellets and fresh produce",
@@ -34,7 +34,7 @@ export const BIRD_PROFILES: Record<string, BirdProfileMeta> = {
     temperament: { en: "Intelligent & observant", ar: "ذكي وهادئ الملاحظة" },
     cageRequirement: {
       en: "Spacious architectural aviary (min 76 × 52 × 132 cm)",
-      ar: "قفص مطير واسع (لا يقل عن ٧٦ × ٥٢ × ١٣٢ سم)",
+      ar: "قفص مطير واسع (لا يقل عن 76 × 52 × 132 سم)",
     },
     careOverview: {
       en: "Thrives on consistent daily interaction, foraging enrichment, and calm household routines.",
@@ -51,7 +51,7 @@ export const BIRD_PROFILES: Record<string, BirdProfileMeta> = {
     productId: "p-amazon-parrot",
     species: { en: "Yellow-Crowned Amazon", ar: "أمازوني أصفر التاج" },
     scientificName: "Amazona ochrocephala",
-    age: { en: "6 months (Demo)", ar: "٦ أشهر (تجريبي)" },
+    age: { en: "6 months (Demo)", ar: "6 أشهر (تجريبي)" },
     colorMutation: { en: "Emerald green with golden crown", ar: "أخضر زمردي بتاج ذهبي" },
     diet: {
       en: "Organic pellets, leafy greens, and controlled raw nuts",
@@ -77,13 +77,13 @@ export const BIRD_PROFILES: Record<string, BirdProfileMeta> = {
     productId: "p-sun-conure",
     species: { en: "Sun Conure", ar: "صن كنيور ذهبي" },
     scientificName: "Aratinga solstitialis",
-    age: { en: "4 months (Demo)", ar: "٤ أشهر (تجريبي)" },
+    age: { en: "4 months (Demo)", ar: "4 أشهر (تجريبي)" },
     colorMutation: { en: "Golden-orange & green wing tips", ar: "ذهبي برتقالي بأطراف أجنحة خضراء" },
     diet: { en: "Organic pellets & fresh fruit", ar: "حبيبات عضوية وفواكه طازجة" },
     temperament: { en: "Energetic & deeply affectionate", ar: "نشيط ومحب للتفاعل اليومي" },
     cageRequirement: {
       en: "Medium-to-large cage with 1.5–1.6 cm bar spacing",
-      ar: "قفص متوسط إلى كبير بمسافة قضبان ١.٥ – ١.٦ سم",
+      ar: "قفص متوسط إلى كبير بمسافة قضبان 1.5 – 1.6 سم",
     },
     careOverview: {
       en: "Bonds closely with family members and benefits from varied foraging toys and bathing mist.",
@@ -100,13 +100,13 @@ export const BIRD_PROFILES: Record<string, BirdProfileMeta> = {
     productId: "p-lutino-cockatiel",
     species: { en: "Lutino Cockatiel", ar: "كروان لوتينو" },
     scientificName: "Nymphicus hollandicus",
-    age: { en: "3.5 months (Demo)", ar: "٣.٥ أشهر (تجريبي)" },
+    age: { en: "3.5 months (Demo)", ar: "3.5 أشهر (تجريبي)" },
     colorMutation: { en: "Soft cream & pearl crest", ar: "كريمي ناعم بعرف أصفر" },
     diet: { en: "Fine pellets, clean seeds & greens", ar: "حبيبات ناعمة وبذور نظيفة وخضار" },
     temperament: { en: "Gentle & melodic whistler", ar: "لطيف وهادئ بصوت عذب" },
     cageRequirement: {
       en: "Compact dome or tabletop cage (min 46 × 40 × 68 cm, 1.2 cm spacing)",
-      ar: "قفص قبة منزلي (لا يقل عن ٤٦ × ٤٠ × ٦٨ سم، مسافة ١.٢ سم)",
+      ar: "قفص قبة منزلي (لا يقل عن 46 × 40 × 68 سم، مسافة 1.2 سم)",
     },
     careOverview: {
       en: "Ideal for first-time bird keepers; enjoys soft morning whistling and calm hand step-ups.",
@@ -123,13 +123,13 @@ export const BIRD_PROFILES: Record<string, BirdProfileMeta> = {
     productId: "p-peach-lovebird",
     species: { en: "Peach-Faced Lovebird", ar: "طائر الروز الأخضر" },
     scientificName: "Agapornis roseicollis",
-    age: { en: "3 months (Demo)", ar: "٣ أشهر (تجريبي)" },
+    age: { en: "3 months (Demo)", ar: "3 أشهر (تجريبي)" },
     colorMutation: { en: "Emerald plumage with peach cheeks", ar: "ريش أخضر مشرق ووجه وردي" },
     diet: { en: "Small-hookbill pellets & seed mix", ar: "حبيبات الببغاوات الصغيرة وخلطة بذور" },
     temperament: { en: "Curious, lively & playful", ar: "فضولي، نشيط ومحب للعب" },
     cageRequirement: {
       en: "Horizontal-bar compact cage (1.2 cm bar spacing)",
-      ar: "قفص منزلي مدمج بقضبان أفقية (مسافة ١.٢ سم)",
+      ar: "قفص منزلي مدمج بقضبان أفقية (مسافة 1.2 سم)",
     },
     careOverview: {
       en: "Loves climbing, shredding seagrass toys, and keeping active with safe natural perches.",
@@ -275,7 +275,7 @@ export const SPECIES_GUIDE: SpeciesGuideEntry[] = [
     },
     housing: {
       en: "Wide horizontal cage with 1.2 cm bar spacing",
-      ar: "قفص عريض بمسافة قضبان ١.٢ سم",
+      ar: "قفص عريض بمسافة قضبان 1.2 سم",
     },
     overview: {
       en: "One of the gentlest companion birds for apartments and families, easily recognizable by its expressive crest.",
@@ -304,7 +304,7 @@ export const SPECIES_GUIDE: SpeciesGuideEntry[] = [
     },
     housing: {
       en: "Secure compact cage with 1.2 cm spacing and chew enrichment",
-      ar: "قفص آمن بمسافة ١.٢ سم مع ألعاب مضغ طبيعية",
+      ar: "قفص آمن بمسافة 1.2 سم مع ألعاب مضغ طبيعية",
     },
     overview: {
       en: "Compact, energetic parrots that thrive when given safe foraging toys, shallow bath dishes, and consistent interaction.",
@@ -372,11 +372,11 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
       },
       {
         id: "gradual-schedule",
-        heading: { en: "A Calm 3-Week Transition", ar: "خطة تدرج هادئة خلال ٣ أسابيع" },
+        heading: { en: "A Calm 3-Week Transition", ar: "خطة تدرج هادئة خلال 3 أسابيع" },
         paragraphs: [
           {
             en: "Begin by replacing 25% of the morning bowl with pellets while keeping fresh water nearby. Increase to 50% during week two and 70% by week three, always observing daily droppings and appetite.",
-            ar: "ابدأ باستبدال ٢٥٪ من حصة الصباح بالحبيبات مع توفر الماء النقي، ثم ارفع النسبة إلى ٥٠٪ في الأسبوع الثاني و٧٠٪ في الأسبوع الثالث مع مراقبة الفضلات والشهية يومياً.",
+            ar: "ابدأ باستبدال 25% من حصة الصباح بالحبيبات مع توفر الماء النقي، ثم ارفع النسبة إلى 50% في الأسبوع الثاني و70% في الأسبوع الثالث مع مراقبة الفضلات والشهية يومياً.",
           },
         ],
       },
@@ -405,7 +405,7 @@ export const JOURNAL_ARTICLES: JournalArticle[] = [
         paragraphs: [
           {
             en: "Bar spacing should prevent a bird's head from slipping between bars. Small species such as cockatiels and lovebirds typically need 1.0–1.2 cm spacing, while medium parrots fit comfortably around 1.5–1.6 cm.",
-            ar: "يجب أن تمنع المسافة بين القضبان انحصار رأس الطائر؛ فالطيور الصغيرة كالكروان والروز تناسبها مسافة ١.٠ – ١.٢ سم، بينما تناسب الببغاوات المتوسطة مسافة ١.٥ – ١.٦ سم.",
+            ar: "يجب أن تمنع المسافة بين القضبان انحصار رأس الطائر؛ فالطيور الصغيرة كالكروان والروز تناسبها مسافة 1.0 – 1.2 سم، بينما تناسب الببغاوات المتوسطة مسافة 1.5 – 1.6 سم.",
           },
         ],
       },
@@ -534,7 +534,7 @@ export function getCageReferencePreview(input: CageRecommendationInput): CageRec
     recommendedSlugs: ["matte-white-dome-cage", "stoneware-ceramic-feeder-duo"],
     note: {
       en: "General reference preview for small birds (cockatiels & lovebirds); narrow 1.2 cm bar spacing keeps small heads safe.",
-      ar: "توصية مرجعية أولية للطيور الصغيرة (الكروان والروز)؛ المسافة الضيقة ١.٢ سم تحافظ على أمان الطائر.",
+      ar: "توصية مرجعية أولية للطيور الصغيرة (الكروان والروز)؛ المسافة الضيقة 1.2 سم تحافظ على أمان الطائر.",
     },
   };
 }

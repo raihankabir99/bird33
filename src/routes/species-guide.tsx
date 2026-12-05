@@ -22,9 +22,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/species-guide")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Species & Breed Guide",
-      description:
-        "Explore companion bird species profiles, temperament, habitat notes, diet basics, and housing needs in Arabic and English.",
+      pageTitle: { en: "Species & Breed Guide", ar: "دليل الأنواع والسلالات" },
+      description: {
+        en: "Explore companion bird species profiles, temperament, habitat notes, diet basics, and housing needs in Arabic and English.",
+        ar: "تعرّف على خصائص أنواع الطيور الأليفة وطباعها وبيئتها وأساسيات التغذية والمسكن باللغتين العربية والإنجليزية.",
+      },
     }),
   }),
   component: SpeciesGuidePage,

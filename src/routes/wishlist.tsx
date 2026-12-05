@@ -11,8 +11,11 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/wishlist")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Saved Wishlist",
-      description: "View your saved pet essentials, nutrition, habitats, and accessories.",
+      pageTitle: { en: "Saved Wishlist", ar: "قائمة المفضلة" },
+      description: {
+        en: "View your saved pet essentials, nutrition, habitats, and accessories.",
+        ar: "استعرض منتجات ومستلزمات الحيوانات الأليفة المحفوظة في قائمة المفضلة لديك.",
+      },
       noIndex: true,
     }),
   }),

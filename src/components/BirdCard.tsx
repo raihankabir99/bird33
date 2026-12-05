@@ -100,7 +100,14 @@ export function BirdCard({ bird, layout = "grid" }: BirdCardProps) {
               </>
             )}
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums inline-flex items-center gap-1 text-foreground/85">
+            <span
+              aria-label={
+                isAr
+                  ? `التقييم التجريبي ${bird.rating.toFixed(1)} من 5`
+                  : `Sample rating ${bird.rating.toFixed(1)} out of 5`
+              }
+              className="tabular-nums inline-flex items-center gap-1 text-foreground/85"
+            >
               <Star className="h-3 w-3 fill-accent-gold text-accent-gold" aria-hidden="true" />
               {bird.rating.toFixed(1)}
             </span>
@@ -129,7 +136,9 @@ export function BirdCard({ bird, layout = "grid" }: BirdCardProps) {
               bird.inStock ? "text-primary" : "text-muted-foreground",
             )}
           >
-            {bird.inStock ? t.product.inStock : t.product.outOfStock}
+            {bird.inStock
+              ? `${t.product.inStock} (${t.demoTag})`
+              : `${t.product.outOfStock} (${t.demoTag})`}
           </span>
         </div>
 

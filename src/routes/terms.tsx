@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Terms & Conditions",
-      description:
-        "Terms and conditions covering catalog pricing, preview checkout workflows, and store policies.",
+      pageTitle: { en: "Terms & Conditions", ar: "الشروط والأحكام" },
+      description: {
+        en: "Terms and conditions covering catalog pricing, preview checkout workflows, and store policies.",
+        ar: "الشروط والأحكام المتعلقة بأسعار العرض وتجربة الطلب التوضيحية وسياسات المتجر.",
+      },
     }),
   }),
   component: TermsPage,

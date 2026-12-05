@@ -22,9 +22,11 @@ import {
 export const Route = createFileRoute("/cage-guide")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Cage Size Recommendation Preview",
-      description:
-        "Interactive frontend preview to estimate recommended cage dimensions and bar spacing by bird species and count.",
+      pageTitle: { en: "Cage Size Recommendation Preview", ar: "دليل ومقاس القفص المناسب" },
+      description: {
+        en: "Interactive frontend preview to estimate recommended cage dimensions and bar spacing by bird species and count.",
+        ar: "أداة معاينة تفاعلية لتقدير الأبعاد المقترحة للقفص والمسافة الآمنة بين القضبان حسب نوع وعدد الطيور.",
+      },
     }),
   }),
   component: CageGuidePage,

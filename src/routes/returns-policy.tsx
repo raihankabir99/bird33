@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/returns-policy")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Return & Refund Policy",
-      description:
-        "Return, exchange, and hygiene guidelines for pet supplies, cages, grooming products, and accessories.",
+      pageTitle: { en: "Return & Refund Policy", ar: "سياسة الاسترجاع والاستبدال" },
+      description: {
+        en: "Return, exchange, and hygiene guidelines for pet supplies, cages, grooming products, and accessories.",
+        ar: "شروط وإرشادات الاسترجاع والاستبدال لمستلزمات الحيوانات الأليفة والأقفاص ومنتجات العناية.",
+      },
     }),
   }),
   component: ReturnsPolicyPage,

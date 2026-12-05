@@ -48,7 +48,7 @@ export const STORE_BENEFITS = [
 export const DEMO_REVIEWS = [
   {
     id: "rev-1",
-    author: { en: "Sample Customer 01", ar: "عميل تجريبي ٠١" },
+    author: { en: "Sample Customer 01", ar: "عميل تجريبي 01" },
     city: { en: "Demo City", ar: "مدينة تجريبية" },
     rating: 5,
     product: {
@@ -62,7 +62,7 @@ export const DEMO_REVIEWS = [
   },
   {
     id: "rev-2",
-    author: { en: "Sample Customer 02", ar: "عميل تجريبي ٠٢" },
+    author: { en: "Sample Customer 02", ar: "عميل تجريبي 02" },
     city: { en: "Demo City", ar: "مدينة تجريبية" },
     rating: 5,
     product: { en: "Lutino Pearl Cockatiel", ar: "كروان لوتينو أليف" },
@@ -73,7 +73,7 @@ export const DEMO_REVIEWS = [
   },
   {
     id: "rev-3",
-    author: { en: "Sample Customer 03", ar: "عميل تجريبي ٠٣" },
+    author: { en: "Sample Customer 03", ar: "عميل تجريبي 03" },
     city: { en: "Demo City", ar: "مدينة تجريبية" },
     rating: 5,
     product: {
@@ -352,7 +352,7 @@ export const COPY: Record<
       demoNotice: "Demo catalog item with illustrative studio photography and sample pricing.",
       backToShop: "Back to Shop",
       notFound: "We couldn't find that product.",
-      reviewsLabel: "reviews",
+      reviewsLabel: "sample ratings",
       zoomImage: "Enlarge product image",
       closeZoom: "Close image preview",
       imageThumb: "View image {index}",
@@ -522,7 +522,7 @@ export const COPY: Record<
       demoNotice: "منتج عرض تجريبي بصور استوديو توضيحية وأسعار قابلة للتخصيص.",
       backToShop: "العودة للمتجر",
       notFound: "لم نتمكن من العثور على هذا المنتج.",
-      reviewsLabel: "تقييم",
+      reviewsLabel: "تقييم تجريبي",
       zoomImage: "تكبير صورة المنتج",
       closeZoom: "إغلاق معاينة الصورة",
       imageThumb: "عرض الصورة {index}",

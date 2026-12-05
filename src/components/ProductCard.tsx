@@ -63,7 +63,14 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
               {category && <span className="truncate font-medium">{category.name[locale]}</span>}
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums inline-flex shrink-0 items-center gap-0.5 text-foreground/80 sm:gap-1">
+              <span
+                aria-label={
+                  isAr
+                    ? `التقييم التجريبي ${product.rating.toFixed(1)} من 5`
+                    : `Sample rating ${product.rating.toFixed(1)} out of 5`
+                }
+                className="tabular-nums inline-flex shrink-0 items-center gap-0.5 text-foreground/80 sm:gap-1"
+              >
                 <Star className="h-3 w-3 fill-accent-gold text-accent-gold" aria-hidden="true" />
                 {product.rating.toFixed(1)}
               </span>
@@ -100,11 +107,9 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
               </span>
             )}
           </div>
-          {!product.inStock && (
-            <span className="text-[11px] font-medium text-muted-foreground sm:text-xs">
-              {t.product.outOfStock}
-            </span>
-          )}
+          <span className="text-[11px] font-medium text-muted-foreground sm:text-xs">
+            {product.inStock ? t.demoTag : `${t.product.outOfStock} · ${t.demoTag}`}
+          </span>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">

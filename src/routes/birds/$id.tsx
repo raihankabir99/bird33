@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Expand, FileText, GitCompareArrows, Heart, ShoppingBag, Star } from "lucide-react";
 import { toast } from "sonner";
-import { getStoreMetaTags } from "@/config/store-config";
+import { buildProductJsonLd, getStoreMetaTags, resolveMetaLocale } from "@/config/store-config";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { BIRD_PROFILES, getBirdByIdOrSlug, getBirdProducts } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
+import { getCurrencyConversionNote } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -23,12 +24,27 @@ export const Route = createFileRoute("/birds/$id")({
   },
   head: ({ loaderData }) => {
     const bird = loaderData?.bird;
-    const pageTitle = bird ? bird.name.en : "Bird Profile";
+    const metaLocale = resolveMetaLocale();
+    const pageTitle = bird ? bird.name : { en: "Bird Profile", ar: "ملف الطائر" };
     const description = bird
-      ? bird.shortDescription.en
-      : "Companion bird profile and care guidance.";
+      ? bird.shortDescription
+      : {
+          en: "Companion bird profile and care guidance.",
+          ar: "ملف تعريفي للطائر الأليف مع إرشادات العناية والتغذية.",
+        };
+    const birdSchema = bird ? buildProductJsonLd(bird, metaLocale) : null;
     return {
-      meta: getStoreMetaTags({ pageTitle, description, ogType: "product" }),
+      meta: getStoreMetaTags({ pageTitle, description, ogType: "product", locale: metaLocale }),
+      ...(birdSchema
+        ? {
+            scripts: [
+              {
+                type: "application/ld+json",
+                children: birdSchema,
+              },
+            ],
+          }
+        : {}),
     };
   },
   component: BirdDetailPage,
@@ -81,6 +97,7 @@ function BirdDetailPage() {
   const activeImage = bird.images[selectedImageIdx] ?? bird.images[0] ?? "";
   const wishlisted = isWishlisted(bird.id);
   const compared = isCompared(bird.id);
+  const currencyNote = getCurrencyConversionNote(storeConfig.localization.currency, locale);
   const hiddenSet = new Set(storeConfig.appearance.hiddenProductIds);
   const relatedBirds = getBirdProducts()
     .filter((item) => item.id !== bird.id && !hiddenSet.has(item.id))
@@ -231,14 +248,16 @@ function BirdDetailPage() {
                 )}
               >
                 {bird.inStock && <Check className="h-4 w-4" aria-hidden="true" />}
-                {bird.inStock ? t.product.inStock : t.product.outOfStock}
+                {bird.inStock ? t.product.inStock : t.product.outOfStock} · {t.demoTag}
               </span>
             </div>
+            {currencyNote && <p className="text-xs text-muted-foreground">{currencyNote}</p>}
           </div>
 
           <p className="text-base leading-relaxed text-muted-foreground">
             {bird.description[locale]}
           </p>
+          <p className="text-xs text-muted-foreground">{t.product.demoNotice}</p>
 
           {/* Primary Actions */}
           <div className="grid gap-3 sm:grid-cols-2">

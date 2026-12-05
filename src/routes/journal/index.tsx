@@ -14,9 +14,11 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/journal/")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Pet & Avian Care Journal",
-      description:
-        "Read bilingual sample pet and avian care guides covering nutrition, cage sizing, hydration, and daily enrichment.",
+      pageTitle: { en: "Pet & Avian Care Journal", ar: "مجلة العناية بالحيوانات والطيور" },
+      description: {
+        en: "Read bilingual sample pet and avian care guides covering nutrition, cage sizing, hydration, and daily enrichment.",
+        ar: "اقرأ أدلة العناية الإرشادية باللغتين حول التغذية السليمة وتهيئة الأقفاص وترطيب الريش والتحفيز اليومي.",
+      },
     }),
   }),
   component: JournalIndexPage,
@@ -76,12 +78,12 @@ function JournalIndexPage() {
           </span>
         </div>
         <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          {isAr ? "مجلة العناية بالطيور" : "Avian Care Journal & Guides"}
+          {isAr ? "مجلة العناية بالحيوانات والطيور" : "Pet & Avian Care Journal"}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {isAr
-            ? "مقالات عملية باللغتين العربية والإنجليزية حول التغذية السليمة، أقطار المجاثم، ترطيب الريش في المناخ الجاف، والتحفيز اليومي."
-            : "Bilingual practical articles on transitioning to organic pellets, safe perch setup, dry-climate hydration, and calm enrichment."}
+            ? "مقالات إرشادية باللغتين العربية والإنجليزية — تركز نماذج العرض الحالية على تغذية الطيور، أقطار المجاثم، ترطيب الريش في المناخ الجاف، والتحفيز اليومي."
+            : "Bilingual practical articles — current sample guides cover avian pellet transitions, safe perch setup, dry-climate hydration, and calm enrichment."}
         </p>
       </header>
 

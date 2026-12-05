@@ -12,9 +12,14 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/bird-health")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Bird Health & Wellness Information",
-      description:
-        "Educational overview of daily avian hygiene, safe home environments, and warning signs requiring qualified veterinary care.",
+      pageTitle: {
+        en: "Bird Health & Wellness Information",
+        ar: "معلومات صحة الطيور والوقاية اليومية",
+      },
+      description: {
+        en: "Educational overview of daily avian hygiene, safe home environments, and warning signs requiring qualified veterinary care.",
+        ar: "معلومات تثقيفية عامة حول النظافة اليومية للطيور وسلامة البيئة المنزلية والمؤشرات التي تستدعي طبيباً بيطرياً.",
+      },
     }),
   }),
   component: BirdHealthPage,
@@ -50,7 +55,7 @@ function BirdHealthPage() {
       icon: HeartPulse,
       title: isAr ? "الراحة وساعات النوم" : "Restful Sleep & Calm Routine",
       body: isAr
-        ? "تحتاج معظم الببغاوات إلى ١٠ – ١٢ ساعة من الهدوء الليلي في غرفة هادئة بعيدة عن الإضاءة الساطعة."
+        ? "تحتاج معظم الببغاوات إلى 10 – 12 ساعة من الهدوء الليلي في غرفة هادئة بعيدة عن الإضاءة الساطعة."
         : "Most companion parrots benefit from 10–12 hours of quiet, darkened rest each night to regulate mood and immunity.",
     },
   ];

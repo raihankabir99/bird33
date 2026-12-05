@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark, Clock, Info, Share2 } from "lucide-react";
 import { toast } from "sonner";
-import { getStoreMetaTags } from "@/config/store-config";
+import { buildArticleJsonLd, getStoreMetaTags, resolveMetaLocale } from "@/config/store-config";
 import { JOURNAL_ARTICLES } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
@@ -17,12 +17,32 @@ export const Route = createFileRoute("/journal/$slug")({
   },
   head: ({ loaderData }) => {
     const article = loaderData?.article;
-    const pageTitle = article ? `${article.title.en} — Journal` : "Guide Not Found";
+    const metaLocale = resolveMetaLocale();
+    const pageTitle = article
+      ? {
+          en: `${article.title.en} — Journal`,
+          ar: `${article.title.ar} — مجلة العناية`,
+        }
+      : { en: "Guide Not Found", ar: "المقال غير موجود" };
     const description = article
-      ? article.excerpt.en
-      : "Explore avian and pet care guides and educational articles.";
+      ? article.excerpt
+      : {
+          en: "Explore avian and pet care guides and educational articles.",
+          ar: "استكشف أدلة ومقالات العناية التثقيفية للطيور والحيوانات الأليفة.",
+        };
+    const articleSchema = article ? buildArticleJsonLd(article, metaLocale) : null;
     return {
-      meta: getStoreMetaTags({ pageTitle, description, ogType: "article" }),
+      meta: getStoreMetaTags({ pageTitle, description, ogType: "article", locale: metaLocale }),
+      ...(articleSchema
+        ? {
+            scripts: [
+              {
+                type: "application/ld+json",
+                children: articleSchema,
+              },
+            ],
+          }
+        : {}),
     };
   },
   component: JournalArticlePage,

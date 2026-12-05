@@ -408,7 +408,7 @@ export function AdminLivePreview() {
                       </div>
                     </div>
                     <span className="shrink-0 text-[10px] font-medium text-primary">
-                      {previewIsAr ? "٤ أدلة" : "4 Guides"}
+                      {previewIsAr ? "4 أدلة" : "4 Guides"}
                     </span>
                   </div>
                 );

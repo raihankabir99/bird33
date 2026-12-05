@@ -13,9 +13,10 @@ import {
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { toast } from "sonner";
-import { getStoreMetaTags } from "@/config/store-config";
+import { buildProductJsonLd, getStoreMetaTags, resolveMetaLocale } from "@/config/store-config";
 import { getCategoryById, getProductBySlug, PRODUCTS } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
+import { getCurrencyConversionNote } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -33,30 +34,21 @@ export const Route = createFileRoute("/product/$slug")({
   },
   head: ({ loaderData }) => {
     const product = loaderData?.product;
-    const pageTitle = product ? product.name.en : "Product Unavailable";
+    const metaLocale = resolveMetaLocale();
+    const pageTitle = product
+      ? product.name
+      : { en: "Product Unavailable", ar: "المنتج غير متوفر" };
     const description = product
-      ? `${product.shortDescription.en}`
-      : "Explore curated pet food, beds, cages, grooming, and accessories.";
+      ? product.shortDescription
+      : {
+          en: "Explore curated pet food, beds, cages, grooming, and accessories.",
+          ar: "تصفح أغذية الحيوانات الأليفة والأسرّة والأقفاص ومستلزمات العناية والإكسسوارات.",
+        };
 
-    const productSchema = product
-      ? JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "Product",
-          name: product.name.en,
-          description: product.shortDescription.en,
-          offers: {
-            "@type": "Offer",
-            priceCurrency: "SAR",
-            price: product.priceSar,
-            availability: product.inStock
-              ? "https://schema.org/InStock"
-              : "https://schema.org/OutOfStock",
-          },
-        })
-      : null;
+    const productSchema = product ? buildProductJsonLd(product, metaLocale) : null;
 
     return {
-      meta: getStoreMetaTags({ pageTitle, description, ogType: "product" }),
+      meta: getStoreMetaTags({ pageTitle, description, ogType: "product", locale: metaLocale }),
       ...(productSchema
         ? {
             scripts: [
@@ -131,6 +123,7 @@ function ProductDetailPage() {
   const activeImage = product.images[selectedImageIdx] ?? product.images[0] ?? "";
   const wishlisted = isWishlisted(product.id);
   const isSale = Boolean(product.compareAtSar && product.compareAtSar > product.priceSar);
+  const currencyNote = getCurrencyConversionNote(storeConfig.localization.currency, locale);
 
   const handleWhatsAppEnquiry = () => {
     const num = storeConfig.business.whatsappNumber.replace(/[^\d]/g, "");
@@ -287,6 +280,7 @@ function ProductDetailPage() {
                 </span>
               )}
             </div>
+            {currencyNote && <p className="text-xs text-muted-foreground">{currencyNote}</p>}
 
             <p
               className={cn(
@@ -295,7 +289,9 @@ function ProductDetailPage() {
               )}
             >
               {product.inStock && <Check className="h-4 w-4" aria-hidden="true" />}
-              <span>{product.inStock ? t.product.inStock : t.product.outOfStock}</span>
+              <span>
+                {product.inStock ? t.product.inStock : t.product.outOfStock} · {t.demoTag}
+              </span>
             </p>
           </div>
 
@@ -399,9 +395,10 @@ function ProductDetailPage() {
                   </div>
                 ))}
               </dl>
-              <p className="text-xs text-muted-foreground">{t.product.demoNotice}</p>
             </div>
           )}
+
+          <p className="text-xs text-muted-foreground">{t.product.demoNotice}</p>
         </div>
       </div>
 

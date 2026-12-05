@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
     meta: getStoreMetaTags({
-      pageTitle: "Privacy Policy",
-      description:
-        "Frontend privacy notice detailing browser-local storage for cart, wishlist, and browsing preferences.",
+      pageTitle: { en: "Privacy Policy", ar: "سياسة الخصوصية" },
+      description: {
+        en: "Frontend privacy notice detailing browser-local storage for cart, wishlist, and browsing preferences.",
+        ar: "إشعار الخصوصية الخاص بواجهة المتجر وتوضيح حفظ السلة والمفضلة وتفضيلات التصفح محلياً بالمتصفح.",
+      },
     }),
   }),
   component: PrivacyPolicyPage,
