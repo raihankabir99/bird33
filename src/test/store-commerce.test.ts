@@ -3,6 +3,7 @@ import { CATEGORIES, PRODUCTS } from "@/data/catalog";
 import {
   DEFAULT_SECTION_ORDER,
   DEFAULT_STORE_CONFIG,
+  getStoreMetaTags,
   isValidExternalUrl,
   isValidImageSourceUrl,
   resolveOrderedCategories,
@@ -86,5 +87,16 @@ describe("White-label pet store commerce rules", () => {
     expect(isValidImageSourceUrl("not-a-valid-url")).toBe(false);
     expect(isValidExternalUrl("https://instagram.com/nestia")).toBe(true);
     expect(isValidExternalUrl("ftp://invalid.example")).toBe(false);
+  });
+
+  it("builds consistent OpenGraph, Twitter, and noindex metadata via getStoreMetaTags", () => {
+    const publicMeta = getStoreMetaTags({ pageTitle: "Shop All", description: "Browse NESTIA" });
+    expect(publicMeta).toContainEqual({ title: "Shop All — NESTIA" });
+    expect(publicMeta).toContainEqual({ name: "twitter:title", content: "Shop All — NESTIA" });
+    expect(publicMeta).toContainEqual({ name: "twitter:description", content: "Browse NESTIA" });
+    expect(publicMeta.some((entry) => "name" in entry && entry.name === "robots")).toBe(false);
+
+    const adminMeta = getStoreMetaTags({ pageTitle: "Admin", noIndex: true });
+    expect(adminMeta).toContainEqual({ name: "robots", content: "noindex, nofollow" });
   });
 });

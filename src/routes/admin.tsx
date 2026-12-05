@@ -371,7 +371,7 @@ function AdminDashboardPage() {
                 asChild
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1.5 text-xs whitespace-nowrap"
+                className="h-9 gap-1.5 text-xs whitespace-nowrap"
               >
                 <Link to="/">
                   <span className="hidden sm:inline">

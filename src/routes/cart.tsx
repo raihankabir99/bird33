@@ -393,10 +393,14 @@ function CartPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <span className="text-xs font-medium text-foreground">
+                  <span id="delivery-option-label" className="text-xs font-medium text-foreground">
                     {isAr ? "طريقة الاستلام" : "Delivery Option"}
                   </span>
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div
+                    role="group"
+                    aria-labelledby="delivery-option-label"
+                    className="grid gap-3 sm:grid-cols-2"
+                  >
                     <button
                       type="button"
                       aria-pressed={deliveryMethod === "delivery"}
@@ -462,14 +466,21 @@ function CartPage() {
                 {enabledPayments.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-foreground">
+                      <span
+                        id="payment-option-label"
+                        className="text-xs font-medium text-foreground"
+                      >
                         {isAr
                           ? "وسائل الدفع المفعّلة للعرض"
                           : "Configured Payment Options (Preview)"}
                       </span>
                       <CreditCard className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     </div>
-                    <div className="grid gap-2.5 sm:grid-cols-3">
+                    <div
+                      role="group"
+                      aria-labelledby="payment-option-label"
+                      className="grid gap-2.5 sm:grid-cols-3"
+                    >
                       {enabledPayments.map((opt) => (
                         <button
                           key={opt.id}

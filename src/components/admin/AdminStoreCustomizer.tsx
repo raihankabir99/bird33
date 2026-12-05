@@ -488,6 +488,18 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                 {isAr ? "ملف الشعار" : "Brand Logo Asset"}
               </p>
               <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-2.5 rounded-lg border border-border bg-surface/60 px-2.5 py-1.5">
+                  <BrandLogo size="lg" />
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    {storeConfig.identity.logoMode === "icon"
+                      ? isAr
+                        ? "أيقونة بديلة"
+                        : "Icon Mark"
+                      : isAr
+                        ? "صورة الشعار"
+                        : "Image Logo"}
+                  </span>
+                </div>
                 <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-4 text-xs font-medium text-foreground hover:bg-surface-strong">
                   <Upload className="h-4 w-4 text-primary" aria-hidden="true" />
                   <span>{isAr ? "رفع شعار مخصص" : "Upload Custom Logo"}</span>
@@ -1167,7 +1179,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                           aria-label={
                             isAr ? `تحريك ${cat.name.ar} للأعلى` : `Move ${cat.name.en} up`
                           }
-                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex h-9 w-9 sm:h-8 sm:w-8 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -1178,7 +1190,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                           aria-label={
                             isAr ? `تحريك ${cat.name.ar} للأسفل` : `Move ${cat.name.en} down`
                           }
-                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex h-9 w-9 sm:h-8 sm:w-8 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -1259,18 +1271,18 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                         disabled={idx === 0}
                         onClick={() => handleMoveSection(secKey, -1)}
                         aria-label={isAr ? `تحريك ${label.ar} للأعلى` : `Move ${label.en} up`}
-                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border bg-surface text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-9 w-9 sm:h-8 sm:w-8 cursor-pointer items-center justify-center rounded-md border border-border bg-surface text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                       >
-                        <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                        <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         disabled={idx === orderedSections.length - 1}
                         onClick={() => handleMoveSection(secKey, 1)}
                         aria-label={isAr ? `تحريك ${label.ar} للأسفل` : `Move ${label.en} down`}
-                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border bg-surface text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-9 w-9 sm:h-8 sm:w-8 cursor-pointer items-center justify-center rounded-md border border-border bg-surface text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                       >
-                        <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                        <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                       <Switch
                         checked={enabled}
@@ -1351,11 +1363,13 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
   }
 
   if (mode === "business") {
+    const emailTrimmed = storeConfig.business.email.trim();
+    const invalidEmail = Boolean(emailTrimmed) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed);
     const missingContactFields =
       storeConfig.business.showContactDetails &&
       (!storeConfig.business.phone.trim() ||
         !storeConfig.business.whatsappNumber.trim() ||
-        !storeConfig.business.email.trim());
+        !emailTrimmed);
     const invalidMapsUrl = !isValidExternalUrl(storeConfig.business.googleMapsUrl);
     const invalidIgUrl = !isValidExternalUrl(storeConfig.business.instagramUrl);
     const invalidXUrl = !isValidExternalUrl(storeConfig.business.xUrl);
@@ -1372,6 +1386,13 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                 ? "تُحدّث هذه البيانات مباشرة في صفحة تواصل معنا والتذييل وزر الواتساب السريع."
                 : "Updates reflect directly in the footer, Contact page, and floating WhatsApp shortcut."}
             </p>
+            {formattedSaveTime && (
+              <p className="tabular-nums mt-1 text-[11px] font-medium text-primary">
+                {isAr
+                  ? `آخر حفظ محلي: ${formattedSaveTime}`
+                  : `Last local update: ${formattedSaveTime}`}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -1408,7 +1429,11 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
           </div>
         </div>
 
-        {(missingContactFields || invalidMapsUrl || invalidIgUrl || invalidXUrl) && (
+        {(missingContactFields ||
+          invalidEmail ||
+          invalidMapsUrl ||
+          invalidIgUrl ||
+          invalidXUrl) && (
           <div
             role="alert"
             className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-xs text-destructive"
@@ -1420,6 +1445,13 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                   {isAr
                     ? "تم تفعيل عرض بيانات التواصل بينما أحد حقول الهاتف أو الواتساب أو البريد الإلكتروني فارغ."
                     : "Public contact visibility is enabled while phone, WhatsApp, or email is blank."}
+                </p>
+              )}
+              {invalidEmail && (
+                <p>
+                  {isAr
+                    ? "صيغة البريد الإلكتروني غير صحيحة (مثال: name@domain.com)."
+                    : "Please enter a valid email address format (e.g. name@domain.com)."}
                 </p>
               )}
               {(invalidMapsUrl || invalidIgUrl || invalidXUrl) && (
@@ -1476,6 +1508,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               id="adm-biz-email"
               dir="ltr"
               type="email"
+              aria-invalid={invalidEmail}
               value={storeConfig.business.email}
               onChange={(e) =>
                 updateStoreConfig((prev) => ({
@@ -1682,15 +1715,33 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
   if (mode === "localization") {
     return (
       <section className="space-y-6 rounded-xl border border-border bg-card p-5 sm:p-6">
-        <div className="border-b border-border pb-4">
-          <h2 className="font-display text-lg font-semibold text-foreground">
-            {isAr ? "اللغات والعملة وقواعد التوصيل" : "Languages, Currency & Delivery Rules"}
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {isAr
-              ? "تحكم في اللغات المفعّلة بالمتجر، العملة، وحد التوصيل المجاني."
-              : "Configure enabled storefront languages, display currency, and delivery thresholds."}
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-foreground">
+              {isAr ? "اللغات والعملة وقواعد التوصيل" : "Languages, Currency & Delivery Rules"}
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {isAr
+                ? "تحكم في اللغات المفعّلة بالمتجر، العملة، وحد التوصيل المجاني."
+                : "Configure enabled storefront languages, display currency, and delivery thresholds."}
+            </p>
+            {formattedSaveTime && (
+              <p className="tabular-nums mt-1 text-[11px] font-medium text-primary">
+                {isAr
+                  ? `آخر حفظ محلي: ${formattedSaveTime}`
+                  : `Last local update: ${formattedSaveTime}`}
+              </p>
+            )}
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={confirmLocalSave}
+            className="h-10 gap-2 bg-primary px-4 text-primary-foreground hover:bg-primary-hover"
+          >
+            <Save className="h-4 w-4" aria-hidden="true" />
+            <span>{isAr ? "تأكيد الحفظ" : "Save Locally"}</span>
+          </Button>
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2">
@@ -1861,15 +1912,33 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
 
   return (
     <section className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6">
-      <div className="border-b border-border pb-4">
-        <h2 className="font-display text-lg font-semibold text-foreground">
-          {isAr ? "سياسات المتجر القابلة للتعديل" : "Store Policies Editor"}
-        </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {isAr
-            ? "تنعكس التعديلات فوراً على صفحات الشحن والاسترجاع والخصوصية والشروط العامة."
-            : "Edits update the public Shipping, Returns, Privacy, and Terms pages immediately."}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+        <div>
+          <h2 className="font-display text-lg font-semibold text-foreground">
+            {isAr ? "سياسات المتجر القابلة للتعديل" : "Store Policies Editor"}
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {isAr
+              ? "تنعكس التعديلات فوراً على صفحات الشحن والاسترجاع والخصوصية والشروط العامة."
+              : "Edits update the public Shipping, Returns, Privacy, and Terms pages immediately."}
+          </p>
+          {formattedSaveTime && (
+            <p className="tabular-nums mt-1 text-[11px] font-medium text-primary">
+              {isAr
+                ? `آخر حفظ محلي: ${formattedSaveTime}`
+                : `Last local update: ${formattedSaveTime}`}
+            </p>
+          )}
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          onClick={confirmLocalSave}
+          className="h-10 gap-2 bg-primary px-4 text-primary-foreground hover:bg-primary-hover"
+        >
+          <Save className="h-4 w-4" aria-hidden="true" />
+          <span>{isAr ? "تأكيد الحفظ" : "Save Locally"}</span>
+        </Button>
       </div>
 
       <div className="space-y-4">

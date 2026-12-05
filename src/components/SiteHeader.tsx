@@ -96,7 +96,7 @@ export function SiteHeader() {
               type="button"
               variant="ghost"
               size="icon"
-              className="h-10 w-10 shrink-0 lg:hidden"
+              className="h-9 w-9 shrink-0 sm:h-10 sm:w-10 lg:hidden"
               aria-label={t.nav.openMenu}
               onClick={() => setMobileMenuOpen(true)}
             >
@@ -104,9 +104,9 @@ export function SiteHeader() {
             </Button>
             <Link
               to="/"
-              className="inline-flex min-w-0 items-center gap-2 font-display text-base font-semibold tracking-tight text-foreground sm:gap-2.5 sm:text-xl lg:shrink-0"
+              className="inline-flex min-w-0 items-center gap-1.5 font-display text-base font-semibold tracking-tight text-foreground sm:gap-2.5 sm:text-xl lg:shrink-0"
             >
-              <BrandLogo size="md" />
+              <BrandLogo size="sm" className="sm:h-10 sm:w-10" />
               <span className="truncate">{storeConfig.identity.name[locale]}</span>
             </Link>
           </div>
@@ -228,7 +228,7 @@ export function SiteHeader() {
                 type="button"
                 onClick={toggleLocale}
                 aria-label={t.nav.languageSwitch}
-                className="inline-flex h-10 min-w-[2.5rem] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface whitespace-nowrap"
+                className="inline-flex h-9 min-w-[2.25rem] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-surface whitespace-nowrap sm:h-10 sm:min-w-[2.5rem] sm:px-2"
               >
                 <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
                 <span className="text-[11px] font-semibold sm:hidden">{isAr ? "EN" : "ع"}</span>
@@ -242,7 +242,7 @@ export function SiteHeader() {
               size="icon"
               aria-label={t.nav.searchToggle}
               aria-expanded={searchBarOpen}
-              className="h-10 w-10"
+              className="h-9 w-9 sm:h-10 sm:w-10"
               onClick={() => setSearchBarOpen((prev) => !prev)}
             >
               {searchBarOpen ? (
@@ -257,7 +257,7 @@ export function SiteHeader() {
               variant="ghost"
               size="icon"
               aria-label={`${t.nav.wishlist} (${wishlist.length})`}
-              className="relative h-10 w-10"
+              className="relative h-9 w-9 sm:h-10 sm:w-10"
             >
               <Link to="/wishlist">
                 <Heart
@@ -295,7 +295,7 @@ export function SiteHeader() {
               variant="ghost"
               size="icon"
               aria-label={`${t.nav.cart} (${cartCount})`}
-              className="relative h-10 w-10"
+              className="relative h-9 w-9 sm:h-10 sm:w-10"
               onClick={() => setCartOpen(true)}
             >
               <ShoppingBag className="h-5 w-5" aria-hidden="true" />
@@ -323,14 +323,14 @@ export function SiteHeader() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t.nav.searchPlaceholder}
                   aria-label={t.shop.searchLabel}
-                  className="h-11 rounded-lg bg-background ps-9 pe-28 text-sm"
+                  className="h-11 rounded-lg bg-background ps-9 pe-24 text-sm"
                 />
                 {query.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
                     aria-label={isAr ? "مسح البحث" : "Clear search"}
-                    className="absolute top-1/2 end-20 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                    className="absolute top-1/2 end-16 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -338,9 +338,9 @@ export function SiteHeader() {
                 <Button
                   type="submit"
                   size="sm"
-                  className="absolute top-1.5 end-1.5 h-8 bg-primary text-primary-foreground hover:bg-primary-hover"
+                  className="absolute top-1.5 end-1.5 h-8 bg-primary px-3 text-primary-foreground hover:bg-primary-hover"
                 >
-                  {t.nav.shop}
+                  {isAr ? "بحث" : "Search"}
                 </Button>
               </form>
 

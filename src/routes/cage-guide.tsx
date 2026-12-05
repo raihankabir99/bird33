@@ -119,10 +119,10 @@ function CageGuidePage() {
           </div>
 
           <div className="space-y-2">
-            <span className="text-sm font-medium text-foreground">
+            <span id="bird-count-label" className="text-sm font-medium text-foreground">
               {isAr ? "عدد الطيور في القفص" : "Number of Birds"}
             </span>
-            <div className="grid grid-cols-3 gap-2">
+            <div role="group" aria-labelledby="bird-count-label" className="grid grid-cols-3 gap-2">
               {[1, 2, 3].map((count) => (
                 <button
                   key={count}

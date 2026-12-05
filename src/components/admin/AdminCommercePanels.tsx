@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { resolveOrderedCategories } from "@/config/store-config";
 import { BIRD_PROFILES, getBirdProducts, JOURNAL_ARTICLES } from "@/data/avian-care";
 import { CATEGORIES, getCategoryById, PRODUCTS, type CategoryId } from "@/data/catalog";
 import { COPY, DEMO_REVIEWS, type DemoOrder } from "@/data/store-copy";
@@ -238,12 +239,28 @@ export function ProductsPanel() {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [catFilter, setCatFilter] = useState<string>("all");
+  const [stockFilter, setStockFilter] = useState<"all" | "in-stock" | "out-of-stock">("all");
   const [pageIndex, setPageIndex] = useState(1);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [draftTitle, setDraftTitle] = useState("");
   const [deleteTargetLabel, setDeleteTargetLabel] = useState<string | null>(null);
 
   const birdProducts = useMemo(() => getBirdProducts(), []);
+  const orderedCategories = useMemo(
+    () =>
+      resolveOrderedCategories(
+        CATEGORIES,
+        storeConfig.appearance.categoryOrder,
+        storeConfig.appearance.enabledCategories,
+        storeConfig.appearance.categoryImages,
+        true,
+      ),
+    [
+      storeConfig.appearance.categoryOrder,
+      storeConfig.appearance.enabledCategories,
+      storeConfig.appearance.categoryImages,
+    ],
+  );
   const hiddenSet = useMemo(
     () => new Set(storeConfig.appearance.hiddenProductIds),
     [storeConfig.appearance.hiddenProductIds],
@@ -253,14 +270,20 @@ export function ProductsPanel() {
     const q = searchQuery.trim().toLowerCase();
     return PRODUCTS.filter((p) => {
       if (catFilter !== "all" && p.category !== catFilter) return false;
+      if (stockFilter === "in-stock" && !p.inStock) return false;
+      if (stockFilter === "out-of-stock" && p.inStock) return false;
       if (!q) return true;
       return `${p.name.en} ${p.name.ar} ${p.category} ${p.slug}`.toLowerCase().includes(q);
     });
-  }, [searchQuery, catFilter]);
+  }, [searchQuery, catFilter, stockFilter]);
 
   const pageSize = 6;
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
-  const pagedProducts = filteredProducts.slice((pageIndex - 1) * pageSize, pageIndex * pageSize);
+  const safePageIndex = Math.min(pageIndex, totalPages);
+  const pagedProducts = filteredProducts.slice(
+    (safePageIndex - 1) * pageSize,
+    safePageIndex * pageSize,
+  );
 
   const toggleProductVisibility = (productId: string) => {
     updateStoreConfig((prev) => {
@@ -369,31 +392,180 @@ export function ProductsPanel() {
               )}
             </div>
 
-            <div className="relative">
-              <select
-                aria-label={isAr ? "تصفية بالقسم" : "Filter by category"}
-                value={catFilter}
-                onChange={(e) => {
-                  setCatFilter(e.target.value);
-                  setPageIndex(1);
-                }}
-                className="h-10 cursor-pointer appearance-none rounded-md border border-input bg-background ps-3 pe-8 text-xs text-foreground"
-              >
-                <option value="all">{isAr ? "جميع الأقسام" : "All Categories"}</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name[locale]}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute top-1/2 end-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <select
+                  aria-label={isAr ? "تصفية بالمخزون" : "Filter by stock"}
+                  value={stockFilter}
+                  onChange={(e) => {
+                    setStockFilter(e.target.value as "all" | "in-stock" | "out-of-stock");
+                    setPageIndex(1);
+                  }}
+                  className="h-10 cursor-pointer appearance-none rounded-md border border-input bg-background ps-3 pe-8 text-xs text-foreground"
+                >
+                  <option value="all">{isAr ? "كل حالات المخزون" : "All Stock Status"}</option>
+                  <option value="in-stock">{isAr ? "متوفر فقط" : "In Stock Only"}</option>
+                  <option value="out-of-stock">{isAr ? "غير متوفر" : "Out of Stock"}</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute top-1/2 end-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="relative">
+                <select
+                  aria-label={isAr ? "تصفية بالقسم" : "Filter by category"}
+                  value={catFilter}
+                  onChange={(e) => {
+                    setCatFilter(e.target.value);
+                    setPageIndex(1);
+                  }}
+                  className="h-10 cursor-pointer appearance-none rounded-md border border-input bg-background ps-3 pe-8 text-xs text-foreground"
+                >
+                  <option value="all">{isAr ? "جميع الأقسام" : "All Categories"}</option>
+                  {orderedCategories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name[locale]}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute top-1/2 end-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {tab === "inventory" && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3.5 py-2.5 text-xs text-muted-foreground">
+              <span>
+                {isAr
+                  ? "متابعة حالة التوفر والتحكم السريع بإخفاء أو إظهار المنتجات في المتجر."
+                  : "Review catalog availability and toggle storefront visibility per SKU."}
+              </span>
+              <span className="tabular-nums font-medium text-foreground">
+                {PRODUCTS.filter((p) => p.inStock).length} {isAr ? "متوفر" : "in stock"} ·{" "}
+                {PRODUCTS.filter((p) => !p.inStock).length} {isAr ? "منتهي" : "out of stock"}
+              </span>
+            </div>
+          )}
+
+          {/* Mobile Card List (avoids wide table squeeze below md) */}
+          <div className="space-y-3 md:hidden">
+            {pagedProducts.length === 0 ? (
+              <div className="rounded-xl border border-border bg-surface/50 px-4 py-10 text-center">
+                <p className="text-sm font-semibold text-foreground">
+                  {isAr ? "لا توجد منتجات مطابقة" : "No matching products found"}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {isAr
+                    ? "جرّب تعديل كلمة البحث أو الفلاتر."
+                    : "Try adjusting your search query or filters."}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setCatFilter("all");
+                    setStockFilter("all");
+                    setPageIndex(1);
+                  }}
+                  className="mt-4 h-9 bg-background"
+                >
+                  {isAr ? "إعادة ضبط الفلاتر" : "Reset Filters"}
+                </Button>
+              </div>
+            ) : (
+              pagedProducts.map((item) => {
+                const hidden = hiddenSet.has(item.id);
+                const catLabel = getCategoryById(item.category)?.name[locale] ?? item.category;
+                return (
+                  <div
+                    key={`${item.id}-mobile`}
+                    className="space-y-3 rounded-xl border border-border bg-background p-3.5"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-surface">
+                        <StoreImage
+                          src={item.images[0] ?? ""}
+                          alt={item.name[locale]}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <p className="line-clamp-2 text-sm font-medium text-foreground">
+                          {item.name[locale]}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {catLabel} ·{" "}
+                          <span className={item.inStock ? "text-primary" : "text-destructive"}>
+                            {item.inStock
+                              ? isAr
+                                ? "متوفر"
+                                : "In Stock"
+                              : isAr
+                                ? "غير متوفر"
+                                : "Out"}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
+                      <span className="tabular-nums text-sm font-semibold text-foreground">
+                        {formatPrice(item.priceSar)}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          aria-pressed={!hidden}
+                          aria-label={
+                            isAr
+                              ? `${hidden ? "إظهار" : "إخفاء"} ${item.name.ar}`
+                              : `${hidden ? "Show" : "Hide"} ${item.name.en}`
+                          }
+                          onClick={() => toggleProductVisibility(item.id)}
+                          className={cn(
+                            "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors",
+                            hidden
+                              ? "border-border bg-surface text-muted-foreground"
+                              : "border-primary/30 bg-card text-primary",
+                          )}
+                        >
+                          {hidden ? (
+                            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          <span>
+                            {hidden ? (isAr ? "مخفي" : "Hidden") : isAr ? "ظاهر" : "Live"}
+                          </span>
+                        </button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setDeleteTargetLabel(item.name[locale])}
+                          aria-label={
+                            isAr ? `معاينة حذف ${item.name.ar}` : `Preview delete ${item.name.en}`
+                          }
+                          className="h-9 w-9 text-muted-foreground hover:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full border-collapse text-start text-sm">
               <thead>
                 <tr className="border-b border-border text-xs text-muted-foreground">
@@ -428,6 +600,7 @@ export function ProductsPanel() {
                         onClick={() => {
                           setSearchQuery("");
                           setCatFilter("all");
+                          setStockFilter("all");
                           setPageIndex(1);
                         }}
                         className="mt-4 h-9 bg-background"
@@ -443,7 +616,16 @@ export function ProductsPanel() {
                     return (
                       <tr key={item.id} className="hover:bg-surface/40">
                         <td className="py-3 pe-4 font-medium text-foreground">
-                          {item.name[locale]}
+                          <div className="flex items-center gap-2.5">
+                            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-md border border-border bg-surface">
+                              <StoreImage
+                                src={item.images[0] ?? ""}
+                                alt={item.name[locale]}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                            <span className="line-clamp-1">{item.name[locale]}</span>
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-xs text-muted-foreground">{catLabel}</td>
                         <td className="tabular-nums px-4 py-3 font-medium">
@@ -511,14 +693,17 @@ export function ProductsPanel() {
 
           <div className="flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
             <span className="tabular-nums">
-              {isAr ? `صفحة ${pageIndex} من ${totalPages}` : `Page ${pageIndex} of ${totalPages}`}
+              {isAr
+                ? `صفحة ${safePageIndex} من ${totalPages}`
+                : `Page ${safePageIndex} of ${totalPages}`}
             </span>
             <div className="flex gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={pageIndex <= 1}
+                className="h-9"
+                disabled={safePageIndex <= 1}
                 onClick={() => setPageIndex((p) => Math.max(1, p - 1))}
               >
                 {isAr ? "السابق" : "Previous"}
@@ -527,7 +712,8 @@ export function ProductsPanel() {
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={pageIndex >= totalPages}
+                className="h-9"
+                disabled={safePageIndex >= totalPages}
                 onClick={() => setPageIndex((p) => Math.min(totalPages, p + 1))}
               >
                 {isAr ? "التالي" : "Next"}
@@ -538,24 +724,60 @@ export function ProductsPanel() {
       )}
 
       {tab === "birds" && (
-        <div className="divide-y divide-border rounded-xl border border-border bg-card px-5">
+        <div className="divide-y divide-border rounded-xl border border-border bg-card px-4 sm:px-5">
           {birdProducts.map((bird) => {
             const meta = BIRD_PROFILES[bird.id];
+            const hidden = hiddenSet.has(bird.id);
             return (
               <div
                 key={bird.id}
                 className="flex flex-wrap items-center justify-between gap-4 py-4 text-sm"
               >
-                <div>
-                  <p className="font-semibold text-foreground">{bird.name[locale]}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {meta?.species[locale]} ·{" "}
-                    {isAr ? "التوثيق الصحي: غير مرفق" : "Docs: Not provided"}
-                  </p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-surface">
+                    <StoreImage
+                      src={bird.images[0] ?? ""}
+                      alt={bird.name[locale]}
+                      className="h-full w-full object-cover object-[center_22%]"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-foreground">{bird.name[locale]}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {meta?.species[locale]} ·{" "}
+                      {isAr ? "التوثيق الصحي: غير مرفق" : "Docs: Not provided"}
+                    </p>
+                  </div>
                 </div>
-                <span className="tabular-nums font-semibold text-primary">
-                  {formatPrice(bird.priceSar)}
-                </span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="tabular-nums font-semibold text-primary">
+                    {formatPrice(bird.priceSar)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-pressed={!hidden}
+                    onClick={() => toggleProductVisibility(bird.id)}
+                    className={cn(
+                      "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors",
+                      hidden
+                        ? "border-border bg-surface text-muted-foreground"
+                        : "border-primary/30 bg-background text-primary",
+                    )}
+                  >
+                    {hidden ? (
+                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{hidden ? (isAr ? "مخفي" : "Hidden") : isAr ? "ظاهر" : "Live"}</span>
+                  </button>
+                  <Button asChild variant="outline" size="sm" className="h-9">
+                    <Link to="/birds/$id" params={{ id: bird.slug }} className="gap-1.5">
+                      <span>{isAr ? "معاينة" : "View"}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </div>
               </div>
             );
           })}
@@ -564,23 +786,39 @@ export function ProductsPanel() {
 
       {tab === "categories" && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CATEGORIES.map((cat) => {
+          {orderedCategories.map((cat, idx) => {
             const enabled = storeConfig.appearance.enabledCategories.includes(cat.id);
             return (
               <div
                 key={cat.id}
                 className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-5"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold text-foreground">{cat.name[locale]}</p>
-                    <Switch
-                      checked={enabled}
-                      onCheckedChange={() => toggleCategory(cat.id)}
-                      aria-label={cat.name[locale]}
-                    />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-border bg-surface">
+                      <StoreImage
+                        src={cat.image}
+                        alt={cat.name[locale]}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-foreground">
+                        <span className="tabular-nums me-1 text-xs text-muted-foreground">
+                          {idx + 1}.
+                        </span>
+                        {cat.name[locale]}
+                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                        {cat.subtitle[locale]}
+                      </p>
+                    </div>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">{cat.subtitle[locale]}</p>
+                  <Switch
+                    checked={enabled}
+                    onCheckedChange={() => toggleCategory(cat.id)}
+                    aria-label={cat.name[locale]}
+                  />
                 </div>
                 <p className="tabular-nums text-xs font-medium text-primary">
                   {PRODUCTS.filter((p) => p.category === cat.id).length} {isAr ? "عناصر" : "items"}
@@ -626,12 +864,21 @@ export function ProductsPanel() {
                 : "Frontend preview modal — live catalog creation requires a connected backend database."}
             </DialogDescription>
           </DialogHeader>
-          <Input
-            value={draftTitle}
-            onChange={(e) => setDraftTitle(e.target.value)}
-            placeholder={isAr ? "اسم المنتج التجريبي..." : "Preview product name..."}
-            className="h-11 bg-surface"
-          />
+          <div className="space-y-1.5">
+            <label
+              htmlFor="adm-draft-product-title"
+              className="text-xs font-medium text-foreground"
+            >
+              {isAr ? "اسم المنتج التجريبي" : "Product Title"}
+            </label>
+            <Input
+              id="adm-draft-product-title"
+              value={draftTitle}
+              onChange={(e) => setDraftTitle(e.target.value)}
+              placeholder={isAr ? "أدخل اسم المنتج..." : "Preview product name..."}
+              className="h-11 bg-surface"
+            />
+          </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setCreateDialogOpen(false)}>
               {isAr ? "إلغاء" : "Cancel"}
