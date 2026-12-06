@@ -1,5 +1,11 @@
 import type { BilingualText, CategoryId, CategoryItem, Locale } from "@/data/catalog";
 import officialBrandLogo from "@/assets/brand-logo.png";
+import {
+  buildCanonicalUrl,
+  buildSeoLinks,
+  resolvePreferredLocale,
+  toAbsoluteSiteUrl,
+} from "@/lib/i18n-routing";
 
 export type CurrencyCode = "SAR" | "AED" | "USD";
 export const OFFICIAL_BRAND_LOGO = officialBrandLogo;
@@ -238,18 +244,8 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
 export function resolveMetaLocale(explicitLocale?: Locale): Locale {
   if (explicitLocale === "ar" || explicitLocale === "en") return explicitLocale;
   if (typeof window !== "undefined") {
-    try {
-      const stored = window.localStorage.getItem("birdlovers_locale_v1");
-      if (stored === "ar" || stored === "en") return stored;
-      const rawCfg = window.localStorage.getItem("birdlovers_store_config_v1");
-      if (rawCfg) {
-        const parsed = JSON.parse(rawCfg) as Partial<StoreConfig>;
-        const cfgLang = parsed.localization?.defaultLanguage;
-        if (cfgLang === "ar" || cfgLang === "en") return cfgLang;
-      }
-    } catch {
-      // Ignore storage parsing errors
-    }
+    const preferred = resolvePreferredLocale();
+    if (preferred === "ar" || preferred === "en") return preferred;
     const docLang = document.documentElement?.lang;
     if (docLang === "ar" || docLang === "en") return docLang;
   }
@@ -257,12 +253,14 @@ export function resolveMetaLocale(explicitLocale?: Locale): Locale {
 }
 
 export function getStoreMetaTags(options: {
-  pageTitle?: string | BilingualText;
-  description?: string | BilingualText;
-  locale?: Locale;
-  ogType?: "website" | "product" | "article";
-  bilingualRoot?: boolean;
-  noIndex?: boolean;
+  pageTitle?: string | BilingualText | undefined;
+  description?: string | BilingualText | undefined;
+  locale?: Locale | undefined;
+  ogType?: "website" | "product" | "article" | undefined;
+  bilingualRoot?: boolean | undefined;
+  noIndex?: boolean | undefined;
+  url?: string | undefined;
+  image?: string | undefined;
 }) {
   const hasBilingualInputs =
     Boolean(options.bilingualRoot) ||
@@ -295,6 +293,8 @@ export function getStoreMetaTags(options: {
       : (options.description?.[metaLocale] ??
         DEFAULT_STORE_CONFIG.identity.description[metaLocale]);
 
+  const resolvedImage = toAbsoluteSiteUrl(options.image ?? OFFICIAL_FAVICON_URL);
+
   return [
     { title },
     { name: "description", content: description },
@@ -305,41 +305,117 @@ export function getStoreMetaTags(options: {
     { property: "og:title", content: title },
     { property: "og:description", content: description },
     { property: "og:type", content: options.ogType ?? "website" },
+    ...(options.url ? [{ property: "og:url", content: options.url }] : []),
+    ...(resolvedImage
+      ? [
+          { property: "og:image", content: resolvedImage },
+          { name: "twitter:image", content: resolvedImage },
+        ]
+      : []),
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
   ];
 }
 
+export function getSeoHeadData(options: {
+  path: string;
+  locale: Locale;
+  pageTitle?: string | BilingualText | undefined;
+  description?: string | BilingualText | undefined;
+  ogType?: "website" | "product" | "article" | undefined;
+  bilingualRoot?: boolean | undefined;
+  noIndex?: boolean | undefined;
+  image?: string | undefined;
+  scripts?: Array<{ type: string; children: string }> | undefined;
+}) {
+  const canonicalUrl = buildCanonicalUrl(options.path, options.locale);
+  const meta = getStoreMetaTags({
+    pageTitle: options.pageTitle,
+    description: options.description,
+    locale: options.locale,
+    ogType: options.ogType,
+    bilingualRoot: options.bilingualRoot,
+    noIndex: options.noIndex,
+    url: canonicalUrl,
+    image: options.image,
+  });
+  const links = options.noIndex
+    ? [{ rel: "canonical", href: canonicalUrl }]
+    : buildSeoLinks(options.path, options.locale, true);
+
+  return {
+    meta,
+    links,
+    ...(options.scripts && options.scripts.length > 0 ? { scripts: options.scripts } : {}),
+  };
+}
+
 export function buildStoreJsonLd(locale: Locale = resolveMetaLocale()): string {
   const isAr = locale === "ar";
+  const storeUrl = buildCanonicalUrl("/", locale);
+  const logoUrl = toAbsoluteSiteUrl(DEFAULT_STORE_CONFIG.identity.faviconUrl);
   return JSON.stringify({
     "@context": "https://schema.org",
     "@type": "PetStore",
+    "@id": `${storeUrl}#store`,
     name: isAr
       ? `${DEFAULT_STORE_CONFIG.identity.name.ar} (${DEFAULT_STORE_CONFIG.identity.name.en})`
       : `${DEFAULT_STORE_CONFIG.identity.name.en} (${DEFAULT_STORE_CONFIG.identity.name.ar})`,
     description: DEFAULT_STORE_CONFIG.identity.description[locale],
+    url: storeUrl,
+    ...(logoUrl ? { logo: logoUrl, image: logoUrl } : {}),
+    telephone: DEFAULT_STORE_CONFIG.business.phone,
     inLanguage: locale,
     priceRange: isAr ? "65 ر.س - 4,200 ر.س" : "SAR 65 - SAR 4,200",
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Al Hofuf",
+      addressRegion: "Eastern Province",
+      addressCountry: "SA",
+    },
   });
 }
 
 export function buildProductJsonLd(
   product: {
+    id?: string;
+    slug?: string;
     name: BilingualText;
     shortDescription: BilingualText;
+    images?: string[];
     priceSar: number;
     inStock: boolean;
   },
   locale: Locale = resolveMetaLocale(),
+  canonicalPath?: string,
 ): string {
+  const isAr = locale === "ar";
+  const resolvedUrl = canonicalPath
+    ? buildCanonicalUrl(canonicalPath, locale)
+    : product.slug
+      ? buildCanonicalUrl(`/product/${product.slug}`, locale)
+      : undefined;
+  const resolvedImages = (product.images ?? [])
+    .map((img) => toAbsoluteSiteUrl(img))
+    .filter((img) => Boolean(img));
+  const sellerName = isAr
+    ? DEFAULT_STORE_CONFIG.identity.name.ar
+    : DEFAULT_STORE_CONFIG.identity.name.en;
+
   return JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Product",
+    ...(product.id ? { sku: product.id } : {}),
     name: product.name[locale],
     description: product.shortDescription[locale],
+    ...(resolvedImages.length > 0 ? { image: resolvedImages } : {}),
+    ...(resolvedUrl ? { url: resolvedUrl } : {}),
     inLanguage: locale,
+    brand: {
+      "@type": "Brand",
+      name: sellerName,
+    },
     offers: {
       "@type": "Offer",
       priceCurrency: "SAR",
@@ -347,29 +423,71 @@ export function buildProductJsonLd(
       availability: product.inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
+      ...(resolvedUrl ? { url: resolvedUrl } : {}),
+      seller: {
+        "@type": "Organization",
+        name: sellerName,
+      },
     },
   });
 }
 
 export function buildArticleJsonLd(
   article: {
+    slug?: string;
     title: BilingualText;
     excerpt: BilingualText;
     author: BilingualText;
     date: string;
+    image?: string;
   },
   locale: Locale = resolveMetaLocale(),
+  canonicalPath?: string,
 ): string {
+  const isAr = locale === "ar";
+  const resolvedUrl = canonicalPath
+    ? buildCanonicalUrl(canonicalPath, locale)
+    : article.slug
+      ? buildCanonicalUrl(`/journal/${article.slug}`, locale)
+      : undefined;
+  const resolvedImage = article.image ? toAbsoluteSiteUrl(article.image) : "";
+  const publisherLogo = toAbsoluteSiteUrl(DEFAULT_STORE_CONFIG.identity.faviconUrl);
+  const brandName = isAr
+    ? DEFAULT_STORE_CONFIG.identity.name.ar
+    : DEFAULT_STORE_CONFIG.identity.name.en;
+
   return JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title[locale],
     description: article.excerpt[locale],
+    ...(resolvedImage ? { image: [resolvedImage] } : {}),
+    ...(resolvedUrl
+      ? {
+          url: resolvedUrl,
+          mainEntityOfPage: {
+            "@type": "WebPage",
+            "@id": resolvedUrl,
+          },
+        }
+      : {}),
     inLanguage: locale,
     datePublished: article.date,
     author: {
       "@type": "Organization",
       name: article.author[locale],
+    },
+    publisher: {
+      "@type": "Organization",
+      name: brandName,
+      ...(publisherLogo
+        ? {
+            logo: {
+              "@type": "ImageObject",
+              url: publisherLogo,
+            },
+          }
+        : {}),
     },
   });
 }
@@ -585,4 +703,221 @@ export function isValidExternalUrl(raw: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function isValidHexColor(raw: string): boolean {
+  return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw.trim());
+}
+
+export interface StoreConfigValidationResult {
+  valid: boolean;
+  errors: Record<string, string>;
+  summary: string[];
+}
+
+export function validateStoreConfig(
+  config: StoreConfig,
+  locale: Locale,
+): StoreConfigValidationResult {
+  const isAr = locale === "ar";
+  const errors: Record<string, string> = {};
+
+  const addError = (key: string, arMsg: string, enMsg: string) => {
+    errors[key] = isAr ? arMsg : enMsg;
+  };
+
+  if (!config.identity.name.ar.trim()) {
+    addError(
+      "identity.name.ar",
+      "يرجى إدخال اسم المتجر باللغة العربية.",
+      "Arabic store name is required.",
+    );
+  }
+  if (!config.identity.name.en.trim()) {
+    addError(
+      "identity.name.en",
+      "يرجى إدخال اسم المتجر باللغة الإنجليزية.",
+      "English store name is required.",
+    );
+  }
+
+  const colorFields: Array<{
+    key: string;
+    value: string;
+    labelAr: string;
+    labelEn: string;
+  }> = [
+    {
+      key: "identity.primaryColor",
+      value: config.identity.primaryColor,
+      labelAr: "اللون الرئيسي",
+      labelEn: "Primary brand color",
+    },
+    {
+      key: "identity.secondaryBgColor",
+      value: config.identity.secondaryBgColor,
+      labelAr: "لون الخلفية الثانوية",
+      labelEn: "Surface background color",
+    },
+    {
+      key: "identity.accentColor",
+      value: config.identity.accentColor,
+      labelAr: "لون التمييز",
+      labelEn: "Accent color",
+    },
+    {
+      key: "identity.saleColor",
+      value: config.identity.saleColor,
+      labelAr: "لون العروض",
+      labelEn: "Sale color",
+    },
+  ];
+  for (const field of colorFields) {
+    if (!isValidHexColor(field.value)) {
+      addError(
+        field.key,
+        `${field.labelAr} يجب أن يكون بصيغة Hex صالحة (مثل #5A6F55).`,
+        `${field.labelEn} must be a valid hex color (e.g. #5A6F55).`,
+      );
+    }
+  }
+
+  if (
+    config.identity.logoMode === "image" &&
+    !isValidImageSourceUrl(config.identity.logoImageUrl)
+  ) {
+    addError(
+      "identity.logoImageUrl",
+      "رابط الشعار غير صالح (استخدم https:// أو / أو data:image/).",
+      "Logo URL must start with https://, http://, /, or data:image/.",
+    );
+  }
+  if (!isValidImageSourceUrl(config.identity.faviconUrl)) {
+    addError(
+      "identity.faviconUrl",
+      "رابط أيقونة التبويب (Favicon) غير صالح.",
+      "Favicon URL must start with https://, http://, /, or data:image/.",
+    );
+  }
+  if (!isValidImageSourceUrl(config.appearance.heroImageUrl)) {
+    addError(
+      "appearance.heroImageUrl",
+      "رابط صورة الهيرو غير صالح (يجب أن يبدأ بـ https:// أو http:// أو / أو data:image/).",
+      "Hero image URL must start with https://, http://, /, or data:image/.",
+    );
+  }
+  for (const [catId, imgUrl] of Object.entries(config.appearance.categoryImages ?? {})) {
+    if (imgUrl && !isValidImageSourceUrl(imgUrl)) {
+      addError(
+        `appearance.categoryImages.${catId}`,
+        `رابط صورة قسم (${catId}) غير صالح.`,
+        `Category (${catId}) image URL is invalid.`,
+      );
+    }
+  }
+  if (config.appearance.enabledCategories.length === 0) {
+    addError(
+      "appearance.enabledCategories",
+      "يجب تفعيل قسم واحد على الأقل في المتجر.",
+      "At least one store category must remain enabled.",
+    );
+  }
+
+  const emailTrimmed = config.business.email.trim();
+  const validEmailFormat = !emailTrimmed || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed);
+  if (!validEmailFormat) {
+    addError(
+      "business.email",
+      "صيغة البريد الإلكتروني غير صحيحة (مثال: name@domain.com).",
+      "Please enter a valid email address format (e.g. name@domain.com).",
+    );
+  }
+
+  if (config.business.showContactDetails) {
+    if (!config.business.phone.trim()) {
+      addError(
+        "business.phone",
+        "رقم الهاتف مطلوب عند تفعيل عرض بيانات التواصل.",
+        "Phone number is required while contact details are visible.",
+      );
+    }
+    if (!config.business.whatsappNumber.trim()) {
+      addError(
+        "business.whatsappNumber",
+        "رقم الواتساب مطلوب عند تفعيل عرض بيانات التواصل.",
+        "WhatsApp number is required while contact details are visible.",
+      );
+    }
+    if (!emailTrimmed) {
+      addError(
+        "business.email",
+        "البريد الإلكتروني مطلوب عند تفعيل عرض بيانات التواصل.",
+        "Email address is required while contact details are visible.",
+      );
+    }
+  }
+
+  if (!isValidExternalUrl(config.business.googleMapsUrl)) {
+    addError(
+      "business.googleMapsUrl",
+      "رابط خرائط جوجل يجب أن يبدأ بـ https:// أو http://.",
+      "Google Maps URL must start with https:// or http://.",
+    );
+  }
+  if (!isValidExternalUrl(config.business.instagramUrl)) {
+    addError(
+      "business.instagramUrl",
+      "رابط إنستغرام يجب أن يبدأ بـ https:// أو http://.",
+      "Instagram URL must start with https:// or http://.",
+    );
+  }
+  if (!isValidExternalUrl(config.business.xUrl)) {
+    addError(
+      "business.xUrl",
+      "رابط إكس (X) يجب أن يبدأ بـ https:// أو http://.",
+      "X / Twitter URL must start with https:// or http://.",
+    );
+  }
+
+  if (config.localization.enabledLanguages.length === 0) {
+    addError(
+      "localization.enabledLanguages",
+      "يجب تفعيل لغة واحدة على الأقل للمتجر.",
+      "At least one storefront language must remain enabled.",
+    );
+  }
+
+  const freeThresh = config.localization.freeShippingThreshold;
+  if (!Number.isFinite(freeThresh) || freeThresh < 0 || freeThresh > 100000) {
+    addError(
+      "localization.freeShippingThreshold",
+      "حد التوصيل المجاني يجب أن يكون بين 0 و 100,000 ر.س.",
+      "Free delivery threshold must be between 0 and 100,000 SAR.",
+    );
+  }
+
+  const stdFee = config.localization.standardShippingFee;
+  if (!Number.isFinite(stdFee) || stdFee < 0 || stdFee > 100000) {
+    addError(
+      "localization.standardShippingFee",
+      "رسوم التوصيل القياسية يجب أن تكون بين 0 و 100,000 ر.س.",
+      "Standard delivery fee must be between 0 and 100,000 SAR.",
+    );
+  }
+
+  const vat = config.localization.vatPercent;
+  if (!Number.isFinite(vat) || vat < 0 || vat > 30) {
+    addError(
+      "localization.vatPercent",
+      "نسبة الضريبة يجب أن تكون بين 0% و 30%.",
+      "VAT estimate must be between 0% and 30%.",
+    );
+  }
+
+  const summary = Array.from(new Set(Object.values(errors)));
+  return {
+    valid: summary.length === 0,
+    errors,
+    summary,
+  };
 }

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import {
+  ArrowRight,
   Check,
   ChevronDown,
   Copy,
@@ -19,6 +19,7 @@ import { BIRD_PROFILES, getBirdProducts, JOURNAL_ARTICLES } from "@/data/avian-c
 import { CATEGORIES, getCategoryById, PRODUCTS, type CategoryId } from "@/data/catalog";
 import { COPY, DEMO_REVIEWS, type DemoOrder } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { StoreImage } from "@/components/StoreImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -772,10 +773,10 @@ export function ProductsPanel() {
                     <span>{hidden ? (isAr ? "مخفي" : "Hidden") : isAr ? "ظاهر" : "Live"}</span>
                   </button>
                   <Button asChild variant="outline" size="sm" className="h-9">
-                    <Link to="/birds/$id" params={{ id: bird.slug }} className="gap-1.5">
+                    <LocalizedLink to="/birds/$id" params={{ id: bird.slug }} className="gap-1.5">
                       <span>{isAr ? "معاينة" : "View"}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
+                    </LocalizedLink>
                   </Button>
                 </div>
               </div>
@@ -1020,9 +1021,10 @@ export function OrdersPanel({ onNavigateSection }: { onNavigateSection: (id: str
           <button
             type="button"
             onClick={() => onNavigateSection("localization")}
-            className="cursor-pointer text-xs font-medium text-primary hover:underline"
+            className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
-            {isAr ? "تعديل قواعد الشحن ←" : "Edit delivery fees →"}
+            <span>{isAr ? "تعديل قواعد الشحن" : "Edit delivery fees"}</span>
+            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           </button>
         </div>
 
@@ -1036,9 +1038,10 @@ export function OrdersPanel({ onNavigateSection }: { onNavigateSection: (id: str
           <button
             type="button"
             onClick={() => onNavigateSection("policies")}
-            className="cursor-pointer text-xs font-medium text-primary hover:underline"
+            className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
-            {isAr ? "تعديل نص السياسة ←" : "Edit return policy →"}
+            <span>{isAr ? "تعديل نص السياسة" : "Edit return policy"}</span>
+            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -1291,10 +1294,10 @@ export function ContentPanel({ onNavigateSection }: { onNavigateSection: (id: st
                 </p>
               </div>
               <Button asChild variant="outline" size="sm">
-                <Link to="/journal/$slug" params={{ slug: art.slug }} className="gap-1.5">
+                <LocalizedLink to="/journal/$slug" params={{ slug: art.slug }} className="gap-1.5">
                   <span>{isAr ? "فتح المقال" : "Open"}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                </LocalizedLink>
               </Button>
             </div>
           ))}
@@ -1321,7 +1324,7 @@ export function ContentPanel({ onNavigateSection }: { onNavigateSection: (id: st
                 </p>
               </div>
               <Button asChild variant="outline" size="sm">
-                <Link to={guide.to as never}>{isAr ? "معاينة" : "Preview"}</Link>
+                <LocalizedLink to={guide.to}>{isAr ? "معاينة" : "Preview"}</LocalizedLink>
               </Button>
             </div>
           ))}
@@ -1341,7 +1344,9 @@ export function ContentPanel({ onNavigateSection }: { onNavigateSection: (id: st
               : "Public directory route is live with honest empty-integration messaging until geolocation & clinic data are connected."}
           </p>
           <Button asChild variant="outline" size="sm" className="mt-4">
-            <Link to="/veterinary-clinics">{isAr ? "فتح الصفحة" : "Open Public Page"}</Link>
+            <LocalizedLink to="/veterinary-clinics">
+              {isAr ? "فتح الصفحة" : "Open Public Page"}
+            </LocalizedLink>
           </Button>
         </div>
       )}

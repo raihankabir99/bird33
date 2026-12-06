@@ -1,6 +1,6 @@
 import { Fragment } from "react";
-import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { cn } from "@/lib/utils";
 
 export interface BreadcrumbItem {
@@ -34,13 +34,13 @@ export function PageBreadcrumb({ items, className }: PageBreadcrumbProps) {
                 )}
               >
                 {item.to && !isLast ? (
-                  <Link
-                    to={item.to as never}
-                    search={item.search as never}
+                  <LocalizedLink
+                    to={item.to}
+                    search={item.search}
                     className="transition-colors hover:text-foreground"
                   >
                     {item.label}
-                  </Link>
+                  </LocalizedLink>
                 ) : (
                   <span aria-current={isLast ? "page" : undefined}>{item.label}</span>
                 )}

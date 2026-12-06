@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { getProductById } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
@@ -8,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { StoreImage } from "@/components/StoreImage";
 import { BrandLogo } from "@/components/BrandLogo";
+import { LocalizedLink } from "@/components/LocalizedLink";
 
 export function CartDrawer() {
   const {
@@ -64,9 +64,9 @@ export function CartDrawer() {
               asChild
               className="mt-2 h-11 bg-primary px-6 text-primary-foreground hover:bg-primary-hover"
             >
-              <Link to="/shop" search={{}} onClick={() => setCartOpen(false)}>
+              <LocalizedLink to="/shop" search={{}} onClick={() => setCartOpen(false)}>
                 {t.cart.continueShopping}
-              </Link>
+              </LocalizedLink>
             </Button>
           </div>
         ) : (
@@ -103,7 +103,7 @@ export function CartDrawer() {
                 if (!product) return null;
                 return (
                   <li key={line.productId} className="flex gap-4 py-4">
-                    <Link
+                    <LocalizedLink
                       to="/product/$slug"
                       params={{ slug: product.slug }}
                       onClick={() => setCartOpen(false)}
@@ -114,17 +114,17 @@ export function CartDrawer() {
                         alt={product.name[locale]}
                         className="h-full w-full object-cover"
                       />
-                    </Link>
+                    </LocalizedLink>
                     <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                       <div className="flex items-start justify-between gap-2">
-                        <Link
+                        <LocalizedLink
                           to="/product/$slug"
                           params={{ slug: product.slug }}
                           onClick={() => setCartOpen(false)}
                           className="line-clamp-2 text-sm font-medium text-foreground hover:text-primary"
                         >
                           {product.name[locale]}
-                        </Link>
+                        </LocalizedLink>
                         <button
                           type="button"
                           onClick={() => removeFromCart(line.productId)}
@@ -216,9 +216,9 @@ export function CartDrawer() {
                   {t.cart.checkoutBtn}
                 </Button>
                 <Button asChild variant="outline" className="h-11 w-full bg-background">
-                  <Link to="/cart" onClick={() => setCartOpen(false)}>
+                  <LocalizedLink to="/cart" onClick={() => setCartOpen(false)}>
                     {t.cart.viewFullCart}
-                  </Link>
+                  </LocalizedLink>
                 </Button>
               </div>
             </div>

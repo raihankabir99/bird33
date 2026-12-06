@@ -1,5 +1,5 @@
 import { type ChangeEvent } from "react";
-import { Link } from "@tanstack/react-router";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import {
   AlertTriangle,
   ArrowDown,
@@ -20,11 +20,10 @@ import {
   BRAND_COLOR_SWATCHES,
   OFFICIAL_BRAND_LOGO,
   STORE_PRESETS,
-  isValidExternalUrl,
-  isValidImageSourceUrl,
   resolveCategoryOrder,
   resolveOrderedCategories,
   resolveSectionOrder,
+  validateStoreConfig,
   type CurrencyCode,
   type HomepageSectionKey,
   type StoreConfig,
@@ -215,7 +214,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
   };
 
   const formattedSaveTime = lastSavedAt
-    ? new Date(lastSavedAt).toLocaleTimeString(isAr ? "ar-SA" : "en-US", {
+    ? new Date(lastSavedAt).toLocaleTimeString(isAr ? "ar-SA-u-nu-latn" : "en-US", {
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
@@ -227,7 +226,22 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
     (storeConfig.presetId === "bird-specialist"
       ? STORE_MEDIA.heroParrot
       : STORE_MEDIA.heroBoutique);
-  const heroUrlValid = isValidImageSourceUrl(storeConfig.appearance.heroImageUrl);
+  const validation = validateStoreConfig(storeConfig, locale);
+  const heroUrlValid = !validation.errors["appearance.heroImageUrl"];
+
+  const appearanceErrors = Object.entries(validation.errors)
+    .filter(([key]) => key.startsWith("identity.") || key.startsWith("appearance."))
+    .map(([, msg]) => msg);
+  const businessErrors = Array.from(
+    new Set(
+      Object.entries(validation.errors)
+        .filter(([key]) => key.startsWith("business."))
+        .map(([, msg]) => msg),
+    ),
+  );
+  const localizationErrors = Object.entries(validation.errors)
+    .filter(([key]) => key.startsWith("localization."))
+    .map(([, msg]) => msg);
 
   if (mode === "appearance") {
     return (
@@ -295,6 +309,20 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
           </div>
         </div>
 
+        {appearanceErrors.length > 0 && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-xs text-destructive"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="space-y-0.5">
+              {appearanceErrors.map((msg) => (
+                <p key={msg}>{msg}</p>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Interactive Live Preview */}
         <AdminLivePreview />
 
@@ -359,6 +387,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               <Input
                 id="admin-name-ar"
                 dir="rtl"
+                aria-invalid={Boolean(validation.errors["identity.name.ar"])}
                 value={storeConfig.identity.name.ar}
                 onChange={(e) =>
                   updateStoreConfig((prev) => ({
@@ -371,6 +400,11 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                 }
                 className="h-10 bg-background"
               />
+              {validation.errors["identity.name.ar"] && (
+                <p className="text-[11px] font-medium text-destructive">
+                  {validation.errors["identity.name.ar"]}
+                </p>
+              )}
             </div>
             <div className="space-y-1.5">
               <label htmlFor="admin-name-en" className="text-xs font-medium text-foreground">
@@ -379,6 +413,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               <Input
                 id="admin-name-en"
                 dir="ltr"
+                aria-invalid={Boolean(validation.errors["identity.name.en"])}
                 value={storeConfig.identity.name.en}
                 onChange={(e) =>
                   updateStoreConfig((prev) => ({
@@ -391,6 +426,11 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                 }
                 className="h-10 bg-background"
               />
+              {validation.errors["identity.name.en"] && (
+                <p className="text-[11px] font-medium text-destructive">
+                  {validation.errors["identity.name.en"]}
+                </p>
+              )}
             </div>
           </div>
 
@@ -1068,7 +1108,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
                       appearance: { ...prev.appearance, heroImageUrl: e.target.value },
                     }))
                   }
-                  placeholder="/images/... or https://..."
+                  placeholder={isAr ? "/images/... أو https://..." : "/images/... or https://..."}
                   className="h-10 bg-background"
                 />
                 {!heroUrlValid && (
@@ -1363,16 +1403,12 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
   }
 
   if (mode === "business") {
-    const emailTrimmed = storeConfig.business.email.trim();
-    const invalidEmail = Boolean(emailTrimmed) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed);
-    const missingContactFields =
-      storeConfig.business.showContactDetails &&
-      (!storeConfig.business.phone.trim() ||
-        !storeConfig.business.whatsappNumber.trim() ||
-        !emailTrimmed);
-    const invalidMapsUrl = !isValidExternalUrl(storeConfig.business.googleMapsUrl);
-    const invalidIgUrl = !isValidExternalUrl(storeConfig.business.instagramUrl);
-    const invalidXUrl = !isValidExternalUrl(storeConfig.business.xUrl);
+    const invalidEmail = Boolean(validation.errors["business.email"]);
+    const invalidPhone = Boolean(validation.errors["business.phone"]);
+    const invalidWa = Boolean(validation.errors["business.whatsappNumber"]);
+    const invalidMapsUrl = Boolean(validation.errors["business.googleMapsUrl"]);
+    const invalidIgUrl = Boolean(validation.errors["business.instagramUrl"]);
+    const invalidXUrl = Boolean(validation.errors["business.xUrl"]);
 
     return (
       <section className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6">
@@ -1429,38 +1465,16 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
           </div>
         </div>
 
-        {(missingContactFields ||
-          invalidEmail ||
-          invalidMapsUrl ||
-          invalidIgUrl ||
-          invalidXUrl) && (
+        {businessErrors.length > 0 && (
           <div
             role="alert"
             className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-xs text-destructive"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div className="space-y-0.5">
-              {missingContactFields && (
-                <p>
-                  {isAr
-                    ? "تم تفعيل عرض بيانات التواصل بينما أحد حقول الهاتف أو الواتساب أو البريد الإلكتروني فارغ."
-                    : "Public contact visibility is enabled while phone, WhatsApp, or email is blank."}
-                </p>
-              )}
-              {invalidEmail && (
-                <p>
-                  {isAr
-                    ? "صيغة البريد الإلكتروني غير صحيحة (مثال: name@domain.com)."
-                    : "Please enter a valid email address format (e.g. name@domain.com)."}
-                </p>
-              )}
-              {(invalidMapsUrl || invalidIgUrl || invalidXUrl) && (
-                <p>
-                  {isAr
-                    ? "يرجى التأكد أن روابط الخرائط والتواصل تبدأ بـ https:// أو http://."
-                    : "External Maps and social links must start with https:// or http://."}
-                </p>
-              )}
+              {businessErrors.map((msg) => (
+                <p key={msg}>{msg}</p>
+              ))}
             </div>
           </div>
         )}
@@ -1473,6 +1487,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
             <Input
               id="adm-biz-phone"
               dir="ltr"
+              aria-invalid={invalidPhone}
               value={storeConfig.business.phone}
               onChange={(e) =>
                 updateStoreConfig((prev) => ({
@@ -1482,6 +1497,11 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               }
               className="h-10 bg-background"
             />
+            {validation.errors["business.phone"] && (
+              <p className="text-[11px] font-medium text-destructive">
+                {validation.errors["business.phone"]}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="adm-biz-wa" className="text-xs font-medium text-foreground">
@@ -1490,6 +1510,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
             <Input
               id="adm-biz-wa"
               dir="ltr"
+              aria-invalid={invalidWa}
               value={storeConfig.business.whatsappNumber}
               onChange={(e) =>
                 updateStoreConfig((prev) => ({
@@ -1499,6 +1520,11 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               }
               className="h-10 bg-background"
             />
+            {validation.errors["business.whatsappNumber"] && (
+              <p className="text-[11px] font-medium text-destructive">
+                {validation.errors["business.whatsappNumber"]}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="adm-biz-email" className="text-xs font-medium text-foreground">
@@ -1518,6 +1544,11 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               }
               className="h-10 bg-background"
             />
+            {validation.errors["business.email"] && (
+              <p className="text-[11px] font-medium text-destructive">
+                {validation.errors["business.email"]}
+              </p>
+            )}
           </div>
         </div>
 
@@ -1659,6 +1690,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               id="adm-biz-maps"
               type="url"
               dir="ltr"
+              aria-invalid={invalidMapsUrl}
               value={storeConfig.business.googleMapsUrl}
               onChange={(e) =>
                 updateStoreConfig((prev) => ({
@@ -1668,15 +1700,21 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               }
               className="h-10 bg-background"
             />
+            {validation.errors["business.googleMapsUrl"] && (
+              <p className="text-[11px] font-medium text-destructive">
+                {validation.errors["business.googleMapsUrl"]}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="adm-biz-ig" className="text-xs font-medium text-foreground">
-              Instagram URL
+              {isAr ? "رابط إنستغرام (Instagram)" : "Instagram URL"}
             </label>
             <Input
               id="adm-biz-ig"
               type="url"
               dir="ltr"
+              aria-invalid={invalidIgUrl}
               placeholder="https://instagram.com/..."
               value={storeConfig.business.instagramUrl}
               onChange={(e) =>
@@ -1687,15 +1725,21 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               }
               className="h-10 bg-background"
             />
+            {validation.errors["business.instagramUrl"] && (
+              <p className="text-[11px] font-medium text-destructive">
+                {validation.errors["business.instagramUrl"]}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="adm-biz-x" className="text-xs font-medium text-foreground">
-              X / Twitter URL
+              {isAr ? "رابط إكس (X / Twitter)" : "X / Twitter URL"}
             </label>
             <Input
               id="adm-biz-x"
               type="url"
               dir="ltr"
+              aria-invalid={invalidXUrl}
               placeholder="https://x.com/..."
               value={storeConfig.business.xUrl}
               onChange={(e) =>
@@ -1706,6 +1750,11 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               }
               className="h-10 bg-background"
             />
+            {validation.errors["business.xUrl"] && (
+              <p className="text-[11px] font-medium text-destructive">
+                {validation.errors["business.xUrl"]}
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -1743,6 +1792,20 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
             <span>{isAr ? "تأكيد الحفظ" : "Save Locally"}</span>
           </Button>
         </div>
+
+        {localizationErrors.length > 0 && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-xs text-destructive"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="space-y-0.5">
+              {localizationErrors.map((msg) => (
+                <p key={msg}>{msg}</p>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="grid gap-6 sm:grid-cols-2">
           <div className="space-y-2.5">
@@ -1844,7 +1907,7 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
             {isAr
-              ? "الأسعار الأساسية في الكتالوج مسعّرة بالريال السعودي (SAR). عند اختيار الدرهم (AED × 0.98) أو الدولار (USD × 0.27) تُعرض قيم تقديرية مقرّبة."
+              ? "الأسعار الأساسية في الكتالوج مسعّرة بالريال السعودي (ر.س). عند اختيار الدرهم الإماراتي (AED × 0.98) أو الدولار الأمريكي (USD × 0.27) تُعرض قيم تقديرية مقرّبة."
               : "Catalog base pricing is stored in SAR. Selecting AED (× 0.98) or USD (× 0.27) displays rounded approximate conversions."}
           </p>
         </div>
@@ -1852,16 +1915,22 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
         <div className="grid gap-4 border-t border-border pt-5 sm:grid-cols-3">
           <div className="space-y-1.5">
             <label htmlFor="adm-free-threshold" className="text-xs font-medium text-foreground">
-              {isAr ? "حد التوصيل المجاني (SAR)" : "Free Delivery Threshold (SAR)"}
+              {isAr ? "حد التوصيل المجاني (ر.س)" : "Free Delivery Threshold (SAR)"}
             </label>
             <Input
               id="adm-free-threshold"
               type="number"
               min={0}
               max={100000}
-              value={storeConfig.localization.freeShippingThreshold}
+              aria-invalid={Boolean(validation.errors["localization.freeShippingThreshold"])}
+              value={
+                Number.isFinite(storeConfig.localization.freeShippingThreshold)
+                  ? storeConfig.localization.freeShippingThreshold
+                  : ""
+              }
               onChange={(e) => {
-                const val = Math.max(0, Math.min(100000, Number(e.target.value) || 0));
+                const raw = e.target.value.trim();
+                const val = raw === "" ? Number.NaN : Number(raw);
                 updateStoreConfig((prev) => ({
                   ...prev,
                   localization: { ...prev.localization, freeShippingThreshold: val },
@@ -1869,19 +1938,30 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               }}
               className="tabular-nums h-10 bg-background"
             />
+            {validation.errors["localization.freeShippingThreshold"] && (
+              <p className="text-[11px] font-medium text-destructive">
+                {validation.errors["localization.freeShippingThreshold"]}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="adm-std-fee" className="text-xs font-medium text-foreground">
-              {isAr ? "رسوم التوصيل القياسية (SAR)" : "Standard Delivery Fee (SAR)"}
+              {isAr ? "رسوم التوصيل القياسية (ر.س)" : "Standard Delivery Fee (SAR)"}
             </label>
             <Input
               id="adm-std-fee"
               type="number"
               min={0}
               max={100000}
-              value={storeConfig.localization.standardShippingFee}
+              aria-invalid={Boolean(validation.errors["localization.standardShippingFee"])}
+              value={
+                Number.isFinite(storeConfig.localization.standardShippingFee)
+                  ? storeConfig.localization.standardShippingFee
+                  : ""
+              }
               onChange={(e) => {
-                const val = Math.max(0, Math.min(100000, Number(e.target.value) || 0));
+                const raw = e.target.value.trim();
+                const val = raw === "" ? Number.NaN : Number(raw);
                 updateStoreConfig((prev) => ({
                   ...prev,
                   localization: { ...prev.localization, standardShippingFee: val },
@@ -1889,6 +1969,11 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               }}
               className="tabular-nums h-10 bg-background"
             />
+            {validation.errors["localization.standardShippingFee"] && (
+              <p className="text-[11px] font-medium text-destructive">
+                {validation.errors["localization.standardShippingFee"]}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <label htmlFor="adm-vat-pct" className="text-xs font-medium text-foreground">
@@ -1899,9 +1984,15 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               type="number"
               min={0}
               max={30}
-              value={storeConfig.localization.vatPercent}
+              aria-invalid={Boolean(validation.errors["localization.vatPercent"])}
+              value={
+                Number.isFinite(storeConfig.localization.vatPercent)
+                  ? storeConfig.localization.vatPercent
+                  : ""
+              }
               onChange={(e) => {
-                const val = Math.max(0, Math.min(30, Number(e.target.value) || 0));
+                const raw = e.target.value.trim();
+                const val = raw === "" ? Number.NaN : Number(raw);
                 updateStoreConfig((prev) => ({
                   ...prev,
                   localization: { ...prev.localization, vatPercent: val },
@@ -1909,10 +2000,15 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
               }}
               className="tabular-nums h-10 bg-background"
             />
+            {validation.errors["localization.vatPercent"] && (
+              <p className="text-[11px] font-medium text-destructive">
+                {validation.errors["localization.vatPercent"]}
+              </p>
+            )}
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-3">
             {isAr
-              ? "تُضبط قيمة التوصيل المجاني ورسوم الشحن بالريال السعودي الأساسي (SAR)، وتُحوّل تلقائياً إلى العملة المختارة في واجهة المتجر."
+              ? "تُضبط قيمة التوصيل المجاني ورسوم الشحن بالريال السعودي الأساسي (ر.س)، وتُحوّل تلقائياً إلى العملة المختارة في واجهة المتجر."
               : "Free delivery threshold and standard delivery fee are configured in base SAR and automatically converted when the storefront currency switches to AED or USD."}
           </p>
         </div>
@@ -1982,13 +2078,13 @@ export function AdminStoreCustomizer({ mode }: AdminStoreCustomizerProps) {
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-foreground">{pol.title}</h3>
-              <Link
-                to={pol.to as never}
+              <LocalizedLink
+                to={pol.to}
                 className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
                 <span>{isAr ? "فتح الصفحة" : "Open Public Page"}</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </Link>
+              </LocalizedLink>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">

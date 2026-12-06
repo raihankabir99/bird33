@@ -1,10 +1,12 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, Globe, Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { PRODUCTS } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { BrandLogo } from "@/components/BrandLogo";
+import { LocalizedLink } from "@/components/LocalizedLink";
+import { normalizeBasePath } from "@/lib/i18n-routing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -67,18 +69,19 @@ export function SiteHeader() {
     { to: "/veterinary-clinics", label: isAr ? "العيادات البيطرية" : "Veterinary Clinics" },
   ];
 
-  const isCareActive = careRoutes.some((item) => location.pathname.startsWith(item.to));
+  const basePath = normalizeBasePath(location.pathname);
+  const isCareActive = careRoutes.some((item) => basePath.startsWith(item.to));
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
     setMobileMenuOpen(false);
     setSearchBarOpen(false);
-    if (trimmed) {
-      void navigate({ to: "/shop", search: { q: trimmed } });
-    } else {
-      void navigate({ to: "/shop", search: {} });
-    }
+    void navigate({
+      to: "/$locale/shop" as never,
+      params: { locale } as never,
+      search: (trimmed ? { q: trimmed } : {}) as never,
+    });
   };
 
   return (
@@ -102,31 +105,31 @@ export function SiteHeader() {
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>
-            <Link
+            <LocalizedLink
               to="/"
               className="inline-flex min-w-0 items-center gap-1.5 font-display text-base font-semibold tracking-tight text-foreground sm:gap-2.5 sm:text-xl lg:shrink-0"
             >
               <BrandLogo size="sm" className="sm:h-10 sm:w-10" />
               <span className="truncate">{storeConfig.identity.name[locale]}</span>
-            </Link>
+            </LocalizedLink>
           </div>
 
           <nav
             aria-label={isAr ? "التنقل الرئيسي" : "Primary navigation"}
             className="hidden items-center gap-5 text-sm font-medium lg:flex"
           >
-            <Link
+            <LocalizedLink
               to="/"
-              aria-current={location.pathname === "/" ? "page" : undefined}
+              aria-current={basePath === "/" ? "page" : undefined}
               className={cn(
                 "py-1 whitespace-nowrap shrink-0 transition-colors",
-                location.pathname === "/"
+                basePath === "/"
                   ? "font-semibold text-primary"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               {t.nav.home}
-            </Link>
+            </LocalizedLink>
 
             <DropdownMenu dir={isRtl ? "rtl" : "ltr"}>
               <DropdownMenuTrigger asChild>
@@ -134,7 +137,7 @@ export function SiteHeader() {
                   type="button"
                   className={cn(
                     "group inline-flex cursor-pointer items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors data-[state=open]:text-primary",
-                    location.pathname === "/shop"
+                    basePath === "/shop"
                       ? "font-semibold text-primary"
                       : "text-muted-foreground hover:text-foreground",
                   )}
@@ -148,19 +151,23 @@ export function SiteHeader() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-56">
                 <DropdownMenuItem asChild>
-                  <Link to="/shop" search={{}} className="w-full cursor-pointer font-medium">
+                  <LocalizedLink
+                    to="/shop"
+                    search={{}}
+                    className="w-full cursor-pointer font-medium"
+                  >
                     {t.shop.allCategories}
-                  </Link>
+                  </LocalizedLink>
                 </DropdownMenuItem>
                 {enabledCategories.map((cat) => (
                   <DropdownMenuItem key={cat.id} asChild>
-                    <Link
+                    <LocalizedLink
                       to="/shop"
                       search={{ category: cat.id }}
                       className="w-full cursor-pointer"
                     >
                       {cat.name[locale]}
-                    </Link>
+                    </LocalizedLink>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -187,39 +194,39 @@ export function SiteHeader() {
               <DropdownMenuContent align="start" className="w-52">
                 {careRoutes.map((item) => (
                   <DropdownMenuItem key={item.to} asChild>
-                    <Link to={item.to as never} className="w-full cursor-pointer">
+                    <LocalizedLink to={item.to as never} className="w-full cursor-pointer">
                       {item.label}
-                    </Link>
+                    </LocalizedLink>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Link
+            <LocalizedLink
               to="/about"
-              aria-current={location.pathname === "/about" ? "page" : undefined}
+              aria-current={basePath === "/about" ? "page" : undefined}
               className={cn(
                 "py-1 whitespace-nowrap shrink-0 transition-colors",
-                location.pathname === "/about"
+                basePath === "/about"
                   ? "font-semibold text-primary"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               {isAr ? "عن المتجر" : "About"}
-            </Link>
+            </LocalizedLink>
 
-            <Link
+            <LocalizedLink
               to="/contact"
-              aria-current={location.pathname === "/contact" ? "page" : undefined}
+              aria-current={basePath === "/contact" ? "page" : undefined}
               className={cn(
                 "py-1 whitespace-nowrap shrink-0 transition-colors",
-                location.pathname === "/contact"
+                basePath === "/contact"
                   ? "font-semibold text-primary"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               {isAr ? "تواصل" : "Contact"}
-            </Link>
+            </LocalizedLink>
           </nav>
 
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
@@ -259,12 +266,9 @@ export function SiteHeader() {
               aria-label={`${t.nav.wishlist} (${wishlist.length})`}
               className="relative h-9 w-9 sm:h-10 sm:w-10"
             >
-              <Link to="/wishlist">
+              <LocalizedLink to="/wishlist">
                 <Heart
-                  className={cn(
-                    "h-5 w-5",
-                    location.pathname === "/wishlist" && "fill-primary text-primary",
-                  )}
+                  className={cn("h-5 w-5", basePath === "/wishlist" && "fill-primary text-primary")}
                   aria-hidden="true"
                 />
                 {wishlist.length > 0 && (
@@ -272,7 +276,7 @@ export function SiteHeader() {
                     {wishlist.length}
                   </span>
                 )}
-              </Link>
+              </LocalizedLink>
             </Button>
 
             <Button
@@ -282,12 +286,12 @@ export function SiteHeader() {
               aria-label={t.nav.account}
               className="h-10 w-10 hidden sm:inline-flex"
             >
-              <Link to="/account">
+              <LocalizedLink to="/account">
                 <User
-                  className={cn("h-5 w-5", location.pathname === "/account" && "text-primary")}
+                  className={cn("h-5 w-5", basePath === "/account" && "text-primary")}
                   aria-hidden="true"
                 />
-              </Link>
+              </LocalizedLink>
             </Button>
 
             <Button
@@ -349,7 +353,7 @@ export function SiteHeader() {
                   quickSearchResults.length > 0 ? (
                     <div className="divide-y divide-border rounded-lg border border-border bg-card">
                       {quickSearchResults.slice(0, 4).map((item) => (
-                        <Link
+                        <LocalizedLink
                           key={item.id}
                           to="/product/$slug"
                           params={{ slug: item.slug }}
@@ -362,10 +366,10 @@ export function SiteHeader() {
                           <span className="tabular-nums shrink-0 font-semibold text-primary">
                             {formatPrice(item.priceSar)}
                           </span>
-                        </Link>
+                        </LocalizedLink>
                       ))}
                       {quickSearchResults.length > 4 && (
-                        <Link
+                        <LocalizedLink
                           to="/shop"
                           search={{ q: query.trim() }}
                           onClick={() => setSearchBarOpen(false)}
@@ -374,7 +378,7 @@ export function SiteHeader() {
                           {isAr
                             ? `عرض جميع النتائج (${quickSearchResults.length})`
                             : `View all ${quickSearchResults.length} results`}
-                        </Link>
+                        </LocalizedLink>
                       )}
                     </div>
                   ) : (
@@ -390,7 +394,7 @@ export function SiteHeader() {
                       {isAr ? "الأقسام:" : "Categories:"}
                     </span>
                     {enabledCategories.slice(0, 6).map((cat) => (
-                      <Link
+                      <LocalizedLink
                         key={cat.id}
                         to="/shop"
                         search={{ category: cat.id }}
@@ -398,7 +402,7 @@ export function SiteHeader() {
                         className="shrink-0 rounded-md border border-border bg-background px-2.5 py-1 text-foreground transition-colors hover:border-primary hover:text-primary"
                       >
                         {cat.name[locale]}
-                      </Link>
+                      </LocalizedLink>
                     ))}
                   </div>
                 )}
@@ -445,35 +449,35 @@ export function SiteHeader() {
                 aria-label={isAr ? "قائمة الجوال" : "Mobile navigation"}
                 className="flex flex-col gap-0.5 text-sm font-medium"
               >
-                <Link
+                <LocalizedLink
                   to="/"
-                  aria-current={location.pathname === "/" ? "page" : undefined}
+                  aria-current={basePath === "/" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
                     "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
-                    location.pathname === "/" && "bg-surface font-semibold text-primary",
+                    basePath === "/" && "bg-surface font-semibold text-primary",
                   )}
                 >
                   {t.nav.home}
-                </Link>
-                <Link
+                </LocalizedLink>
+                <LocalizedLink
                   to="/shop"
                   search={{}}
-                  aria-current={location.pathname === "/shop" ? "page" : undefined}
+                  aria-current={basePath === "/shop" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
                     "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
-                    location.pathname === "/shop" && "bg-surface font-semibold text-primary",
+                    basePath === "/shop" && "bg-surface font-semibold text-primary",
                   )}
                 >
                   {t.nav.shop}
-                </Link>
+                </LocalizedLink>
 
                 <p className="mt-2.5 px-3 pb-1 text-xs font-semibold text-muted-foreground">
                   {t.sections.categoriesTitle}
                 </p>
                 {enabledCategories.map((cat) => (
-                  <Link
+                  <LocalizedLink
                     key={cat.id}
                     to="/shop"
                     search={{ category: cat.id }}
@@ -481,75 +485,74 @@ export function SiteHeader() {
                     className="flex min-h-10 items-center rounded-lg px-3 py-2 text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
                   >
                     {cat.name[locale]}
-                  </Link>
+                  </LocalizedLink>
                 ))}
 
                 <p className="mt-3 px-3 pb-1 text-xs font-semibold text-muted-foreground">
                   {t.nav.care}
                 </p>
                 {careRoutes.map((item) => (
-                  <Link
+                  <LocalizedLink
                     key={item.to}
                     to={item.to as never}
-                    aria-current={location.pathname.startsWith(item.to) ? "page" : undefined}
+                    aria-current={basePath.startsWith(item.to) ? "page" : undefined}
                     onClick={() => setMobileMenuOpen(false)}
                     className={cn(
                       "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
-                      location.pathname.startsWith(item.to)
+                      basePath.startsWith(item.to)
                         ? "bg-surface font-semibold text-primary"
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {item.label}
-                  </Link>
+                  </LocalizedLink>
                 ))}
 
                 <div className="my-2 border-t border-border" />
-                <Link
+                <LocalizedLink
                   to="/order-tracking"
-                  aria-current={location.pathname === "/order-tracking" ? "page" : undefined}
+                  aria-current={basePath === "/order-tracking" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
                     "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
-                    location.pathname === "/order-tracking" &&
-                      "bg-surface font-semibold text-primary",
+                    basePath === "/order-tracking" && "bg-surface font-semibold text-primary",
                   )}
                 >
                   {isAr ? "تتبع الطلب (معاينة)" : "Order Tracking (Demo)"}
-                </Link>
-                <Link
+                </LocalizedLink>
+                <LocalizedLink
                   to="/about"
-                  aria-current={location.pathname === "/about" ? "page" : undefined}
+                  aria-current={basePath === "/about" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
                     "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
-                    location.pathname === "/about" && "bg-surface font-semibold text-primary",
+                    basePath === "/about" && "bg-surface font-semibold text-primary",
                   )}
                 >
                   {isAr ? "عن المتجر" : "About Store"}
-                </Link>
-                <Link
+                </LocalizedLink>
+                <LocalizedLink
                   to="/contact"
-                  aria-current={location.pathname === "/contact" ? "page" : undefined}
+                  aria-current={basePath === "/contact" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
                     "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
-                    location.pathname === "/contact" && "bg-surface font-semibold text-primary",
+                    basePath === "/contact" && "bg-surface font-semibold text-primary",
                   )}
                 >
                   {isAr ? "تواصل معنا" : "Contact"}
-                </Link>
-                <Link
+                </LocalizedLink>
+                <LocalizedLink
                   to="/account"
-                  aria-current={location.pathname === "/account" ? "page" : undefined}
+                  aria-current={basePath === "/account" ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
                     "flex min-h-10 items-center rounded-lg px-3 py-2 transition-colors hover:bg-surface",
-                    location.pathname === "/account" && "bg-surface font-semibold text-primary",
+                    basePath === "/account" && "bg-surface font-semibold text-primary",
                   )}
                 >
                   {t.nav.account}
-                </Link>
+                </LocalizedLink>
               </nav>
 
               {canToggleLanguage && (

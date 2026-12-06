@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   BookOpen,
   Building2,
@@ -18,6 +18,7 @@ import {
 import { getStoreMetaTags } from "@/config/store-config";
 import { useStore } from "@/context/store-context";
 import { BrandLogo } from "@/components/BrandLogo";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { AdminStoreCustomizer } from "@/components/admin/AdminStoreCustomizer";
 import {
   ContentPanel,
@@ -292,10 +293,10 @@ function AdminDashboardPage() {
           size="sm"
           className="h-10 w-full justify-between bg-background text-xs"
         >
-          <Link to="/">
+          <LocalizedLink to="/">
             <span>{isAr ? "فتح واجهة المتجر" : "View Storefront"}</span>
             <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          </Link>
+          </LocalizedLink>
         </Button>
       </div>
     </div>
@@ -375,13 +376,13 @@ function AdminDashboardPage() {
                 size="sm"
                 className="h-9 gap-1.5 text-xs whitespace-nowrap"
               >
-                <Link to="/">
+                <LocalizedLink to="/">
                   <span className="hidden sm:inline">
                     {isAr ? "عرض المتجر" : "View Storefront"}
                   </span>
                   <span className="sm:hidden">{isAr ? "المتجر" : "Store"}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
+                </LocalizedLink>
               </Button>
             </div>
           </div>
@@ -443,7 +444,7 @@ function AdminDashboardPage() {
               <Skeleton className="h-56 w-full" />
             </div>
           ) : simulateEmpty ? (
-            <div className="rounded-xl border border-border bg-card py-16 text-center">
+            <div className="rounded-xl border border-border bg-card px-4 py-16 text-center">
               <p className="text-base font-semibold text-foreground">
                 {isAr ? "لا توجد سجلات في هذه المعاينة" : "No records in empty-state preview"}
               </p>

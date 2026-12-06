@@ -1,8 +1,8 @@
-import { Link } from "@tanstack/react-router";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { BrandLogo } from "@/components/BrandLogo";
+import { LocalizedLink } from "@/components/LocalizedLink";
 
 export function SiteFooter() {
   const { locale, toggleLocale, storeConfig, enabledCategories } = useStore();
@@ -16,12 +16,12 @@ export function SiteFooter() {
         <h2 className="sr-only">{isAr ? "روابط ومعلومات المتجر" : "Store footer navigation"}</h2>
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
-            <Link to="/" className="inline-flex items-center gap-3">
+            <LocalizedLink to="/" className="inline-flex items-center gap-3">
               <BrandLogo size="lg" />
               <span className="font-display text-xl font-semibold tracking-tight text-foreground">
                 {identity.name[locale]}
               </span>
-            </Link>
+            </LocalizedLink>
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               {identity.tagline[locale]}
             </p>
@@ -40,33 +40,33 @@ export function SiteFooter() {
             <h3 className="text-sm font-semibold text-foreground">{t.footer.shopCol}</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link
+                <LocalizedLink
                   to="/shop"
                   search={{}}
                   className="inline-block py-0.5 transition-colors hover:text-foreground"
                 >
                   {t.shop.allCategories}
-                </Link>
+                </LocalizedLink>
               </li>
               {enabledCategories.slice(0, 6).map((cat) => (
                 <li key={cat.id}>
-                  <Link
+                  <LocalizedLink
                     to="/shop"
                     search={{ category: cat.id }}
                     className="inline-block py-0.5 transition-colors hover:text-foreground"
                   >
                     {cat.name[locale]}
-                  </Link>
+                  </LocalizedLink>
                 </li>
               ))}
               {enabledCategories.some((c) => c.id === "birds") && (
                 <li>
-                  <Link
+                  <LocalizedLink
                     to="/birds"
                     className="inline-block py-0.5 transition-colors hover:text-foreground"
                   >
                     {isAr ? "قسم الطيور المتخصص" : "Birds Catalog"}
-                  </Link>
+                  </LocalizedLink>
                 </li>
               )}
             </ul>
@@ -76,52 +76,52 @@ export function SiteFooter() {
             <h3 className="text-sm font-semibold text-foreground">{t.footer.storeCol}</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link
+                <LocalizedLink
                   to="/faq"
                   className="inline-block py-0.5 transition-colors hover:text-foreground"
                 >
                   {isAr ? "الأسئلة الشائعة" : "FAQ"}
-                </Link>
+                </LocalizedLink>
               </li>
               <li>
-                <Link
+                <LocalizedLink
                   to="/order-tracking"
                   className="inline-block py-0.5 transition-colors hover:text-foreground"
                 >
                   {isAr ? "تتبع الطلب (معاينة)" : "Order Tracking (Demo)"}
-                </Link>
+                </LocalizedLink>
               </li>
               <li>
-                <Link
+                <LocalizedLink
                   to="/shipping-policy"
                   className="inline-block py-0.5 transition-colors hover:text-foreground"
                 >
                   {isAr ? "سياسة الشحن" : "Shipping Policy"}
-                </Link>
+                </LocalizedLink>
               </li>
               <li>
-                <Link
+                <LocalizedLink
                   to="/returns-policy"
                   className="inline-block py-0.5 transition-colors hover:text-foreground"
                 >
                   {isAr ? "سياسة الاسترجاع" : "Return & Refund Policy"}
-                </Link>
+                </LocalizedLink>
               </li>
               <li>
-                <Link
+                <LocalizedLink
                   to="/privacy-policy"
                   className="inline-block py-0.5 transition-colors hover:text-foreground"
                 >
                   {isAr ? "سياسة الخصوصية" : "Privacy Policy"}
-                </Link>
+                </LocalizedLink>
               </li>
               <li>
-                <Link
+                <LocalizedLink
                   to="/terms"
                   className="inline-block py-0.5 transition-colors hover:text-foreground"
                 >
                   {isAr ? "الشروط والأحكام" : "Terms & Conditions"}
-                </Link>
+                </LocalizedLink>
               </li>
             </ul>
           </div>
@@ -168,7 +168,7 @@ export function SiteFooter() {
                         rel="noopener noreferrer"
                         className="text-primary hover:underline"
                       >
-                        Instagram
+                        {isAr ? "إنستغرام (Instagram)" : "Instagram"}
                       </a>
                     )}
                     {business.xUrl && (
@@ -178,7 +178,7 @@ export function SiteFooter() {
                         rel="noopener noreferrer"
                         className="text-primary hover:underline"
                       >
-                        X
+                        {isAr ? "إكس (X)" : "X"}
                       </a>
                     )}
                   </div>
@@ -192,15 +192,15 @@ export function SiteFooter() {
               </p>
             )}
             <div className="flex flex-wrap gap-4 pt-2 text-xs">
-              <Link to="/about" className="py-0.5 hover:text-foreground hover:underline">
+              <LocalizedLink to="/about" className="py-0.5 hover:text-foreground hover:underline">
                 {isAr ? "عن المتجر" : "About"}
-              </Link>
-              <Link to="/contact" className="py-0.5 hover:text-foreground hover:underline">
+              </LocalizedLink>
+              <LocalizedLink to="/contact" className="py-0.5 hover:text-foreground hover:underline">
                 {isAr ? "تواصل" : "Contact"}
-              </Link>
-              <Link to="/journal" className="py-0.5 hover:text-foreground hover:underline">
+              </LocalizedLink>
+              <LocalizedLink to="/journal" className="py-0.5 hover:text-foreground hover:underline">
                 {isAr ? "مجلة العناية" : "Care Journal"}
-              </Link>
+              </LocalizedLink>
             </div>
           </div>
         </div>

@@ -1,10 +1,10 @@
-import { Link } from "@tanstack/react-router";
 import { GitCompareArrows, Heart, Star } from "lucide-react";
 import type { Product } from "@/data/catalog";
 import { BIRD_PROFILES } from "@/data/avian-care";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { StoreImage } from "@/components/StoreImage";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +38,7 @@ export function BirdCard({ bird, layout = "grid" }: BirdCardProps) {
             : "aspect-[4/5]",
         )}
       >
-        <Link
+        <LocalizedLink
           to="/birds/$id"
           params={{ id: bird.slug }}
           className="focus-ring-inset block h-full w-full"
@@ -50,7 +50,7 @@ export function BirdCard({ bird, layout = "grid" }: BirdCardProps) {
             fallbackLabel={bird.name[locale]}
             className="h-full w-full object-cover object-[center_22%] transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           />
-        </Link>
+        </LocalizedLink>
         <div className="absolute top-3 end-3 flex flex-col gap-2">
           <button
             type="button"
@@ -113,13 +113,13 @@ export function BirdCard({ bird, layout = "grid" }: BirdCardProps) {
             </span>
           </div>
 
-          <Link
+          <LocalizedLink
             to="/birds/$id"
             params={{ id: bird.slug }}
             className="line-clamp-2 text-base font-semibold leading-snug text-foreground transition-colors hover:text-primary"
           >
             {bird.name[locale]}
-          </Link>
+          </LocalizedLink>
 
           <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {bird.shortDescription[locale]}
@@ -147,9 +147,9 @@ export function BirdCard({ bird, layout = "grid" }: BirdCardProps) {
             asChild
             className="h-10 rounded-lg bg-primary text-xs font-medium text-primary-foreground hover:bg-primary-hover sm:text-sm"
           >
-            <Link to="/birds/$id" params={{ id: bird.slug }}>
+            <LocalizedLink to="/birds/$id" params={{ id: bird.slug }}>
               {isAr ? "تفاصيل الطائر" : "View Profile"}
-            </Link>
+            </LocalizedLink>
           </Button>
           <Button
             type="button"

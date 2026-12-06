@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   Clock,
   Globe,
@@ -17,6 +16,7 @@ import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { StoreImage } from "@/components/StoreImage";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -98,12 +98,12 @@ export function AboutShowcaseSection() {
               size="lg"
               className="h-12 bg-primary px-7 text-primary-foreground hover:bg-primary-hover"
             >
-              <Link to="/shop" search={{}}>
+              <LocalizedLink to="/shop" search={{}}>
                 {t.sections.aboutCta}
-              </Link>
+              </LocalizedLink>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-12 bg-card px-7">
-              <Link to="/about">{isAr ? "عن المتجر" : "About Store"}</Link>
+              <LocalizedLink to="/about">{isAr ? "عن المتجر" : "About Store"}</LocalizedLink>
             </Button>
           </div>
         </div>

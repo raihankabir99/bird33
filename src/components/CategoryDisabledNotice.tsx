@@ -1,7 +1,7 @@
-import { Link } from "@tanstack/react-router";
 import { ArrowRight, Store } from "lucide-react";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
+import { LocalizedLink } from "@/components/LocalizedLink";
 
 interface CategoryDisabledNoticeProps {
   sectionNameEn: string;
@@ -34,13 +34,13 @@ export function CategoryDisabledNotice({
             asChild
             className="h-11 bg-primary px-6 text-primary-foreground hover:bg-primary-hover"
           >
-            <Link to="/shop" search={{}}>
+            <LocalizedLink to="/shop" search={{}}>
               <span>{isAr ? "تصفح المتجر" : "Browse Shop"}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
+            </LocalizedLink>
           </Button>
           <Button asChild variant="outline" className="h-11 bg-card px-5">
-            <Link to="/">{isAr ? "الرئيسية" : "Back Home"}</Link>
+            <LocalizedLink to="/">{isAr ? "الرئيسية" : "Back Home"}</LocalizedLink>
           </Button>
         </div>
       </div>

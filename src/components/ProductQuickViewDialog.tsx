@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Heart, Minus, Plus, ShoppingBag, Star } from "lucide-react";
 import { toast } from "sonner";
 import { getCategoryById, type Product } from "@/data/catalog";
@@ -8,6 +7,7 @@ import { getCurrencyConversionNote } from "@/lib/commerce";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { StoreImage } from "@/components/StoreImage";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { cn } from "@/lib/utils";
@@ -266,14 +266,14 @@ export function ProductQuickViewDialog({
                   variant="outline"
                   className="h-10 bg-background text-xs font-medium sm:text-sm"
                 >
-                  <Link
+                  <LocalizedLink
                     to="/product/$slug"
                     params={{ slug: product.slug }}
                     onClick={() => onOpenChange(false)}
                   >
                     <span>{isAr ? "عرض صفحة المنتج" : "View Full Details"}</span>
                     <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
-                  </Link>
+                  </LocalizedLink>
                 </Button>
               </div>
             </div>

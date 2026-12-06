@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { Eye, Heart, ShoppingBag, Star } from "lucide-react";
 import { getCategoryById, type Product } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
 import { useStore } from "@/context/store-context";
 import { Button } from "@/components/ui/button";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { ProductQuickViewDialog } from "@/components/ProductQuickViewDialog";
 import { StoreImage } from "@/components/StoreImage";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
   return (
     <article className="card-product group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card">
       <div className="relative aspect-[4/4.3] overflow-hidden bg-surface">
-        <Link
+        <LocalizedLink
           to="/product/$slug"
           params={{ slug: product.slug }}
           className="focus-ring-inset block h-full w-full"
@@ -42,7 +42,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
               product.category === "birds" ? "object-[center_22%]" : "object-center",
             )}
           />
-        </Link>
+        </LocalizedLink>
         <button
           type="button"
           onClick={() => toggleWishlist(product.id)}
@@ -82,13 +82,13 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             )}
           </div>
 
-          <Link
+          <LocalizedLink
             to="/product/$slug"
             params={{ slug: product.slug }}
             className="line-clamp-2 min-h-[2.375rem] text-[13px] font-semibold leading-snug text-foreground transition-colors hover:text-primary sm:min-h-[2.625rem] sm:text-base"
           >
             {product.name[locale]}
-          </Link>
+          </LocalizedLink>
         </div>
 
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-1.5 pt-1 sm:gap-2">

@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useLocation,
   useRouter,
@@ -9,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -17,10 +16,24 @@ import { StoreProvider, useStore } from "@/context/store-context";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CartDrawer } from "@/components/CartDrawer";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { WhatsAppShortcut } from "@/components/WhatsAppShortcut";
 import { Toaster } from "@/components/ui/sonner";
-import { DEFAULT_STORE_CONFIG, getStoreMetaTags, resolveMetaLocale } from "@/config/store-config";
+import {
+  buildStoreJsonLd,
+  DEFAULT_STORE_CONFIG,
+  getStoreMetaTags,
+  resolveMetaLocale,
+} from "@/config/store-config";
+import type { Locale } from "@/data/catalog";
 import { COPY } from "@/data/store-copy";
+import {
+  getLocaleFromPathname,
+  isNonLocalizedPath,
+  isSupportedLocale,
+  localizePath,
+  switchLocalePathname,
+} from "@/lib/i18n-routing";
 
 function NotFoundComponent() {
   const { locale } = useStore();
@@ -39,19 +52,19 @@ function NotFoundComponent() {
             : "The page you're looking for doesn't exist or has been moved."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link
+          <LocalizedLink
             to="/"
             className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             {isAr ? "العودة للرئيسية" : "Go home"}
-          </Link>
-          <Link
+          </LocalizedLink>
+          <LocalizedLink
             to="/shop"
             search={{}}
             className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface"
           >
             {isAr ? "تصفح المتجر" : "Browse catalog"}
-          </Link>
+          </LocalizedLink>
         </div>
       </div>
     </div>
@@ -70,6 +83,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
+
+  const homeHref = localizePath("/", isAr ? "ar" : "en");
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center bg-background px-4 py-16">
@@ -94,7 +109,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             {isAr ? "إعادة المحاولة" : "Try again"}
           </button>
           <a
-            href="/"
+            href={homeHref}
             className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface"
           >
             {isAr ? "العودة للرئيسية" : "Go home"}
@@ -106,19 +121,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => {
-    const metaLocale = resolveMetaLocale();
-    const isArMeta = metaLocale === "ar";
-    const storeJsonLd = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "PetStore",
-      name: isArMeta
-        ? `${DEFAULT_STORE_CONFIG.identity.name.ar} (${DEFAULT_STORE_CONFIG.identity.name.en})`
-        : `${DEFAULT_STORE_CONFIG.identity.name.en} (${DEFAULT_STORE_CONFIG.identity.name.ar})`,
-      description: DEFAULT_STORE_CONFIG.identity.description[metaLocale],
-      inLanguage: metaLocale,
-      priceRange: isArMeta ? "65 ر.س - 4,200 ر.س" : "SAR 65 - SAR 4,200",
-    });
+  head: ({ matches }) => {
+    const matchedLocaleParam = matches
+      .map((m) => (m.params as { locale?: unknown } | undefined)?.locale)
+      .find((val) => isSupportedLocale(val));
+    const metaLocale = isSupportedLocale(matchedLocaleParam)
+      ? matchedLocaleParam
+      : resolveMetaLocale();
+    const storeJsonLd = buildStoreJsonLd(metaLocale);
 
     return {
       meta: [
@@ -180,7 +190,8 @@ function AppLayout() {
   const router = useRouter();
   const prevLocaleRef = useRef(locale);
   const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith("/admin");
+  const isAdminRoute =
+    location.pathname.startsWith("/admin") || location.pathname.startsWith("/store-settings");
   const skipText = COPY[locale].nav.skipToContent;
 
   useEffect(() => {
@@ -226,17 +237,41 @@ function AppLayout() {
   );
 }
 
+function StoreLocaleBridge({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const router = useRouter();
+  const urlLocale = getLocaleFromPathname(location.pathname);
+
+  const handleLocaleNavigate = useCallback(
+    (nextLocale: Locale) => {
+      if (isNonLocalizedPath(location.pathname)) return;
+      const nextPathname = switchLocalePathname(location.pathname, nextLocale);
+      if (nextPathname === location.pathname) return;
+      const searchPart = location.searchStr ?? "";
+      const hashPart = location.hash ?? "";
+      void router.navigate({ href: `${nextPathname}${searchPart}${hashPart}` });
+    },
+    [location.hash, location.pathname, location.searchStr, router],
+  );
+
+  return (
+    <StoreProvider urlLocale={urlLocale} onLocaleNavigate={handleLocaleNavigate}>
+      {children}
+    </StoreProvider>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StoreProvider>
+      <StoreLocaleBridge>
         <RootDocument>
           <AppLayout />
           <Toaster position="bottom-center" />
         </RootDocument>
-      </StoreProvider>
+      </StoreLocaleBridge>
     </QueryClientProvider>
   );
 }
